@@ -1,0 +1,121 @@
+---
+id: first-law
+number: '2.3'
+title: 'The first law: energy is conserved'
+unit: 2
+summary: The internal energy of a system changes by exactly the heat and work that cross its boundary. U depends only on the state; Q and W depend on the path.
+status: published
+prerequisites: [heat-and-work]
+equations: [first-law, ideal-gas-internal-energy]
+engines: [process-explorer, piston-lab]
+objectives:
+  - State the first law with a consistent sign convention, and use it to balance an energy ledger
+  - Explain why U is a function of state while Q and W are not
+  - Show that around any closed cycle ΔU = 0, while the net heat equals the net work out
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, Equation, Exercise, ProcessExplorer } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What is the work done on a gas whose volume changes from V₁ to V₂?',
+      a: 'W = −∫P dV: positive for a compression, negative for an expansion. Its size is the area under the path on a P–V diagram.',
+      from: 'heat-and-work',
+    },
+    {
+      q: 'What is the internal energy of an ideal gas?',
+      a: 'U = (f/2) nRT: it depends on the temperature alone.',
+      from: 'heat-and-work',
+    },
+  ]}
+/>
+
+## Watch first
+
+The same cylinder as before, now with walls that hold a fixed temperature, and the piston moving at
+the same time. Heat and work both flow. **Predict:** after a compression, will the gas's energy have
+changed by the work, by the heat, or by something else?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="both"
+    engine="piston-lab"
+    params={{ N: 120, T: 300, H: 3.405e-8, u: 20, walls: 1, Tw: 450 }}
+    controls={['H', 'u', 'walls', 'Tw', 'N']}
+    presets={[
+      { label: 'Push in', values: { H: 1.7025e-8 } },
+      { label: 'Pull out', values: { H: 3.405e-8 } },
+      { label: 'Hotter walls', values: { Tw: 800 } },
+      { label: 'Colder walls', values: { Tw: 150 } },
+    ]}
+    caption="The ledger's bottom line, ΔE − (Q + W), stays at zero up to the integrator's rounding, whatever you do."
+  />
+</div>
+
+## The first law
+
+The ledger always balances:
+
+<Equation client:visible id="first-law" />
+
+The internal energy changes by exactly the heat put in plus the work done on the system. Energy is
+neither made nor destroyed; it only crosses the boundary as heat or as work. Some books count work
+done _by_ the gas and write <Tex tex="\Delta U = Q - W" />. It is the same law with the other sign
+convention. Here <Tex tex="W" /> is always work done **on** the system.
+
+## Same ends, different paths
+
+Two ways to take a gas from the same start to the same end: expand first and then heat, or heat
+first and then expand. Choose different paths for A and B and compare the ledgers.
+
+<ProcessExplorer
+  client:visible
+  compare
+  presets={[
+    { label: 'Expand, then heat', steps: [{ kind: 'isobaric', to: 40 }, { kind: 'isochoric', to: 1200 }] },
+    { label: 'Heat, then expand', steps: [{ kind: 'isochoric', to: 600 }, { kind: 'isobaric', to: 40 }] },
+    {
+      label: 'Expand cold, then heat',
+      steps: [{ kind: 'isothermal', to: 40 }, { kind: 'isochoric', to: 1200 }],
+    },
+    {
+      label: 'Adiabatic, then heat',
+      steps: [{ kind: 'adiabatic', to: 40 }, { kind: 'isochoric', to: 1200 }],
+    },
+  ]}
+/>
+
+<Tex tex="\Delta U" /> is the same along every path: it only depends on where you start and where you
+end. A quantity like that is a **function of state**. <Tex tex="Q" /> and <Tex tex="W" /> are not. The
+path that expands at the higher pressure does more work on its surroundings, and has to take in
+more heat to end in the same state.
+
+## Around a cycle
+
+Bring a gas back to where it started and <Tex tex="\Delta U = 0" />, whatever happened on the way.
+The work need not cancel, though, and then neither does the heat: around a cycle
+<Tex tex="Q_\text{net} = -W_\text{net}" />. Build one below: pick a preset, then press **Return to the
+start**.
+
+<ProcessExplorer
+  client:visible
+  presets={[
+    { label: 'Heat, then expand', steps: [{ kind: 'isochoric', to: 600 }, { kind: 'isobaric', to: 40 }] },
+    { label: 'Expand at constant temperature', steps: [{ kind: 'isothermal', to: 50 }] },
+  ]}
+/>
+
+The first preset closes clockwise on the P–V diagram: it takes in more heat than it gives out and
+turns the difference into work, a heat engine (2.7). The second closes counter-clockwise: it takes in
+work, and gives out more heat than it took in. Run backwards like that, an engine becomes a
+refrigerator or a heat pump.
+
+## Practice
+
+<Exercise client:visible id="first-law-balance" />
+
+<Exercise client:visible id="two-paths-heat" />

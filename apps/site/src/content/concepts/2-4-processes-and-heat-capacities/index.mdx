@@ -1,0 +1,125 @@
+---
+id: processes-and-heat-capacities
+number: '2.4'
+title: 'Processes and heat capacities'
+unit: 2
+summary: Four simple processes, at constant volume, pressure or temperature or with no heat, build every path. How much heat warms a gas depends on which one you follow.
+status: published
+prerequisites: [first-law]
+equations: [isothermal-work, adiabatic-relation, mayer-relation, heat-capacity-ratio, ideal-gas-internal-energy]
+engines: [process-explorer, piston-lab]
+objectives:
+  - Compute Q, W and ΔU for isochoric, isobaric, isothermal and adiabatic processes of an ideal gas
+  - Explain why C_P is larger than C_V, and by exactly R per mole
+  - Explain why an adiabat is steeper than an isotherm, and use PV^γ = constant
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise, ProcessExplorer } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'State the first law, with W as work done on the gas.',
+      a: 'ΔU = Q + W.',
+      from: 'first-law',
+    },
+    {
+      q: 'Why is ΔU the same along every path between two states, but Q is not?',
+      a: 'U is a function of state; Q and W depend on the path, though their sum does not.',
+      from: 'first-law',
+    },
+  ]}
+/>
+
+## Four processes from one state
+
+Each preset below runs one kind of process from the same start: 1 mol at 300 K in 20 L. Compare
+the four rows of the table. Then switch the gas from monatomic to diatomic and see which numbers
+change.
+
+<ProcessExplorer
+  client:visible
+  presets={[
+    { label: 'Constant volume (isochoric)', steps: [{ kind: 'isochoric', to: 600 }] },
+    { label: 'Constant pressure (isobaric)', steps: [{ kind: 'isobaric', to: 40 }] },
+    { label: 'Constant temperature (isothermal)', steps: [{ kind: 'isothermal', to: 40 }] },
+    { label: 'No heat (adiabatic)', steps: [{ kind: 'adiabatic', to: 40 }] },
+  ]}
+/>
+
+| Process                    | Held fixed    | <Tex tex="W" />                       | <Tex tex="Q" />                    | <Tex tex="\Delta U" />    |
+| -------------------------- | ------------- | ------------------------------------- | ---------------------------------- | ------------------------- |
+| isochoric                  | <Tex tex="V" /> | 0                                   | <Tex tex="nC_{V,m}\Delta T" />     | <Tex tex="nC_{V,m}\Delta T" /> |
+| isobaric                   | <Tex tex="P" /> | <Tex tex="-P\Delta V" />            | <Tex tex="nC_{P,m}\Delta T" />     | <Tex tex="nC_{V,m}\Delta T" /> |
+| isothermal                 | <Tex tex="T" /> | <Tex tex="-nRT\ln(V_2/V_1)" />      | <Tex tex="-W" />                   | 0                         |
+| adiabatic                  | no heat       | <Tex tex="\Delta U" />                | 0                                  | <Tex tex="nC_{V,m}\Delta T" /> |
+
+## Heat capacities
+
+To warm a gas by <Tex tex="\Delta T" /> at constant volume takes <Tex tex="Q = nC_{V,m}\Delta T" />,
+all of it going into <Tex tex="U" />. Since <Tex tex="U = \tfrac{f}{2}nRT" />,
+<Tex tex="C_{V,m} = \tfrac{f}{2}R" />. At constant pressure the gas expands as it warms and does work
+<Tex tex="P\Delta V = nR\Delta T" /> on its surroundings, which also has to be paid for in heat. So
+it takes more heat for the same warming, exactly <Tex tex="R" /> per mole per kelvin more:
+
+<Equation client:visible id="mayer-relation" />
+
+Their ratio comes up everywhere:
+
+<Equation client:visible id="heat-capacity-ratio" />
+
+<Tex tex="\gamma = 5/3" /> for a monatomic gas and <Tex tex="7/5" /> for a diatomic one. In the
+two-dimensional Particle Lab, where each atom has two degrees of freedom,
+<Tex tex="\gamma = (2+2)/2 = 2" />.
+
+## Isothermal and adiabatic
+
+At constant temperature all the heat taken in leaves again as work, and the work is
+
+<Equation client:visible id="isothermal-work" />
+
+With no heat at all, the work done on the gas goes entirely into warming it, so a compressed gas
+heats up and its pressure climbs faster than along the isotherm. The adiabat is steeper:
+
+<Equation client:visible id="adiabatic-relation" />
+
+You can see this in the Particle Lab. The walls are insulating; press **Compress slowly**. In two
+dimensions <Tex tex="PA^{\gamma}" /> constant with <Tex tex="\gamma = 2" /> means
+<Tex tex="TA" /> is constant: halve the area and the temperature doubles.
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="adiabat"
+    engine="piston-lab"
+    params={{ N: 120, T: 200, H: 3.405e-8, u: 20, walls: 0 }}
+    controls={['H', 'u', 'walls', 'Tw', 'T', 'N']}
+    presets={[
+      { label: 'Compress slowly', values: { H: 1.7025e-8, u: 20 } },
+      { label: 'Back out', values: { H: 3.405e-8, u: 20 } },
+      { label: 'Thermal walls at 200 K', values: { walls: 1, Tw: 200 } },
+      { label: 'Insulating walls', values: { walls: 0 } },
+    ]}
+    caption="Insulating walls: the compression is adiabatic. Thermal walls at the starting temperature: it is (nearly) isothermal, and the heat the piston pumps in leaks out."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="adiabat"
+  series={[{ key: 'T', label: 'temperature' }]}
+  unit="K"
+  yLabel="temperature"
+  title="Temperature of the gas against time"
+/>
+
+With insulating walls, halving the height takes the gas from 200 K to about 400 K. With thermal
+walls the temperature barely moves: the same work leaves again as heat.
+
+## Practice
+
+<Exercise client:visible id="isobaric-heat" />
+
+<Exercise client:visible id="adiabatic-pressure" />

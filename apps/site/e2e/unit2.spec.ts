@@ -49,4 +49,78 @@ test.describe('Unit 2: the laws', () => {
       .toBeLessThan(200);
     expect(errors).toEqual([]);
   });
+
+  test('heat and work: pushing the piston does work on the gas and heats it', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/concepts/heat-and-work/');
+    const sim = await hydrated(page, '[data-sim="push"]');
+    await expect(sim).toHaveAttribute('data-running', 'true');
+    await expect(page.getByTestId('piston-canvas').first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('process explorer: presets change the path and the first-law totals', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/concepts/processes-and-heat-capacities/');
+    const explorer = await hydrated(page, '.process-explorer');
+    const readout = explorer.getByTestId('process-readout');
+    await expect(readout).toContainText('From 300 K');
+    const before = await readout.textContent();
+    await explorer.locator('.choice-row .chip').nth(1).click();
+    await expect.poll(async () => readout.textContent()).not.toBe(before);
+    await expect(explorer.getByTestId('leg-table')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('cycle builder: Carnot meets its bound; Otto falls short; backwards gives a COP', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.goto('/concepts/heat-engines/');
+    const builder = await hydrated(page, '.cycle-builder');
+    const readout = builder.getByTestId('cycle-readout');
+    const pct = (text: string | null, re: RegExp) => Number((text ?? '').match(re)?.[1]);
+    let text = await readout.textContent();
+    expect(pct(text, /= ([\d.]+)%\./)).toBeCloseTo(pct(text, /can beat .*= ([\d.]+)%/), 1);
+    await builder.getByRole('radio', { name: 'Otto' }).check();
+    await expect(readout).not.toHaveText(text ?? '');
+    text = await readout.textContent();
+    expect(pct(text, /= ([\d.]+)%\./)).toBeLessThan(pct(text, /can beat .*= ([\d.]+)%/));
+    await builder.getByRole('radio', { name: 'Carnot' }).check();
+    await builder.getByLabel('Run it backwards').check();
+    await expect(readout).toContainText('Refrigerator');
+    await expect(builder.getByTestId('sankey')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('entropy as counting: quanta spread from A into B', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/concepts/entropy-as-counting/');
+    const sim = await hydrated(page, '[data-sim="qx"]');
+    await expect(sim).toHaveAttribute('data-running', 'true');
+    const label = sim.getByTestId('quanta-stage').locator('.quanta__label').first();
+    const inA = async () => Number((await label.textContent())?.match(/A: (\d+) quanta/)?.[1]);
+    await expect.poll(inA, { timeout: 20_000 }).toBeLessThan(65);
+    await expect(sim.getByTestId('quanta-readout')).toContainText('ln Ω');
+    await expect(sim.getByTestId('quanta-histogram')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('third law: Einstein curves respond to temperature; cooling by halves never reaches zero', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.goto('/concepts/third-law/');
+    const curves = await hydrated(page, '.einstein-curves');
+    const readout = curves.getByTestId('einstein-readout');
+    await expect(readout).toContainText('At 150 K');
+    await curves.getByRole('slider', { name: /^Temperature/ }).fill('20');
+    await expect(readout).toContainText('At 20 K');
+    const rows = curves.getByTestId('halvings').locator('tbody tr');
+    await expect(rows).toHaveCount(7);
+    // Six halvings from 20 K: the entropy is tiny (shown as a power of ten) but not zero.
+    const lastS = (await rows.nth(6).locator('td').nth(1).textContent())?.trim();
+    expect(lastS).toMatch(/^\d[\d.]* × 10⁻/);
+    expect(errors).toEqual([]);
+  });
 });

@@ -133,22 +133,36 @@ Verified panel; engine tests cover momentum and energy conservation, relaxation 
 Maxwell–Boltzmann for two masses, equipartition with thermal walls, the first-law heat
 tally, and three independent pressure routes.
 
-## Phase 2: Unit 2, the laws
+## Phase 2: Unit 2, the laws ✅ done
 
 This is the largest phase and the heart of the project.
 
-- **Thermal Network** engine (2.1, 2.5).
+- **Thermal Network** engine (2.1, 2.5) ✅: two or three bodies in pair, chain, thermometer
+  and triangle layouts; RK4 that conserves energy to rounding; heat flow arrows, a movable
+  thermometer and an entropy meter.
 - Particle Lab: piston, removable/diathermal partitions, species, **energy
-  ledger** (2.2, 2.3, 2.6).
-- **Process Explorer**: typed legs, P–V and T–S views, Q/W/ΔU/ΔS bars (2.3,
-  2.4, 2.5).
-- **Quanta Exchange** engine: Einstein solids, Ehrenfest urn (2.6, 2.8).
-- **Cycle Builder** with Sankey diagram and Carnot bound (2.7).
+  ledger** (2.1–2.6) ✅, as a separate Piston Lab engine so Unit 1's pressure tests stay
+  untouched. The ledger closes: ΔE = Q + W up to integrator error.
+- **Process Explorer** (2.2–2.5) ✅: typed legs, P–V and T–S views, a per-leg Q/W/ΔU/ΔS
+  table, the whole-path ledger, and a side-by-side mode for two paths between the same states.
+- **Quanta Exchange** engine (2.6, 2.8) ✅: Einstein solids with a macrostate histogram
+  against exact counting, and the Ehrenfest urn. Einstein-solid C and S against T for the
+  third law (`EinsteinCurves`).
+- **Cycle Builder** (2.7) ✅: Carnot, Otto, Diesel, Brayton and Stirling (with regenerator),
+  Sankey diagram, efficiency against the Carnot bound, refrigerator and heat-pump COPs.
 - Property tests for every law in
-  [architecture §8.2](architecture.md#82-the-laws-as-property-based-tests).
+  [architecture §8.2](architecture.md#82-the-laws-as-property-based-tests) ✅: equilibrium
+  temperature and transitivity; ΔU = Q + W for every leg and closed Particle Lab ledgers;
+  entropy never falls in the Thermal Network, cycles never beat Carnot, and a reversed cycle's
+  COP is 1/η; ΔU = ΔS = 0 around every cycle; C and S → 0 as T → 0 and Ω(N, 0) = 1.
+- Concepts 2.1–2.8 published, with 22 registry equations and 18 exercises for Unit 2.
 
 **Exit:** all four laws are presented both macroscopically and microscopically,
-each backed by passing property tests shown in `<Verified>`.
+each backed by passing property tests shown in `<Verified>`. ✅ Zeroth: Thermal Network and
+two gas chambers through a conducting partition. First: the Process Explorer and the
+Particle Lab's ledger. Second: entropy production in the network and reversible versus fast
+piston strokes; counting microstates, free expansion and mixing. Third: Einstein-solid
+freeze-out and the low-q Quanta Exchange.
 
 ## Phase 3: Unit 3, statistical mechanics
 

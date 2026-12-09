@@ -1,0 +1,160 @@
+---
+id: entropy-and-irreversibility
+number: '2.5'
+title: 'The second law I: irreversibility and entropy'
+unit: 2
+summary: Heat flows from hot to cold and never back on its own. Entropy, dS = δQ_rev/T, is the quantity that makes this precise; the entropy of an isolated system never decreases.
+status: published
+prerequisites: [processes-and-heat-capacities, zeroth-law]
+equations: [clausius-entropy, isothermal-entropy-change, ideal-gas-entropy-change]
+engines: [thermal-network, process-explorer, piston-lab]
+objectives:
+  - State the second law in the Clausius form and as ΔS of an isolated system ≥ 0
+  - Compute entropy changes of reservoirs, bodies and ideal gases
+  - Tell reversible from irreversible processes, and explain why only the reversible limit produces no entropy
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise, ProcessExplorer } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'Two bodies touch. Which way does heat flow, and when does it stop?',
+      a: 'From the hotter to the colder, until their temperatures are equal.',
+      from: 'zeroth-law',
+    },
+    {
+      q: 'In an isothermal expansion of an ideal gas, where does the work come from?',
+      a: 'From heat taken in from the surroundings: ΔU = 0, so Q = −W.',
+      from: 'processes-and-heat-capacities',
+    },
+  ]}
+/>
+
+## Watch first
+
+Two bodies in contact, hot and cold, with an **entropy meter**. Watch the bars as the temperatures
+meet. **Predict:** which body's entropy goes down? Does the total ever go down?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="net"
+    engine="thermal-network"
+    params={{ layout: 0, TA: 500, TB: 250, CA: 2000, CB: 2000, G: 20 }}
+    controls={['layout', 'TA', 'TB', 'TC', 'CA', 'CB', 'CC', 'G']}
+    presets={[
+      { label: 'Hot and cold', values: { layout: 0, TA: 500, TB: 250, CA: 2000, CB: 2000 } },
+      { label: 'Small hot, big cold', values: { layout: 0, TA: 500, TB: 250, CA: 200, CB: 5000 } },
+      { label: 'Three in a row', values: { layout: 1, TA: 500, TB: 300, TC: 200, CA: 2000, CB: 2000, CC: 2000 } },
+    ]}
+    view={{ entropy: true }}
+    caption="The entropy meter shows each body's entropy change since the start, C ln(T/T₀), and the total."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="net"
+  series={[
+    { key: 'dSA', label: 'A' },
+    { key: 'dSB', label: 'B' },
+    { key: 'dS', label: 'total' },
+  ]}
+  unit="J/K"
+  yLabel="entropy change"
+  title="Entropy changes of the bodies and of the total against time"
+  timeUnit="s"
+/>
+
+The hot body loses entropy and the cold one gains more, so the total rises, and stops rising only when
+the temperatures are equal. Nothing in the first law forbids the reverse, heat flowing from cold to
+hot, as long as energy is conserved. It never happens.
+
+## The second law
+
+> **Clausius:** heat does not flow from a colder body to a hotter one unless something else changes
+> as well (work is done, for instance).
+
+An equivalent statement (Kelvin–Planck): no engine working in a cycle can turn heat from a single
+reservoir entirely into work. To make these precise, Clausius defined the **entropy**
+<Tex tex="S" />. When heat <Tex tex="\delta Q" /> enters a system reversibly at temperature
+<Tex tex="T" />, its entropy rises by <Tex tex="dS = \delta Q_\text{rev}/T" />. For a reservoir, so
+large its temperature never changes:
+
+<Equation client:visible id="clausius-entropy" />
+
+Heat <Tex tex="Q" /> leaving a body at <Tex tex="T_h" /> and entering one at <Tex tex="T_c" />
+changes the total entropy by <Tex tex="Q(1/T_c - 1/T_h)" />, which is positive exactly when heat
+flows from hot to cold. The second law, in its most general form:
+
+> **The entropy of an isolated system never decreases.** It stays constant only in a reversible
+> process.
+
+## Entropy is a function of state
+
+Like <Tex tex="U" />, <Tex tex="S" /> depends only on the state, so the change between two states is
+the same for every path, reversible or not. For an ideal gas:
+
+<Equation client:visible id="ideal-gas-entropy-change" />
+
+At constant temperature this reduces to
+
+<Equation client:visible id="isothermal-entropy-change" />
+
+A **T–S diagram** shows it. The area under a reversible path is the heat it takes in, just as the area
+under a P–V path is the work. A reversible adiabat takes in no heat, so it is a vertical line: T
+changes while S stays fixed. An isotherm is a horizontal one. Try the presets and watch the T–S plot.
+
+<ProcessExplorer
+  client:visible
+  presets={[
+    { label: 'Isothermal expansion', steps: [{ kind: 'isothermal', to: 40 }] },
+    { label: 'Adiabatic compression', steps: [{ kind: 'adiabatic', to: 8 }] },
+    { label: 'Heat at constant volume', steps: [{ kind: 'isochoric', to: 600 }] },
+    {
+      label: 'Two paths, one ΔS',
+      steps: [{ kind: 'isothermal', to: 40 }, { kind: 'isochoric', to: 600 }],
+    },
+  ]}
+/>
+
+## Reversible and irreversible
+
+A process is **reversible** if it can be run backwards with nothing left changed anywhere. Real
+processes never quite are: heat crossing a finite temperature gap, a piston moving fast, gas rushing
+into a vacuum. Each makes entropy.
+
+In the cylinder below, push the piston in and pull it back out to where it started. At a slow speed
+the gas ends where it began. At a fast speed it ends hotter: the fast piston piles atoms up in front
+of it, so it pushes against a higher pressure on the way in than it feels on the way out, and the
+difference is left in the gas.
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="roundtrip"
+    engine="piston-lab"
+    params={{ N: 80, T: 300, H: 2.724e-8, u: 20, walls: 0 }}
+    controls={['H', 'u', 'N']}
+    presets={[
+      { label: 'In, slowly', values: { H: 1.362e-8, u: 20 } },
+      { label: 'Out, slowly', values: { H: 2.724e-8, u: 20 } },
+      { label: 'In, fast', values: { H: 1.362e-8, u: 300 } },
+      { label: 'Out, fast', values: { H: 2.724e-8, u: 300 } },
+    ]}
+    caption="Insulated walls throughout. Compare the net work W in the ledger after a slow round trip and after a fast one."
+  />
+</div>
+
+The slow round trip is close to reversible: the net work is close to zero and the gas's entropy is
+back where it started. The fast one leaves net work in the gas, which has warmed. Its entropy has
+risen, though no heat crossed the walls.
+
+## Practice
+
+<Exercise client:visible id="heat-flow-entropy" />
+
+<Exercise client:visible id="isothermal-expansion-entropy" />

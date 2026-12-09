@@ -264,14 +264,14 @@ Rather than one simulation per concept, there are **a few engines that grow**.
 Each engine has extension points, so a new concept usually adds a component or
 a preset to an existing engine instead of building a new simulation.
 
-| Engine                            | Technique                                                                                                     | Introduced in           | Reused / extended in                                                                                                                                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Particle Lab**                  | 2D molecular dynamics: soft disks (WCA → Lennard-Jones), velocity Verlet, cell lists, reduced units           | Kinetic theory (Unit 1) | Zeroth law (two chambers, diathermal wall), first law (piston + heat-bath walls), second law (free expansion, mixing), engines (microscopic cycle), real gases and condensation (LJ attraction), diffusion |
-| **Process Explorer**              | Analytic ideal-gas state machine over P–V–T, legs of chosen process type                                      | First law               | Processes and heat capacities, entropy (T–S view), engines (cycle builder), real gases (vdW states)                                                                                                        |
-| **Thermal Network**               | Lumped bodies and reservoirs joined by conductances. ODE `C_i dT_i/dt = Σ G_ij (T_j − T_i)`, solved with RK45 | Zeroth law              | Entropy production, Newton cooling, heat engines between finite reservoirs                                                                                                                                 |
-| **Quanta Exchange / Monte Carlo** | Exact enumeration of Einstein-solid multiplicities. Metropolis Monte Carlo for spins.                         | Second law (counting)   | Boltzmann distribution, third law, paramagnet, Ising model                                                                                                                                                 |
-| **Heat Grid**                     | 2D heat equation by finite differences (explicit with sub-stepping, or ADI/Crank–Nicolson)                    | Conduction (Unit 5)     | Thermal resistance, fins, transient cooling                                                                                                                                                                |
-| **Radiation**                     | Planck spectrum, view factors (analytic)                                                                      | Radiation (Unit 5)      | Greenhouse toy model                                                                                                                                                                                       |
+| Engine                            | Technique                                                                                                    | Introduced in           | Reused / extended in                                                                                                                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Particle Lab**                  | 2D molecular dynamics: soft disks (WCA → Lennard-Jones), velocity Verlet, cell lists, reduced units          | Kinetic theory (Unit 1) | Zeroth law (two chambers, diathermal wall), first law (piston + heat-bath walls), second law (free expansion, mixing), engines (microscopic cycle), real gases and condensation (LJ attraction), diffusion |
+| **Process Explorer**              | Analytic ideal-gas state machine over P–V–T, legs of chosen process type                                     | First law               | Processes and heat capacities, entropy (T–S view), engines (cycle builder), real gases (vdW states)                                                                                                        |
+| **Thermal Network**               | Lumped bodies and reservoirs joined by conductances. ODE `C_i dT_i/dt = Σ G_ij (T_j − T_i)`, solved with RK4 | Zeroth law              | Entropy production, Newton cooling, heat engines between finite reservoirs                                                                                                                                 |
+| **Quanta Exchange / Monte Carlo** | Random exchange of quanta, exact multiplicities from log-gamma. Metropolis Monte Carlo for spins (Phase 3).  | Second law (counting)   | Boltzmann distribution, third law, paramagnet, Ising model                                                                                                                                                 |
+| **Heat Grid**                     | 2D heat equation by finite differences (explicit with sub-stepping, or ADI/Crank–Nicolson)                   | Conduction (Unit 5)     | Thermal resistance, fins, transient cooling                                                                                                                                                                |
+| **Radiation**                     | Planck spectrum, view factors (analytic)                                                                     | Radiation (Unit 5)      | Greenhouse toy model                                                                                                                                                                                       |
 
 ### 4.1 Particle Lab in detail
 
@@ -316,7 +316,8 @@ This is the backbone of the microscopic picture.
 - **What v1 implements** (Phase 1): reflecting, thermal (at `Tw`, heat tally
   `Q`) and periodic walls (minimum-image cell lists), one species with
   adjustable mass and diameter, and engine actions (`equalSpeeds`, `hotLeft`,
-  `reverse`). Pistons, partitions and mixtures come with Unit 2. The timestep
+  `reverse`). Pistons, partitions and mixtures came with Unit 2, in a separate Piston Lab
+  engine (§4.3). The timestep
   scales as `0.004·d·√m / √max(1, T*, T_w*)`; the runtime keeps simulated time
   per frame constant (`timeScale`, capped at 8× the steps), so a light, hot gas
   visibly moves faster than a heavy, cold one.
@@ -344,6 +345,46 @@ This is the backbone of the microscopic picture.
   be replaced by a Rust/WASM build without changing the UI.
 
 ---
+
+### 4.3 Unit 2 engines (Phase 2)
+
+- **Piston Lab** (`piston-lab`). The Particle Lab's physics in a cylinder of fixed width
+  (60σ) whose top is a piston. Setting the height `H` (20σ–100σ) makes the piston glide there
+  at speed `u`; a particle reflects in the piston's frame, so the work is tallied collision by
+  collision as **W**. The fixed walls are reflecting or thermal (`Tw`, heat tally **Q**). A
+  `partition` at mid-width is none, adiabatic or diathermal; a diathermal partition has a small
+  heat capacity of its own and passes heat by resampling velocities at its temperature. The
+  `removePartition` action gives free expansion and mixing; `leftOnly` starts the gas in the
+  left chamber; `species` puts a second gas (mass `mB`) on the right. The ledger closes:
+  E_gas + E_partition changes by Q + W up to integrator error, and that is tested. It is a
+  separate engine so Unit 1's tested pressure measurements (square box, fixed walls) stay
+  unchanged. Snapshot: `Float32Array` header `[W, Y, n, walls, partition, hits, Tw, Hmax, T,
+target, Tp, U]` (`PISTON_SNAPSHOT_HEADER = 12`), then `(x, y, √m·vx, √m·vy, species)` per
+  particle, then `(x, y, Δp)` per wall hit; decode with `decodePistonSnapshot`.
+- **Thermal Network** (`thermal-network`). Bodies A, B and an optional C with constant heat
+  capacities, joined by contacts of conductance `G`, in four layouts: pair, chain, thermometer
+  (C touches A or B; action `moveThermometer`) and triangle. Classical RK4 moves heat between
+  pairs at every stage, so Σ C_i T_i is conserved to rounding and the heat through each contact
+  is tallied with the same weights. Entropy needs no tally: ΔS_i = C_i ln(T_i/T_i0). Snapshot:
+  `[layout, thermoAt, T_A, T_B, T_C, C_A, C_B, C_C, flow_AB, flow_BC, flow_AC, T0_A, T0_B,
+T0_C]`; decode with `decodeNetworkSnapshot`.
+- **Quanta Exchange** (`quanta-exchange`). Two modes. _Solids_: Einstein solids A and B (`NA`,
+  `NB` oscillators) sharing `q` quanta of size `eps`. Each step picks an oscillator at random;
+  if it holds a quantum, one hops to a random oscillator, in the same solid or, with `contact`,
+  in either. Hops and their reverses are equally likely, so every microstate is equally likely
+  in the long run. `startA` is the share of quanta that starts in A; the `gather` action puts
+  them all back. _Urn_: the Ehrenfest urn, `balls` balls with a share `startL` starting on the
+  left; each step moves a random ball. Time counts steps. Observables include
+  ln Ω for each part and the whole (from log-gamma, exact for any size), the deficit from the
+  most probable macrostate, and each solid's temperature from its energy. Snapshot: header
+  `[mode, NA, NB, q, qA, NL, mostProbable, 0]`, then the quanta per oscillator (or each ball's
+  urn, 0 = left); decode with `decodeQuantaSnapshot`.
+- **Process Explorer and Cycle Builder** are not stepped engines: they evaluate the analytic
+  ideal-gas model (`models/ideal-gas-process.ts`) in the browser. A path is a list of legs
+  (isochoric, isobaric, isothermal, adiabatic) given by their final T or V; `applyStep` and
+  `buildPath` turn them into states with Q, W, ΔU and ΔS per leg. The cycles (Carnot, Otto,
+  Diesel, Brayton, Stirling with optional regenerator) are built the same way, and
+  `reverseCycle` runs one backwards as a refrigerator or heat pump.
 
 ## 5. Concept page anatomy
 
@@ -467,6 +508,9 @@ Built so far (Phase 1): `Equation`, `Calculator`, `Sim`, `ParticleCanvas`, the t
 manometer, `SpeedHistogram`, `TimeSeries`, `PressureOverlay`, `IsothermExplorer`, `Recall`,
 `Exercise`, `Verified`, `ConceptMap` and `MarkUnderstood`, plus Unit 0 toolkit widgets
 (`UnitConverter`, `DimensionGame`, `CollisionSandbox`, `DiceSampler`, `BoundaryExplorer`).
+Phase 2 added the views for its engines (`PistonLabView` with `EnergyLedger`, `NetworkView`
+with an entropy meter, `QuantaExchangeView` with a macrostate histogram), `ProcessExplorer`
+and `ProcessDiagrams` (P–V and T–S), `CycleBuilder`, `EnergySankey` and `EinsteinCurves`.
 
 ### 6.4 Exercises
 

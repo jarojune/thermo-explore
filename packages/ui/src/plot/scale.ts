@@ -48,15 +48,20 @@ export function logScale(
 
 /** Round tick values (1, 2, 5 × 10ⁿ steps) covering [lo, hi]. */
 export function niceTicks(lo: number, hi: number, count = 5): number[] {
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return Number.isFinite(lo) ? [lo] : [];
   if (!(hi > lo)) return [lo];
   const raw = (hi - lo) / Math.max(1, count);
   const mag = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? 10 * mag;
+  // Index-based so a step too small to change v (a span tiny next to |lo|) cannot loop forever.
+  const first = Math.ceil(lo / step - 1e-9);
   const out: number[] = [];
-  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) {
+  for (let i = 0; i <= 4 * Math.max(1, count) + 2; i++) {
+    const v = (first + i) * step;
+    if (v > hi + step * 1e-9) break;
     out.push(Math.abs(v) < step * 1e-9 ? 0 : Number(v.toPrecision(12)));
   }
-  return out;
+  return out.length > 0 ? out : [lo];
 }
 
 /** Extend [lo, hi] to round numbers, optionally from zero, with some headroom. */
@@ -73,7 +78,9 @@ export function niceDomain(
   }
   if (!Number.isFinite(lo)) return [0, 1];
   if (opts.zero) lo = Math.min(0, lo);
-  const pad = (hi - lo || Math.abs(hi) || 1) * (opts.pad ?? 0.08);
+  // A span that is only rounding noise (an isotherm's T) counts as zero.
+  const span = hi - lo > 1e-9 * Math.max(Math.abs(hi), Math.abs(lo)) ? hi - lo : 0;
+  const pad = (span || Math.abs(hi) || 1) * (opts.pad ?? 0.08);
   hi += pad;
   if (!opts.zero) lo -= pad;
   const ticks = niceTicks(lo, hi, 5);

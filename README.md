@@ -18,14 +18,20 @@ engines and instruments, so the site grows as one connected whole.
 
 ## Status
 
-Phases 0 and 1 are complete: Unit 0 (the toolkit) and Unit 1 (matter in motion) are
-published, nine concept pages from "what is a system?" to the ideal gas law.
+Phases 0, 1 and 2 are complete: Unit 0 (the toolkit), Unit 1 (matter in motion) and Unit 2
+(the laws of thermodynamics) are published, seventeen concept pages from "what is a system?"
+to the third law.
 
 - **Particle Lab v1.** A 2D molecular-dynamics gas runs in a Web Worker: reflecting, thermal
   or periodic walls; adjustable mass and size (helium to xenon); actions that disturb the gas;
   velocity arrows, a tracked particle and wall-hit flashes. Instruments: a thermometer, a
   manometer with a second (virial) pressure route, a speed histogram against the
   Maxwell–Boltzmann curve, and live time series. The URL reproduces a run.
+- **The laws, macro and micro.** A Piston Lab (a gas under a piston, with partitions, two
+  species and an energy ledger that closes), a Thermal Network of bodies exchanging heat with
+  an entropy meter, a Quanta Exchange of Einstein solids and the Ehrenfest urn, a Process
+  Explorer on P–V and T–S diagrams, and a Cycle Builder with Sankey diagrams and the Carnot
+  bound.
 - **Theory against measurement.** Live equations compare their prediction with the
   simulation's measurement: pressure from ⟨v_x²⟩, equipartition against the wall temperature,
   the ideal gas law with its excluded-area correction.
@@ -34,11 +40,11 @@ published, nine concept pages from "what is a system?" to the ideal gas law.
   registry; parametrized exercises with unit-aware answer checking.
 - **Learning aids.** Recall questions, Verified panels listing the CI tests behind each page's
   claims, and a concept map that tracks what you have marked as understood.
-- **Tests.** About 430 unit, property, statistical and component tests, plus Playwright and
-  axe checks on every page.
+- **Tests.** About 650 unit, property, statistical and component tests, including a property
+  test for each law, plus Playwright and axe checks on every page.
 
 Measurements and decisions are in [`docs/spikes/phase0.md`](docs/spikes/phase0.md) and
-[`docs/spikes/phase1.md`](docs/spikes/phase1.md). Next is Phase 2, Unit 2: the laws. See
+[`docs/spikes/phase1.md`](docs/spikes/phase1.md). Next is Phase 3, Unit 3: statistical mechanics. See
 [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Quick start

@@ -100,7 +100,7 @@ export function TimeSeries({
       <Plot
         title={title}
         x={{ domain: xDomain, label: timeLabel ?? `simulated time (${T_UNIT})` }}
-        y={{ domain: yDomain, label: `${yLabel} (${unit})` }}
+        y={{ domain: yDomain, label: unit === '1' ? yLabel : `${yLabel} (${unit})` }}
         height={height}
       >
         {refs.map((r, i) => (

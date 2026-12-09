@@ -1,0 +1,132 @@
+---
+id: heat-and-work
+number: '2.2'
+title: 'Internal energy, heat and work'
+unit: 2
+summary: A gas holds energy in the motion of its particles. Work changes it by pushing a boundary; heat changes it through a temperature difference.
+status: published
+prerequisites: [zeroth-law, ideal-gas-law]
+equations: [ideal-gas-internal-energy, isothermal-work]
+engines: [piston-lab, process-explorer]
+objectives:
+  - Say where a gas keeps its internal energy, and compute it for an ideal gas
+  - Explain work as energy moved by a moving boundary, and compute it as the area under a P–V curve
+  - Tell heat from work, and read both off an energy ledger
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise, ProcessExplorer } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'Where does a gas’s pressure come from?',
+      a: 'Particles hitting the wall: each bounce hands the wall momentum, and pressure is the momentum delivered per unit time per unit area.',
+      from: 'pressure-from-collisions',
+    },
+    {
+      q: 'What sets the final temperature of two bodies in contact?',
+      a: 'Energy conservation: heat flows from hot to cold until the temperatures are equal, at the heat-capacity-weighted average.',
+      from: 'zeroth-law',
+    },
+  ]}
+/>
+
+## Watch first
+
+A gas in a cylinder with a piston on top. The walls are insulating: no heat can get in or out.
+
+**Predict, then look.** Press **Push the piston in**. What happens to the speed of the atoms, and to
+the temperature? Then press **Pull it out**.
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="push"
+    engine="piston-lab"
+    params={{ N: 120, T: 300, H: 3.405e-8, u: 20, walls: 0 }}
+    controls={['H', 'u', 'walls', 'Tw', 'N']}
+    presets={[
+      { label: 'Push the piston in', values: { H: 1.7025e-8 } },
+      { label: 'Pull it out', values: { H: 3.405e-8 } },
+      { label: 'Hot walls, piston still', values: { walls: 1, Tw: 600 } },
+      { label: 'Insulating walls', values: { walls: 0 } },
+    ]}
+    caption="The piston glides to the height you set, at the speed you set. Colour shows each atom's energy. The ledger counts the work the piston does on the gas (W) and the heat the walls give it (Q)."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="push"
+  series={[
+    { key: 'W', label: 'work done on the gas, W' },
+    { key: 'Q', label: 'heat into the gas, Q' },
+    { key: 'dE', label: 'change in the gas’s energy, ΔE' },
+  ]}
+  unit="eV"
+  yLabel="energy"
+  title="Work, heat and the gas's energy change against time"
+/>
+
+An atom that bounces off a piston moving towards it comes back faster, like a tennis ball off a
+racket. Push the piston in and every bounce adds a little energy: the gas warms. Pull it out and
+every bounce takes a little away: the gas cools. The ledger adds up those changes, bounce by bounce.
+
+## Internal energy
+
+The energy a gas holds inside it, not counting any motion of the gas as a whole, is its
+**internal energy** <Tex tex="U" />. In an ideal gas it is all kinetic energy of the particles. Each
+quadratic degree of freedom holds <Tex tex="\tfrac12 k_B T" /> per particle on average (1.4), so
+
+<Equation client:visible id="ideal-gas-internal-energy" />
+
+with <Tex tex="f = 3" /> for a monatomic gas and <Tex tex="f = 5" /> for a diatomic one near room
+temperature. U depends on the temperature alone: to change U you have to change T.
+
+## Work: energy through a moving boundary
+
+A gas at pressure <Tex tex="P" /> pushes on a piston of area <Tex tex="A" /> with force
+<Tex tex="PA" />. If the piston moves in by <Tex tex="dx" />, the volume shrinks by
+<Tex tex="dV = -A\,dx" /> and the piston does work <Tex tex="PA\,dx = -P\,dV" /> on the gas.
+Adding up:
+
+<Tex display tex="W = -\int_{V_1}^{V_2} P\,dV" />
+
+We count <Tex tex="W" /> as work done **on** the gas, so compression (<Tex tex="dV < 0" />) gives
+<Tex tex="W > 0" />. On a P–V diagram, the size of the work is the area under the path. The
+Process Explorer below shades it: blue where the gas does work on its surroundings, red where work
+is done on the gas.
+
+<ProcessExplorer
+  client:visible
+  presets={[
+    { label: 'Expand at constant pressure', steps: [{ kind: 'isobaric', to: 40 }] },
+    { label: 'Expand at constant temperature', steps: [{ kind: 'isothermal', to: 40 }] },
+    { label: 'Compress at constant temperature', steps: [{ kind: 'isothermal', to: 8 }] },
+    { label: 'Heat at constant volume', steps: [{ kind: 'isochoric', to: 600 }] },
+  ]}
+/>
+
+At constant volume nothing moves, so no work is done at all, however much the gas warms. When the
+temperature is held fixed, <Tex tex="P = nRT/V" /> along the way and the integral gives
+
+<Equation client:visible id="isothermal-work" />
+
+## Heat: energy through a temperature difference
+
+Back in the cylinder, choose **Hot walls, piston still**. Nothing moves, so <Tex tex="W = 0" />, yet
+the gas warms: atoms that hit a hot wall leave it faster, on average, than they arrived. That is
+**heat**, written <Tex tex="Q" />: energy that crosses a boundary because of a temperature
+difference, with no visible motion.
+
+Heat and work are not things a gas _has_. They are two ways of moving energy in or out. What the gas
+has is internal energy, and the ledger shows that its change is exactly the heat and work that went
+in. That is the first law, next.
+
+## Practice
+
+<Exercise client:visible id="isothermal-compression-work" />
+
+<Exercise client:visible id="adiabatic-compression-work" />

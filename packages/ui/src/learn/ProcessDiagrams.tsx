@@ -41,7 +41,10 @@ export function legHeatClass(leg: Leg): string {
 }
 
 function pad([a, b]: [number, number], frac = 0.08, floor?: number): [number, number] {
-  const span = b - a || Math.abs(a) * 0.2 || 1;
+  // A span that is only rounding noise (T along an isotherm) counts as zero.
+  const real = b - a > 1e-9 * Math.max(Math.abs(a), Math.abs(b)) ? b - a : 0;
+  const span = real || Math.abs(a) * 0.2 || 1;
+  if (!real) b = a;
   const lo = a - span * frac;
   return [floor !== undefined ? Math.max(floor, lo) : lo, b + span * frac];
 }
@@ -70,7 +73,7 @@ export function ProcessDiagrams({
     return Number.isFinite(lo) ? [lo, hi] : [0, 1];
   };
   const logPad = ([a, b]: [number, number]): [number, number] => {
-    const k = Math.pow(b / a, 0.06) || 1.1;
+    const k = b / a > 1 + 1e-9 ? Math.pow(b / a, 0.06) : 1.1;
     return [a / k, b * k];
   };
   const vRange = range((p) => p.V * L_PER_M3);

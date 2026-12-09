@@ -1,0 +1,112 @@
+---
+id: heat-engines
+number: '2.7'
+title: 'Heat engines, refrigerators and heat pumps'
+unit: 2
+summary: An engine turns some of the heat flowing from hot to cold into work. The second law caps the fraction at 1 − T_c/T_h, the Carnot efficiency; run backwards, the same cycle pumps heat uphill.
+status: published
+prerequisites: [entropy-and-irreversibility, processes-and-heat-capacities]
+equations: [carnot-efficiency, otto-efficiency, diesel-efficiency, brayton-efficiency, refrigerator-cop, heat-pump-cop]
+engines: [process-explorer]
+objectives:
+  - Define the efficiency of an engine and the coefficients of performance of a refrigerator and a heat pump
+  - Derive the Carnot bound η ≤ 1 − T_c/T_h from the second law
+  - Compute the ideal efficiencies of the Otto, Diesel and Brayton cycles and compare them with Carnot
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Equation, Exercise, CycleBuilder } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'Around a closed cycle, what is ΔU, and how are the net heat and the net work related?',
+      a: 'ΔU = 0, so the net heat taken in equals the net work done on the surroundings.',
+      from: 'first-law',
+    },
+    {
+      q: 'How much does a reservoir’s entropy change when heat Q enters it at temperature T?',
+      a: 'ΔS = Q/T.',
+      from: 'entropy-and-irreversibility',
+    },
+  ]}
+/>
+
+## Watch first
+
+The Carnot cycle: expand at the hot temperature while taking in heat, expand further with no heat
+until the gas has cooled to the cold temperature, compress at the cold temperature while giving out
+heat, then compress with no heat back to the start. The Sankey diagram shows where the energy goes.
+
+**Predict:** what happens to the efficiency if you raise the hot temperature? If you make the
+isothermal expansion longer?
+
+<div class="wide">
+  <CycleBuilder client:visible />
+</div>
+
+## Efficiency
+
+An engine takes heat <Tex tex="Q_h" /> from a hot reservoir, delivers work
+<Tex tex="W_\text{out}" /> and dumps the rest, <Tex tex="Q_c = Q_h - W_\text{out}" />, into a cold
+one. Its efficiency is the fraction turned into work:
+
+<Tex display tex="\eta = \frac{W_\text{out}}{Q_h} = 1 - \frac{Q_c}{Q_h}" />
+
+## The Carnot bound
+
+Why not <Tex tex="Q_c = 0" />? Over a cycle the engine itself returns to its starting state, so its
+entropy is unchanged. The hot reservoir loses <Tex tex="Q_h/T_h" /> of entropy and the cold one gains
+<Tex tex="Q_c/T_c" />. The second law requires the total not to fall:
+
+<Tex display tex="\frac{Q_c}{T_c} - \frac{Q_h}{T_h} \ge 0 \quad\Rightarrow\quad \frac{Q_c}{Q_h} \ge \frac{T_c}{T_h}" />
+
+Some heat must always be dumped, and
+
+<Equation client:visible id="carnot-efficiency" />
+
+is the most any engine between those reservoirs can do. A reversible engine reaches it; the Carnot
+cycle is one. In the T–S plot its loop is a rectangle: heat enters only at <Tex tex="T_h" /> and
+leaves only at <Tex tex="T_c" />.
+
+## Real engine cycles
+
+Switch the Cycle Builder to **Otto** (petrol), **Diesel** or **Brayton** (gas turbine). Each takes
+in heat over a range of temperatures rather than at the hottest one, and falls short of the Carnot
+limit between its own extreme temperatures. Their ideal efficiencies depend only on a ratio and the
+gas:
+
+<Equation client:visible id="otto-efficiency" />
+
+<Equation client:visible id="diesel-efficiency" />
+
+<Equation client:visible id="brayton-efficiency" />
+
+For the same compression ratio Otto beats Diesel, but a diesel can run at much higher compression
+without the fuel igniting early, which is why diesels are more efficient in practice. The
+**Stirling** cycle has two isotherms like Carnot, joined by constant-volume legs. With a perfect
+**regenerator** that stores the heat given out on one constant-volume leg and returns it on the
+other, it too reaches the Carnot efficiency.
+
+## Running backwards: refrigerators and heat pumps
+
+Tick **Run it backwards** with the Carnot cycle. Now work goes in, heat <Tex tex="Q_c" /> is pulled
+out of the cold side and <Tex tex="Q_h = Q_c + W_\text{in}" /> is dumped on the hot side. A
+refrigerator is judged by how much it cools per joule of work, a heat pump by how much it heats:
+
+<Equation client:visible id="refrigerator-cop" />
+
+<Equation client:visible id="heat-pump-cop" />
+
+Both bounds come from the same entropy argument and can be well above 1. A heat pump that delivers
+3 or 4 joules of heat for each joule of electricity breaks no law: it moves heat, it does not make
+it.
+
+## Practice
+
+<Exercise client:visible id="carnot-limit" />
+
+<Exercise client:visible id="otto-engine" />
+
+<Exercise client:visible id="fridge-cop" />

@@ -1,0 +1,177 @@
+---
+id: entropy-as-counting
+number: '2.6'
+title: 'The second law II: entropy as counting'
+unit: 2
+summary: Entropy counts microstates, S = k_B ln Ω. Systems drift towards the macrostates with the most microstates simply because there are so many more of them.
+status: published
+prerequisites: [entropy-and-irreversibility, probability-and-distributions]
+equations: [boltzmann-entropy, einstein-multiplicity, free-expansion-entropy, mixing-entropy]
+engines: [quanta-exchange, piston-lab]
+objectives:
+  - Count the microstates of an Einstein solid and of particles in two halves of a box
+  - Explain why energy flows until two solids reach the most probable split, and why that means equal temperatures
+  - Compute the entropy of a free expansion and of mixing from S = k_B ln Ω
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'Throw 100 fair coins. Why are you almost certain to get between 40 and 60 heads?',
+      a: 'Far more sequences give a near-even split than a lopsided one: C(100, 50) ≈ 10²⁹, C(100, 10) ≈ 2 × 10¹³.',
+      from: 'probability-and-distributions',
+    },
+    {
+      q: 'What does the second law say about an isolated system?',
+      a: 'Its entropy never decreases; it stays constant only in a reversible process.',
+      from: 'entropy-and-irreversibility',
+    },
+  ]}
+/>
+
+## Watch first
+
+Two small solids, A and B, made of oscillators that each hold a whole number of energy **quanta**.
+All the quanta start in A. At each step one quantum hops from a random oscillator to another random
+oscillator, in either solid: no hop is preferred over its reverse.
+
+**Predict:** where will the quanta end up? Will they ever all be back in A?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="qx"
+    engine="quanta-exchange"
+    stepsPerFrame={20}
+    params={{ mode: 0, NA: 40, NB: 40, q: 80, startA: 1, contact: 1 }}
+    controls={['NA', 'NB', 'q', 'startA', 'contact', 'eps']}
+    actions={[{ name: 'gather', label: 'Put every quantum back in A' }]}
+    presets={[
+      { label: 'Small: 3 and 3, 6 quanta', values: { NA: 3, NB: 3, q: 6, startA: 1 } },
+      { label: 'Equal solids', values: { NA: 40, NB: 40, q: 80, startA: 1 } },
+      { label: 'Small A, big B', values: { NA: 20, NB: 120, q: 140, startA: 1 } },
+      { label: 'Big: 300 and 300', values: { NA: 300, NB: 300, q: 600, startA: 1 } },
+    ]}
+    caption="Each square is an oscillator, shaded by the quanta it holds. The histogram shows how often each split q_A has been seen, against exact counting."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="qx"
+  series={[{ key: 'lnOmega', label: 'ln Ω of the whole' }]}
+  unit="1"
+  yLabel="ln Ω"
+  title="The logarithm of the number of microstates against the number of exchanges"
+  timeUnit="s"
+  timeLabel="exchanges"
+/>
+
+The quanta spread out and then hover around an even share, with fluctuations. With six quanta in
+three and three oscillators, everything back in A happens quite often. With 600 in 300 and 300, you
+would wait far longer than the age of the universe.
+
+## Counting microstates
+
+A **microstate** says exactly how many quanta each oscillator holds. A **macrostate** says only how
+many are in A. Count the ways to put <Tex tex="q" /> quanta into <Tex tex="N" /> oscillators by
+writing the quanta as dots and the boundaries between oscillators as <Tex tex="N-1" /> bars: every
+arrangement of the row is one microstate.
+
+<Equation client:visible id="einstein-multiplicity" />
+
+When A and B touch and share <Tex tex="q" /> quanta, the number of microstates with
+<Tex tex="q_A" /> in A is <Tex tex="\Omega_A(q_A)\,\Omega_B(q - q_A)" />. If every microstate is
+equally likely (and the hopping rule makes them so), the most likely split is simply the one with
+the most microstates: the peak of the histogram's line. For large solids that peak is so sharp that
+the system is all but certain to be found near it.
+
+## Entropy is counting
+
+Boltzmann's definition:
+
+<Equation client:visible id="boltzmann-entropy" />
+
+The logarithm makes entropy add: for A and B together, <Tex tex="\Omega = \Omega_A\Omega_B" /> and
+<Tex tex="S = S_A + S_B" />. The drift to the most probable split is the second law: an isolated
+system moves to the macrostate with the most microstates and stays near it.
+
+At the peak, moving one quantum from A to B changes <Tex tex="\ln\Omega_A" /> and
+<Tex tex="\ln\Omega_B" /> by equal and opposite amounts:
+<Tex tex="\partial S_A/\partial U_A = \partial S_B/\partial U_B" />. This is what equal temperatures
+_means_:
+
+<Tex display tex="\frac{1}{T} = \frac{\partial S}{\partial U}" />
+
+The readout shows each solid's temperature from its energy; they meet where the histogram peaks.
+
+## The Ehrenfest urn
+
+The simplest version: <Tex tex="N" /> numbered balls in two urns, and at each step one ball chosen at
+random changes urn. Start with them all on the left.
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="urn"
+    engine="quanta-exchange"
+    stepsPerFrame={1}
+    params={{ mode: 1, balls: 100, startL: 1 }}
+    controls={['balls', 'startL']}
+    actions={[{ name: 'gather', label: 'All back to the left' }]}
+    caption="Ω = C(N, N_L): the number of ways to choose which balls are on the left."
+  />
+</div>
+
+Each ball is equally likely to be anywhere, so the count settles near <Tex tex="N/2" />, where
+<Tex tex="\Omega = \binom{N}{N/2}" /> is largest. On average the excess over <Tex tex="N/2" /> shrinks
+by a factor <Tex tex="1 - 2/N" /> per step.
+
+## Free expansion and mixing
+
+Now real atoms. They start in the left half of the cylinder; press **Remove the partition**.
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="free"
+    engine="piston-lab"
+    params={{ N: 120, T: 300, H: 2.043e-8, partition: 1, leftOnly: 1 }}
+    controls={['partition', 'leftOnly', 'species', 'N']}
+    actions={[{ name: 'removePartition', label: 'Remove the partition' }]}
+    presets={[
+      { label: 'Free expansion', values: { partition: 1, leftOnly: 1, species: 0 } },
+      { label: 'Two gases', values: { partition: 1, leftOnly: 0, species: 1 } },
+    ]}
+    view={{ chambers: true }}
+    caption="No work is done (the piston does not move) and no heat flows (the walls insulate), yet the gas never goes back."
+  />
+</div>
+
+Each atom now has twice the room, so there are <Tex tex="2^N" /> times as many microstates. For
+<Tex tex="N" /> particles going from <Tex tex="V_1" /> to <Tex tex="V_2" />:
+
+<Equation client:visible id="free-expansion-entropy" />
+
+That is <Tex tex="nR\ln(V_2/V_1)" />, the same as the reversible isothermal expansion of 2.5 between
+the same two states. Entropy is a function of state; here it is produced instead of being carried in
+by heat.
+
+With **Two gases**, each kind spreads through the whole cylinder. For a fraction <Tex tex="x" /> of
+one kind:
+
+<Equation client:visible id="mixing-entropy" />
+
+If the two gases were identical, removing the partition would change nothing measurable, and there is
+no entropy of mixing (the Gibbs paradox, resolved by the indistinguishability of identical particles
+in Unit 3).
+
+## Practice
+
+<Exercise client:visible id="einstein-count" />
+
+<Exercise client:visible id="free-expansion-ds" />

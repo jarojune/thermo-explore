@@ -16,6 +16,13 @@ const PAGES = [
   '/concepts/maxwell-boltzmann/',
   '/concepts/ideal-gas-law/',
   '/concepts/zeroth-law/',
+  '/concepts/heat-and-work/',
+  '/concepts/first-law/',
+  '/concepts/processes-and-heat-capacities/',
+  '/concepts/entropy-and-irreversibility/',
+  '/concepts/entropy-as-counting/',
+  '/concepts/heat-engines/',
+  '/concepts/third-law/',
 ];
 
 for (const path of PAGES) {

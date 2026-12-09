@@ -1,0 +1,121 @@
+---
+id: third-law
+number: '2.8'
+title: 'The third law: approaching absolute zero'
+unit: 2
+summary: As the temperature falls towards absolute zero, a system settles into its lowest state and its entropy falls towards a constant, zero for a perfect crystal. Each step of cooling removes less, so absolute zero is never reached.
+status: published
+prerequisites: [entropy-as-counting]
+equations: [boltzmann-entropy, einstein-multiplicity]
+engines: [quanta-exchange]
+objectives:
+  - State the third law in its entropy form and in its unattainability form
+  - Explain from counting why entropy and heat capacity both vanish as T → 0
+  - Use the Einstein solid to show how quanta freeze out below θ_E = ε/k_B
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise, EinsteinCurves } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'How many microstates does an Einstein solid of N oscillators have with q quanta?',
+      a: 'Ω(N, q) = (q + N − 1)! / (q! (N − 1)!): the ways to share q identical quanta among N oscillators.',
+      from: 'entropy-as-counting',
+    },
+    {
+      q: 'Why does heat flow from a hot solid to a cold one, in terms of counting?',
+      a: 'Moving a quantum from hot to cold raises the total number of microstates; the reverse lowers it.',
+      from: 'entropy-as-counting',
+    },
+  ]}
+/>
+
+## Watch first
+
+The same two Einstein solids as in 2.6, but with very few quanta. Most oscillators hold none;
+the rare quanta hop about among a sea of empty squares.
+
+**Predict:** with only a handful of quanta, is the split between A and B still sharply peaked?
+
+<Sim
+  client:visible
+  id="cold"
+  engine="quanta-exchange"
+  stepsPerFrame={5}
+  params={{ mode: 0, NA: 40, NB: 40, q: 4, startA: 1, contact: 1 }}
+  controls={['NA', 'NB', 'q', 'startA', 'contact']}
+  actions={[{ name: 'gather', label: 'Put every quantum back in A' }]}
+  presets={[
+    { label: 'Ground state: no quanta', values: { q: 0 } },
+    { label: 'One quantum', values: { q: 1 } },
+    { label: 'Four quanta', values: { q: 4 } },
+    { label: 'Warm: 80 quanta', values: { q: 80 } },
+  ]}
+  caption="Two Einstein solids of 40 oscillators sharing a few quanta. With q = 0 there is one microstate, and S = 0."
+/>
+
+<TimeSeries
+  client:visible
+  bind="cold"
+  series={[{ key: 'lnOmega', label: 'ln Ω (total)' }]}
+  unit="1"
+  yLabel="ln Ω"
+  title="ln Ω, the entropy in units of k_B"
+  timeUnit="s"
+  timeLabel="exchanges"
+/>
+
+Set **q** to 0: every oscillator is in its ground state, there is exactly one way to arrange
+that, and <Tex tex="S = k_B \ln 1 = 0" />. Add a single quantum and it can sit on any of the
+<Tex tex="N" /> oscillators:
+
+<Equation client:visible id="einstein-multiplicity" />
+
+<Equation client:visible id="boltzmann-entropy" />
+
+## Entropy goes to a constant
+
+The third law, in the form Nernst and Planck gave it:
+
+<Tex display tex="\lim_{T \to 0} S = S_0, \qquad S_0 = 0 \text{ for a perfect crystal}" />
+
+Counting makes it plain. At absolute zero a system sits in its lowest-energy state. If that state
+is unique, <Tex tex="\Omega = 1" /> and <Tex tex="S = 0" />. Glasses and some crystals with frozen-in
+disorder keep a little residual entropy, because their lowest states are not unique, but it is still
+a constant independent of everything else.
+
+## Quanta freeze out
+
+How fast does the entropy fall? An Einstein solid at temperature <Tex tex="T" /> has oscillators
+of quantum <Tex tex="\varepsilon" />, and the temperature that matters is
+<Tex tex="\theta_E = \varepsilon / k_B" />. Well above <Tex tex="\theta_E" /> each oscillator holds
+many quanta, and the heat capacity is <Tex tex="k_B" /> per oscillator (Dulong–Petit). Well below,
+almost no oscillator can afford even one quantum: heat capacity and entropy both fall
+exponentially, roughly as <Tex tex="e^{-\theta_E / T}" />.
+
+<div class="wide">
+  <EinsteinCurves client:visible />
+</div>
+
+Change the quantum size and watch <Tex tex="\theta_E" /> move. Diamond, with stiff bonds and light
+atoms, has <Tex tex="\theta_E" /> of over 1000 K, so at room temperature its heat capacity is
+well below the Dulong–Petit value; lead, soft and heavy, reaches it far below room temperature.
+
+## Absolute zero is out of reach
+
+The table under the plot halves the temperature again and again. Each halving takes out less entropy
+than the one before, and the entropy never quite reaches zero. That is the second form of the third
+law: **no finite sequence of steps can cool a system to absolute zero.** Cooling works by using some
+parameter, such as a magnetic field or a volume, to squeeze entropy out of a sample and then
+isolating it. As <Tex tex="T \to 0" /> the entropy curves for every value of that parameter meet at
+<Tex tex="S_0" />, so each step removes less, and the steps never run out.
+
+Laboratories have cooled samples to below a billionth of a kelvin. None has reached zero, and the
+third law says none will.
+
+## Practice
+
+<Exercise client:visible id="one-quantum-entropy" />
