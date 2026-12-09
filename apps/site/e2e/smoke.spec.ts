@@ -15,6 +15,7 @@ const PAGES = [
   '/concepts/temperature-kinetic-energy/',
   '/concepts/maxwell-boltzmann/',
   '/concepts/ideal-gas-law/',
+  '/concepts/zeroth-law/',
 ];
 
 for (const path of PAGES) {

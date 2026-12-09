@@ -34,9 +34,9 @@ export interface TimeSeriesProps {
   /** Reference lines, in SI. */
   refs?: { y: number; label: string }[];
   height?: number;
+  /** Unit of the time axis (default ns, for molecular simulations; s or min for bodies). */
+  timeUnit?: string;
 }
-
-const T_UNIT = 'ns';
 
 export function TimeSeries({
   bind,
@@ -48,6 +48,7 @@ export function TimeSeries({
   zero = false,
   refs = [],
   height = 240,
+  timeUnit: T_UNIT = 'ns',
 }: TimeSeriesProps) {
   const ch = simChannel(bind);
   const section = useRef<HTMLElement>(null);
@@ -83,7 +84,7 @@ export function TimeSeries({
       clearInterval(timer);
       off();
     };
-  }, [ch, spec, unit, win]);
+  }, [ch, spec, unit, win, T_UNIT]);
 
   const refVals = refs.map((r) => convert(r.y, unit, series[0]!.key));
   const all = [...(data?.ys.flat() ?? []), ...refVals].filter(Number.isFinite);

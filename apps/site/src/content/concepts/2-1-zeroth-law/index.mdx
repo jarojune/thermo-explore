@@ -1,0 +1,153 @@
+---
+id: zeroth-law
+number: '2.1'
+title: 'The zeroth law: thermal equilibrium'
+unit: 2
+summary: Bodies in contact exchange heat until their temperatures are equal. That is what makes thermometers possible, and what temperature means.
+status: published
+prerequisites: [systems-and-state, temperature-kinetic-energy]
+equations: [equilibrium-temperature, conduction-heat-flow, thermal-relaxation-time]
+engines: [thermal-network]
+objectives:
+  - State the zeroth law and explain why it makes thermometers work
+  - Predict the final temperature of bodies in contact from their heat capacities
+  - Describe how fast bodies approach equilibrium, and what sets the pace
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What does a diathermal wall let through, and what does an adiabatic wall block?',
+      a: 'A diathermal wall lets heat through; an adiabatic wall blocks it.',
+      from: 'systems-and-state',
+    },
+    {
+      q: 'In the Particle Lab, what happened to a cold gas in a box with hot walls?',
+      a: 'It warmed until its temperature matched the walls, then stayed there, fluctuating a little.',
+      from: 'temperature-kinetic-energy',
+    },
+  ]}
+/>
+
+## Watch first
+
+Two bodies, A hot and B cold, touch through a contact that conducts heat. Colour shows
+temperature; the arrow on the contact shows which way heat flows, and how fast.
+
+**Predict, then look.** Where will the two temperatures meet: halfway, nearer A's start, or nearer
+B's? Now choose **Iron in water**: a 1 kg iron block at 100 °C in a litre of water at 20 °C. Where
+do they meet now?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="net"
+    engine="thermal-network"
+    controls={['layout', 'TA', 'TB', 'TC', 'CA', 'CB', 'CC', 'G']}
+    actions={[{ name: 'moveThermometer', label: 'Move the thermometer' }]}
+    presets={[
+      { label: 'Equal bodies', values: { layout: 0, TA: 360, TB: 280, CA: 4184, CB: 4184, G: 10 } },
+      { label: 'Iron in water', values: { layout: 0, TA: 373.15, TB: 293.15, CA: 450, CB: 4184, G: 10 } },
+      {
+        label: 'Three in a row',
+        values: { layout: 1, TA: 400, TB: 300, TC: 200, CA: 4184, CB: 4184, CC: 4184, G: 10 },
+      },
+      {
+        label: 'Thermometer',
+        values: { layout: 2, TA: 330, TB: 330, TC: 290, CA: 4184, CB: 4184, CC: 20, G: 2 },
+      },
+    ]}
+    view={{ ledger: true }}
+    caption="Heat capacities in J/K (4184 J/K is one litre of water). The contact's conductance G sets how fast heat flows for each kelvin of difference."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="net"
+  series={[
+    { key: 'TA', label: 'A' },
+    { key: 'TB', label: 'B' },
+    { key: 'TC', label: 'C' },
+  ]}
+  unit="K"
+  yLabel="temperature"
+  title="Temperatures of the bodies against time"
+  timeUnit="s"
+/>
+
+Whatever the starting temperatures, heat flows from the hotter body to the colder one until their
+temperatures are equal. Then nothing more happens: the bodies are in **thermal equilibrium**.
+(In the plot, C is only meaningful when it is in play.)
+
+## Where they meet
+
+Heat only moves between the bodies, so the energy A loses is the energy B gains:
+<Tex tex="C_A (T_A - T_f) = C_B (T_f - T_B)" />, where <Tex tex="C" /> is each body's
+**heat capacity**, the energy it takes to warm it by one kelvin. Solving for the final temperature:
+
+<Equation client:visible id="equilibrium-temperature" />
+
+It is an average of the starting temperatures, weighted by heat capacity. Water's large heat
+capacity is why the iron block barely warms the water. Below, the prediction is made from the
+settings and compared with B's temperature as it changes. Choose **Two bodies** and wait: the gap
+closes.
+
+<Equation
+  client:visible
+  id="equilibrium-temperature"
+  bind="net"
+  bindings={{ C1: 'param:CA', T1: 'param:TA', C2: 'param:CB', T2: 'param:TB', Tf: 'obs:TB' }}
+  check="Tf"
+  units={{ C1: 'J/K', C2: 'J/K' }}
+/>
+
+## How fast
+
+Heat crosses the contact at a rate proportional to the temperature difference:
+
+<Equation client:visible id="conduction-heat-flow" />
+
+So the flow slows as the difference shrinks, and the temperatures approach each other
+exponentially. They never quite meet, but the difference falls by a factor of e every
+
+<Equation client:visible id="thermal-relaxation-time" />
+
+Try a small conductance, or a small body: the smaller body sets the pace.
+
+## The zeroth law
+
+> **If two bodies are each in thermal equilibrium with a third, they are in thermal equilibrium
+> with each other.**
+
+It sounds too obvious to need saying, but it is what makes temperature a meaningful number. Choose
+**Thermometer**: A and B both start at 330 K and do not touch. C is a small thermometer at room
+temperature. Let it settle on A, then press **Move the thermometer**. It reads the same on B, and
+no heat flows: A and B would be in equilibrium if they touched, without ever having touched.
+
+That is all a thermometer does. It comes to equilibrium with what it touches, and its own state
+(the length of a mercury column, a resistance, a voltage) tells you which equilibrium. Because
+equilibrium is transitive, the reading means the same thing for every body. A good thermometer has
+a small heat capacity: here C takes a few tenths of a kelvin from A to make its reading.
+
+## What is going on inside
+
+In the Particle Lab, a gas warmed by hot walls stopped warming when its mean kinetic energy matched
+the walls'. Bodies in contact do the same thing, collision by collision: faster particles on the hot
+side lose energy on average to slower ones on the cold side, until the average energy per particle
+is the same. Temperature is the property that is equal when that exchange balances, which is why the
+zeroth law holds.
+
+## Practice
+
+<Exercise client:visible id="iron-in-water" />
+
+<Exercise client:visible id="thermometer-disturbance" />
+
+<Exercise client:visible id="cooling-time-constant" />
+
+<Exercise client:visible id="contact-heat-flow" />

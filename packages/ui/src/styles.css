@@ -737,3 +737,93 @@ input[aria-invalid='true'] {
   margin: 0.5rem 0;
   font-size: 0.9rem;
 }
+
+/* Thermal Network (2.1, 2.5) */
+.thermal-network {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(14rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 44rem) {
+  .thermal-network {
+    grid-template-columns: 1fr;
+  }
+}
+.thermal-network__stage {
+  width: 100%;
+  height: auto;
+  min-height: 10rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.network-body rect {
+  stroke: var(--fg);
+  stroke-opacity: 0.35;
+  stroke-width: 1.5;
+  transition: fill 0.2s linear;
+}
+.network-body__name {
+  font-weight: 700;
+  font-size: 18px;
+  fill: #fff;
+  stroke: #1d1f23;
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+.network-body__temp,
+.network-link__label {
+  font-size: 13px;
+  fill: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.network-link__label {
+  fill: var(--muted);
+}
+.network-link__bar {
+  stroke: var(--wall-color);
+  stroke-width: 10;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.network-link__flow line {
+  stroke: var(--color-heat);
+  stroke-linecap: round;
+}
+.network-link__flow path {
+  fill: var(--color-heat);
+}
+.entropy-meter table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.entropy-meter th {
+  text-align: left;
+  font-weight: 500;
+  padding-right: 0.5rem;
+  white-space: nowrap;
+}
+.entropy-meter td.num {
+  padding-left: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.entropy-meter tr.is-total th,
+.entropy-meter tr.is-total td.num {
+  font-weight: 700;
+}
+.entropy-meter svg {
+  max-width: 100%;
+  display: block;
+}
+.entropy-meter__axis {
+  stroke: var(--muted);
+}
+.entropy-meter__up {
+  fill: var(--color-entropy);
+}
+.entropy-meter__down {
+  fill: var(--color-entropy);
+  opacity: 0.45;
+}
