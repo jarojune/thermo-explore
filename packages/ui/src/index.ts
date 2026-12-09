@@ -30,6 +30,10 @@ export * from './learn/DiceSampler';
 export * from './learn/BoundaryExplorer';
 export * from './learn/Progress';
 export * from './learn/ConceptMap';
+export * from './learn/ProcessDiagrams';
+export * from './learn/ProcessExplorer';
+export * from './learn/CycleBuilder';
+export * from './viz/EnergySankey';
 
 /** Site-wide visual grammar (architecture §6.1): one meaning, one encoding, everywhere. */
 export const visualGrammar = {

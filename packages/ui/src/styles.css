@@ -896,3 +896,194 @@ input[aria-invalid='true'] {
   font-size: 0.8rem;
   margin: 0.3rem 0 0;
 }
+
+/* Process Explorer and Cycle Builder */
+.process-diagrams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.5rem;
+}
+.plot-line.leg {
+  stroke-width: 2.5;
+  fill: none;
+}
+.leg--in {
+  stroke: var(--color-heat);
+  background: var(--color-heat);
+}
+.leg--out {
+  stroke: var(--color-work);
+  background: var(--color-work);
+}
+.leg--none {
+  stroke: var(--color-measured);
+  background: var(--color-measured);
+}
+.plot-line.leg.is-highlight {
+  stroke-width: 4.5;
+}
+.process-path.is-compare .plot-line.leg {
+  stroke-dasharray: 6 4;
+  stroke-width: 2;
+}
+.work-shade--by {
+  fill: color-mix(in srgb, var(--color-work) 16%, transparent);
+}
+.work-shade--on {
+  fill: color-mix(in srgb, var(--color-heat) 16%, transparent);
+}
+.heat-shade--in {
+  fill: color-mix(in srgb, var(--color-heat) 14%, transparent);
+}
+.heat-shade--out {
+  fill: color-mix(in srgb, var(--color-work) 14%, transparent);
+}
+.plot-band.is-highlight {
+  stroke: currentColor;
+  stroke-opacity: 0.4;
+}
+.plot-area.loop-fill {
+  fill: color-mix(in srgb, var(--color-energy) 28%, transparent);
+  stroke: none;
+}
+.process-states circle {
+  fill: var(--card);
+  stroke: var(--color-measured);
+  stroke-width: 1.5;
+}
+.leg-swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.3em;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-right: 0.35em;
+}
+.leg-table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin: 0.75rem 0;
+  width: 100%;
+}
+.leg-table caption {
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding-bottom: 0.25rem;
+}
+.leg-table th,
+.leg-table td {
+  padding: 0.2rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-weight: 400;
+}
+.leg-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.leg-table tfoot th,
+.leg-table tfoot td {
+  font-weight: 600;
+}
+.leg-editor {
+  padding-left: 1.5rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.leg-editor input[type='number'] {
+  width: 5.5em;
+}
+.ledger-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+.process-ledger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+fieldset.choice-row {
+  border: 0;
+  padding: 0;
+}
+fieldset.choice-row legend {
+  float: left;
+  margin-right: 0.5rem;
+  font-weight: 500;
+}
+
+/* Sankey */
+.sankey {
+  margin: 0.75rem 0;
+}
+.sankey svg {
+  width: 100%;
+  max-width: 560px;
+  display: block;
+}
+.sankey text {
+  font-size: 12px;
+  fill: var(--fg, currentColor);
+}
+.sankey .sankey__value {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.sankey__flow path {
+  fill-opacity: 0.55;
+}
+.sankey__heat path {
+  fill: var(--color-heat);
+}
+.sankey__work path {
+  fill: var(--color-energy);
+}
+.sankey__cold path {
+  fill: var(--color-work);
+}
+.sankey__loss path {
+  fill: var(--muted);
+}
+.sankey__node {
+  fill: var(--color-measured);
+}
+.sankey__device {
+  font-weight: 600;
+}
+
+/* Efficiency bars */
+.eff-bar {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.85rem;
+  margin: 0.2rem 0;
+}
+.eff-bar__track {
+  height: 0.8rem;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.eff-bar__fill {
+  display: block;
+  height: 100%;
+}
+.eff-bar--cycle {
+  background: var(--color-energy);
+}
+.eff-bar--carnot {
+  background: var(--color-entropy);
+}

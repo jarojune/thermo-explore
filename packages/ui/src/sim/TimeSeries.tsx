@@ -36,6 +36,8 @@ export interface TimeSeriesProps {
   height?: number;
   /** Unit of the time axis (default ns, for molecular simulations; s or min for bodies). */
   timeUnit?: string;
+  /** Time-axis label in place of "simulated time (unit)", e.g. "exchanges" for step counts. */
+  timeLabel?: string;
 }
 
 export function TimeSeries({
@@ -49,6 +51,7 @@ export function TimeSeries({
   refs = [],
   height = 240,
   timeUnit: T_UNIT = 'ns',
+  timeLabel,
 }: TimeSeriesProps) {
   const ch = simChannel(bind);
   const section = useRef<HTMLElement>(null);
@@ -96,7 +99,7 @@ export function TimeSeries({
     <section ref={section} className="time-series" aria-label={title}>
       <Plot
         title={title}
-        x={{ domain: xDomain, label: `simulated time (${T_UNIT})` }}
+        x={{ domain: xDomain, label: timeLabel ?? `simulated time (${T_UNIT})` }}
         y={{ domain: yDomain, label: `${yLabel} (${unit})` }}
         height={height}
       >

@@ -47,6 +47,12 @@ export interface PlotProps {
 
 const M = { top: 12, right: 16, bottom: 44, left: 64 };
 
+/**
+ * Round a pixel coordinate. Server and browser can disagree in the last bits of Math.pow or
+ * Math.log, and an unrounded coordinate then breaks hydration.
+ */
+export const px = (v: number) => Math.round(v * 100) / 100;
+
 export function Plot({
   x,
   y,
@@ -75,14 +81,14 @@ export function Plot({
         <g transform={`translate(${M.left},${M.top})`}>
           <g className="plot-grid" aria-hidden="true">
             {sy.ticks(y.ticks).map((t) => (
-              <line key={`gy${t}`} x1={0} x2={iw} y1={sy(t)} y2={sy(t)} />
+              <line key={`gy${t}`} x1={0} x2={iw} y1={px(sy(t))} y2={px(sy(t))} />
             ))}
           </g>
           <g className="plot-axis" aria-hidden="true">
             <line x1={0} x2={iw} y1={ih} y2={ih} />
             <line x1={0} x2={0} y1={0} y2={ih} />
             {sx.ticks(x.ticks).map((t) => (
-              <g key={`x${t}`} transform={`translate(${sx(t)},${ih})`}>
+              <g key={`x${t}`} transform={`translate(${px(sx(t))},${ih})`}>
                 <line y2={5} />
                 <text y={18} textAnchor="middle">
                   {fx(t)}
@@ -90,7 +96,7 @@ export function Plot({
               </g>
             ))}
             {sy.ticks(y.ticks).map((t) => (
-              <g key={`y${t}`} transform={`translate(0,${sy(t)})`}>
+              <g key={`y${t}`} transform={`translate(0,${px(sy(t))})`}>
                 <line x2={-5} />
                 <text x={-8} dy="0.32em" textAnchor="end">
                   {fy(t)}
@@ -193,13 +199,13 @@ export function Points({
           {p.yErr !== undefined && Number.isFinite(p.yErr) && (
             <line
               className="plot-errorbar"
-              x1={x(p.x)}
-              x2={x(p.x)}
-              y1={y(p.y - p.yErr)}
-              y2={y(p.y + p.yErr)}
+              x1={px(x(p.x))}
+              x2={px(x(p.x))}
+              y1={px(y(p.y - p.yErr))}
+              y2={px(y(p.y + p.yErr))}
             />
           )}
-          <circle cx={x(p.x)} cy={y(p.y)} r={r}>
+          <circle cx={px(x(p.x))} cy={px(y(p.y))} r={r}>
             {p.label && <title>{p.label}</title>}
           </circle>
         </g>
@@ -222,7 +228,7 @@ export function HLine({
 }) {
   const { y, width } = usePlot();
   if (!Number.isFinite(v)) return null;
-  const py = y(v);
+  const py = px(y(v));
   const above = labelPosition === 'above-end';
   return (
     <g className={['plot-ref', className].filter(Boolean).join(' ')}>
@@ -312,5 +318,27 @@ export function VLine({
         </text>
       )}
     </g>
+  );
+}
+
+/** Closed filled polygon through (xs, ys): the inside of a cycle on a P–V or T–S diagram. */
+export function Area({
+  xs,
+  ys,
+  className,
+}: {
+  xs: ArrayLike<number>;
+  ys: ArrayLike<number>;
+  className?: string;
+}) {
+  const { x, y } = usePlot();
+  const pts: string[] = [];
+  for (let i = 0; i < xs.length; i++) {
+    if (!Number.isFinite(xs[i]) || !Number.isFinite(ys[i])) continue;
+    pts.push(`${x(xs[i]!).toFixed(2)},${y(ys[i]!).toFixed(2)}`);
+  }
+  if (pts.length < 3) return null;
+  return (
+    <path className={['plot-area', className].filter(Boolean).join(' ')} d={`M${pts.join('L')}Z`} />
   );
 }

@@ -1,0 +1,122 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { idealGasProcess as igp } from '@thermo/core';
+import { ProcessExplorer, toLegSteps, totals } from './learn/ProcessExplorer';
+import { CycleBuilder, cycleFlows, CYCLES } from './learn/CycleBuilder';
+import { EnergySankey } from './viz/EnergySankey';
+
+afterEach(cleanup);
+
+const num = (s: string) => Number(s.replace('−', '-').replace('+', ''));
+
+describe('ProcessExplorer @concept:first-law', () => {
+  it('tabulates each leg and the totals, and the ledger closes', () => {
+    render(<ProcessExplorer />);
+    const table = screen.getByTestId('leg-table');
+    expect(within(table).getAllByRole('row')).toHaveLength(4); // header, 2 legs, total
+    expect(screen.getByTestId('energy-ledger').textContent).toMatch(/the first law holds/);
+    // Expanding 20 → 40 L at 300 K start, constant P: W = −PΔV = −nRT₀ = −2494 J.
+    const firstLeg = within(table).getAllByRole('row')[1]!;
+    const W = num(within(firstLeg).getAllByRole('cell')[1]!.textContent!);
+    expect(W).toBeCloseTo(-2494, 0);
+  });
+
+  it('edits legs, adds them, and closes the path into a cycle with an efficiency', () => {
+    render(<ProcessExplorer />);
+    fireEvent.change(screen.getByLabelText('Leg 1 final volume (L)'), { target: { value: '60' } });
+    expect(screen.getByTestId('process-readout').textContent).toMatch(/to 1200 K, 60 L/);
+    fireEvent.click(screen.getByRole('button', { name: 'Heat, then expand' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Return to the start' }));
+    expect(within(screen.getByTestId('leg-table')).getAllByRole('row')).toHaveLength(6);
+    expect(screen.getByTestId('process-readout').textContent).toMatch(/A closed cycle/);
+    // A rectangle on P–V: the net work is P₁ΔV = nRT₁ = 2494 J.
+    expect(screen.getByTestId('process-readout').textContent).toMatch(/delivers 2490 J/);
+    expect(screen.getByTestId('process-readout').textContent).toMatch(/η = \d/);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove leg 4' }));
+    expect(screen.getByTestId('process-readout').textContent).not.toMatch(/closed cycle/);
+    fireEvent.change(screen.getByLabelText('Leg 1 process'), { target: { value: 'adiabatic' } });
+    expect(screen.getByLabelText('Leg 1 final volume (L)')).toHaveProperty('value', '10');
+  });
+
+  it('compare mode: same end states, same ΔU, different Q and W', () => {
+    render(<ProcessExplorer compare />);
+    const text = screen.getByTestId('compare-readout').textContent!;
+    expect(text).toMatch(/Same start, same end/);
+    expect(screen.getAllByTestId('energy-ledger')).toHaveLength(2);
+    const presets = [
+      [
+        { kind: 'isobaric' as const, to: 40 },
+        { kind: 'isochoric' as const, to: 1200 },
+      ],
+      [
+        { kind: 'isochoric' as const, to: 600 },
+        { kind: 'isobaric' as const, to: 40 },
+      ],
+    ];
+    const s0 = igp.stateFromTVn(300, 0.02, 1);
+    const [a, b] = presets.map((p) => totals(igp.buildPath(igp.MONATOMIC, s0, toLegSteps(p))));
+    expect(a!.dU).toBeCloseTo(b!.dU, 6);
+    expect(Math.abs(a!.W - b!.W)).toBeGreaterThan(1000);
+  });
+});
+
+describe('CycleBuilder @concept:heat-engines', () => {
+  it('the Carnot cycle reaches the Carnot limit; Otto falls short', () => {
+    render(<CycleBuilder />);
+    expect(screen.getByTestId('cycle-readout').textContent).toMatch(/this cycle 62\.5%/);
+    expect(screen.getByTestId('cycle-readout').textContent).toMatch(/Carnot limit 62\.5%/);
+    fireEvent.click(screen.getByLabelText('Otto'));
+    const otto = screen.getByTestId('cycle-readout').textContent!;
+    // Diatomic, r = 8: η = 1 − 8^(−0.4) = 56.5%.
+    expect(otto).toMatch(/this cycle 56\.5%/);
+    expect(screen.getByTestId('sankey').querySelector('svg')!.getAttribute('aria-label')).toMatch(
+      /In: from hot, Q h .* Out: work out, W .*to cold, Q c/,
+    );
+  });
+
+  it('run backwards, a Carnot cycle is a refrigerator at the Carnot COP', () => {
+    render(<CycleBuilder />);
+    fireEvent.click(screen.getByLabelText(/Run it backwards/));
+    const text = screen.getByTestId('cycle-readout').textContent!;
+    // 800 K and 300 K: COP_R = 300/500 = 0.6, COP_HP = 1.6.
+    expect(text).toMatch(/= 0\.6 \(Carnot limit/);
+    expect(text).toMatch(/= 1\.6 \(limit 1\.6\)/);
+  });
+
+  it('a perfect regenerator lifts the Stirling cycle to the Carnot efficiency', () => {
+    const legs = CYCLES.stirling.build(igp.DIATOMIC, CYCLES.stirling.defaults);
+    const plain = cycleFlows(legs, false);
+    const regen = cycleFlows(legs, true);
+    expect(plain.efficiency).toBeLessThan(0.625);
+    expect(regen.efficiency).toBeCloseTo(0.625, 10);
+    render(<CycleBuilder initial="stirling" />);
+    fireEvent.click(screen.getByLabelText('Perfect regenerator'));
+    expect(screen.getByTestId('cycle-readout').textContent).toMatch(/this cycle 62\.5%/);
+  });
+
+  it('every cycle at its default settings is an engine below the Carnot limit', () => {
+    for (const def of Object.values(CYCLES)) {
+      const f = cycleFlows(def.build(igp.DIATOMIC, def.defaults), false);
+      expect(f.workOut).toBeGreaterThan(0);
+      expect(f.efficiency).toBeLessThanOrEqual(1 - f.Tmin / f.Tmax + 1e-12);
+    }
+  });
+});
+
+describe('EnergySankey', () => {
+  it('describes its flows for screen readers', () => {
+    render(
+      <EnergySankey
+        device="engine"
+        inputs={[{ label: 'Q_h', value: 100, kind: 'heat' }]}
+        outputs={[
+          { label: 'W', value: 40, kind: 'work' },
+          { label: 'Q_c', value: 60, kind: 'cold' },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe(
+      'Energy flow. In: Q h 100 J. Out: W 40 J, Q c 60 J.',
+    );
+  });
+});
