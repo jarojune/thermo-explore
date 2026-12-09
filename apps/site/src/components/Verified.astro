@@ -1,0 +1,93 @@
+---
+/**
+ * "Verified" panel (architecture §8.6): the automated checks behind this page, from the CI
+ * test report. Tests are matched by their @concept / @eq tags.
+ */
+import { REPO_URL, testReport, type ReportedTest } from '../test-report';
+
+interface Props {
+  concept: string;
+  equations: string[];
+}
+const { concept, equations } = Astro.props;
+const report = testReport();
+
+const byName = new Map<string, ReportedTest & { tags: string[] }>();
+const add = (tests: ReportedTest[] | undefined, tag: string) => {
+  for (const t of tests ?? []) {
+    const key = `${t.file}::${t.name}`;
+    const entry = byName.get(key) ?? { ...t, tags: [] };
+    entry.tags.push(tag);
+    byName.set(key, entry);
+  }
+};
+if (report) {
+  add(report.concepts[concept], 'this concept');
+  for (const id of equations) add(report.equations[id], id);
+}
+const tests = [...byName.values()];
+const conceptTests = tests.filter((t) => t.tags.includes('this concept'));
+const equationTests = tests.filter((t) => !t.tags.includes('this concept'));
+const passed = tests.filter((t) => t.status === 'passed').length;
+const failed = tests.filter((t) => t.status === 'failed').length;
+const commit = report?.commit;
+const src = (file: string) => `${REPO_URL}/blob/${commit ?? 'main'}/${file}`;
+---
+
+<section class="verified-panel" aria-labelledby="verified-title" data-testid="verified">
+  <h2 id="verified-title">Verified</h2>
+  {
+    report ? (
+      <>
+        <p>
+          <strong class={failed ? 'is-bad' : 'is-ok'}>
+            {failed ? `${failed} of ${tests.length} checks failing` : `${passed} automated checks pass`}
+          </strong>{' '}
+          for this page: the physics the simulation and calculators run, and the equations shown.
+          <span class="muted small">
+            {' '}
+            Report from {report.generatedAt.slice(0, 10)}
+            {commit && <>, commit <code>{commit.slice(0, 7)}</code></>}.
+          </span>
+        </p>
+        {conceptTests.length > 0 && (
+          <details open>
+            <summary>Claims made on this page ({conceptTests.length})</summary>
+            <ul class="verified__list">
+              {conceptTests.map((t) => (
+                <li class={`is-${t.status}`}>
+                  <span aria-hidden="true">{t.status === 'passed' ? '✓' : '✗'}</span>{' '}
+                  <span class="visually-hidden">{t.status}: </span>
+                  {t.name} <a class="muted small" href={src(t.file)}>source</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {equationTests.length > 0 && (
+          <details>
+            <summary>Equation contracts ({equationTests.length})</summary>
+            <p class="muted small">
+              Every equation is checked for worked examples, dimensional consistency, solver
+              round trips, and agreement between the displayed LaTeX and the code.
+            </p>
+            <ul class="verified__list">
+              {equationTests.map((t) => (
+                <li class={`is-${t.status}`}>
+                  <span aria-hidden="true">{t.status === 'passed' ? '✓' : '✗'}</span>{' '}
+                  <span class="visually-hidden">{t.status}: </span>
+                  {t.name}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </>
+    ) : (
+      <p class="muted">
+        This build has no test report (run <code>pnpm test && pnpm report:tests</code> before
+        building). The published site is built by CI with the report included.
+      </p>
+    )
+  }
+</section>

@@ -6,3 +6,7 @@ coverage/
 .DS_Store
 .env
 .env.*
+reports/
+apps/site/src/data/test-report.json
+test-results/
+playwright-report/

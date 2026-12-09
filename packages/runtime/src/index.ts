@@ -1,13 +1,14 @@
 /**
- * @thermo/runtime — browser execution layer (docs/architecture.md §7).
- *
- * Planned for Phase 0 M2–M3 (docs/roadmap.md):
- *   - SimHost: play / pause / step / reset(seed) / setParams / dispatch / subscribe,
- *     running an engine from @thermo/core on the main thread or in a Web Worker
- *   - Recorder: ring buffers, block-averaged running statistics, CSV export
- *   - Shared stores between Astro islands, and URL serialisation of parameters
- *
- * Layering: may import @thermo/core only.
+ * @thermo/runtime: browser execution for Thermo Explore (architecture §7). Runs engines from
+ * @thermo/core in a Web Worker or on the main thread, records observables, and shares state
+ * between islands. No React here, so everything is testable in Node.
  */
 
-export type { Engine, Observables, ParamSchema, ParamSpec } from '@thermo/core';
+export * from './driver';
+export * from './protocol';
+export * from './sim-host';
+export * from './recorder';
+export * from './stores';
+export * from './connect';
+export * from './params';
+export * from './url-state';

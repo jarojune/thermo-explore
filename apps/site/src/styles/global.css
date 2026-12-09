@@ -1,35 +1,4 @@
-/*
- * Design tokens. The visual grammar (architecture §6.1) is fixed site-wide: heat, work,
- * internal energy and entropy always use these colours.
- */
-:root {
-  --color-heat: #d1495b;
-  --color-work: #2e6fdb;
-  --color-energy: #e0a100;
-  --color-entropy: #6c4ab6;
-
-  --bg: #fcfcfa;
-  --fg: #1d1f23;
-  --muted: #646a73;
-  --rule: #e3e4e0;
-  --card: #ffffff;
-  --accent: var(--color-work);
-
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --measure: 46rem;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #15171a;
-    --fg: #e7e7e4;
-    --muted: #9aa0a8;
-    --rule: #2c2f34;
-    --card: #1c1f23;
-    --accent: #7aa7ff;
-  }
-}
+/* Site layout and page styles. Design tokens come from @thermo/ui/styles.css. */
 
 * {
   box-sizing: border-box;
@@ -149,7 +118,7 @@ main {
 .examples .verified {
   font-weight: 400;
   font-size: 0.85rem;
-  color: #2f8f4e;
+  color: var(--color-ok);
   margin-left: 0.5rem;
 }
 .example {
@@ -177,4 +146,51 @@ main {
 }
 .unit-list li {
   margin: 0.35rem 0;
+}
+
+.recall,
+.verified-panel {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+  padding: 0.75rem 1.25rem;
+  margin: 1.5rem 0;
+}
+.recall h2,
+.verified-panel h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+.recall details {
+  margin: 0.4rem 0;
+}
+.recall summary,
+.verified-panel summary {
+  cursor: pointer;
+}
+.verified-panel .is-ok {
+  color: var(--color-ok);
+}
+.verified-panel .is-bad {
+  color: var(--color-bad);
+}
+.verified__list {
+  list-style: none;
+  padding-left: 0.25rem;
+  font-size: 0.9rem;
+}
+.verified__list li.is-passed > span:first-child {
+  color: var(--color-ok);
+}
+.verified__list li.is-failed {
+  color: var(--color-bad);
+}
+
+/* Wide interactive blocks may use more than the reading measure on large screens. */
+@media (min-width: 72rem) {
+  main .wide {
+    width: min(var(--wide), calc(100vw - 4rem));
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
 }

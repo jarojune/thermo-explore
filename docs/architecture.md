@@ -304,7 +304,10 @@ This is the backbone of the microscopic picture.
   boundary, up to integrator error, and that is tested.
 - **Measurement.** Pressure comes from wall momentum transfer (and the virial
   for interacting systems). Averages are reported with error bars from block
-  averaging, because successive samples are correlated.
+  averaging, because successive samples are correlated. The wall impulse is
+  smoothed by counting momentum in flight, which keeps the long-run value and
+  makes the error bars about 3× tighter; they remain conservative
+  ([spike 4](spikes/phase0.md#4-block-averaged-error-bars)).
 
 ### 4.2 Performance plan
 

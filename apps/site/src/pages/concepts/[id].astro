@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ConceptLink from '../../components/ConceptLink.astro';
 import EquationCard from '../../components/EquationCard.astro';
+import Verified from '../../components/Verified.astro';
 import { UNIT_TITLES, concepts, type Concept } from '../../lib';
 
 export async function getStaticPaths() {
@@ -58,7 +59,7 @@ const leadsTo = all.filter((c) => c.data.prerequisites.includes(concept.id));
   <Content />
 
   {
-    d.engines.length > 0 && (
+    d.status === 'draft' && d.engines.length > 0 && (
       <p class="callout">
         <strong>Simulation coming:</strong> this concept will use the {d.engines.join(', ')} engine
         {d.engines.length > 1 ? 's' : ''}. See <code>docs/roadmap.md</code>.
@@ -76,6 +77,8 @@ const leadsTo = all.filter((c) => c.data.prerequisites.includes(concept.id));
       </>
     )
   }
+
+  {d.status === 'published' && <Verified concept={concept.id} equations={d.equations} />}
 
   {
     leadsTo.length > 0 && (

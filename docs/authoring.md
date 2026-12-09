@@ -42,10 +42,60 @@ than adding a near-duplicate.
 3. Equations listed in `equations` are rendered at the end of the page from the registry,
    with their symbols, validity and worked examples. To show one in the middle of the text,
    use `<EquationCard id="..." />`.
-4. Run `pnpm check:content`. It checks that prerequisites exist, come earlier in the
+4. Add interactive components from `@thermo/ui` (see below).
+5. Run `pnpm check:content`. It checks that prerequisites exist, come earlier in the
    curriculum and form no cycles, and that every equation and engine id resolves.
+
+## Interactive components
+
+React components from `@thermo/ui` are islands. Give each one a `client:visible` directive so
+it hydrates when scrolled into view. All values in props are SI unless a prop says otherwise.
+[`1-6-ideal-gas-law/index.mdx`](../apps/site/src/content/concepts/1-6-ideal-gas-law/index.mdx)
+uses all of them.
+
+```mdx
+import { Sim, Equation, PressureOverlay, Calculator, Exercise } from '@thermo/ui';
+
+<Sim
+  client:visible
+  id="lab"
+  engine="particle-lab"
+  presets={[{ label: 'Hot', values: { T: 900 } }]}
+/>
+<Equation client:visible id="ideal-gas-law-2d" bind="lab" check="P" />
+<PressureOverlay client:visible bind="lab" />
+<Calculator client:visible id="ideal-gas-law" solveFor="V" />
+<Exercise client:visible id="heated-cylinder" />
+```
+
+| Component            | What it does                                                                                                                                                                                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<Sim>`              | Runs an engine (in a Web Worker when available) with its view, instruments, transport buttons, generated controls and CSV export. `id` names the sim's channel and its URL keys (`lab.T=450`). `params` and `presets` use each control's display unit (nm, K …). |
+| `<Equation>`         | A registry equation with symbol tooltips and a symbol table. With `bind`, symbols show live values from that sim; with `check`, the measured value of that symbol is compared with the equation's prediction.                                                    |
+| `<PressureOverlay>`  | Measured pressure with error bars against the ideal gas law and the excluded-area correction; records measurements.                                                                                                                                              |
+| `<IsothermExplorer>` | Analytic P–V isotherms from the registry's ideal gas law.                                                                                                                                                                                                        |
+| `<Calculator>`       | A calculator generated from any registry equation, with unit-aware inputs.                                                                                                                                                                                       |
+| `<Exercise>`         | A parametrized exercise from the exercise registry (`packages/core/src/exercises`).                                                                                                                                                                              |
+| `<Recall>`           | (Astro, from `src/components`) retrieval questions on earlier concepts, each linked to its source.                                                                                                                                                               |
+
+Every component bound to the same `id` shares state, wherever it sits on the page. A sim keeps
+running while it, or anything bound to it, is on screen.
+
+Published pages (`status: published`) get a **Verified** panel. It lists the tests tagged
+`@concept:<id>` or `@eq:<equation-id>` in their names (or in an enclosing `describe`). To
+surface a test on a page, tag it. To see the panel locally, run `pnpm test && pnpm report:tests`
+before `pnpm build`.
+
+## Add an exercise
+
+Define it with `defineExercise` in `packages/core/src/exercises/`. The answer's `compute` must
+go through registry equations (`someEquation.solveFor(...)`), so the answer key cannot drift
+from the equations. Add it to the unit's list (e.g. `UNIT1_EXERCISES`). Tests are generated
+for every exercise: answers check, units convert, and wrong answers are rejected.
 
 ## Before pushing
 
-`pnpm verify` runs everything CI runs: lint, formatting, typecheck, layering rules, tests,
-content check and the site build.
+`pnpm verify` runs everything CI runs except the browser tests: lint, formatting, typecheck,
+layering rules, tests, the test report, content check and the site build. Then run
+`pnpm test:e2e` (Playwright smoke, interaction and axe accessibility tests against the built
+site).

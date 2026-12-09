@@ -16,11 +16,14 @@
     "format:check": "prettier --check .",
     "check:deps": "depcruise packages apps/site/src tools",
     "check:content": "tsx tools/check-content.ts",
-    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:deps && pnpm test && pnpm check:content && pnpm build"
+    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:deps && pnpm test && pnpm report:tests && pnpm check:content && pnpm build",
+    "report:tests": "tsx tools/build-test-report.ts",
+    "test:e2e": "pnpm --filter @thermo/site test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@thermo/core": "workspace:*",
+    "@thermo/runtime": "workspace:*",
     "@types/node": "^22.20.7",
     "dependency-cruiser": "^18.9.1",
     "eslint": "^10.0.2",

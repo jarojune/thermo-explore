@@ -12,7 +12,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
 
@@ -35,10 +35,24 @@ jobs:
         run: pnpm check:deps
       - name: Unit, property and contract tests
         run: pnpm test
+      - name: Test report for the Verified panels
+        run: pnpm report:tests
       - name: Content integrity
         run: pnpm check:content
       - name: Build site
         run: pnpm build
+
+      - name: Install Playwright browser
+        run: pnpm --filter @thermo/site exec playwright install --with-deps chromium
+      - name: End-to-end and accessibility tests
+        run: pnpm test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: apps/site/test-results
+          retention-days: 7
 
       - uses: actions/upload-artifact@v4
         with:

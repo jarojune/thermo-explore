@@ -3,17 +3,63 @@ id: ideal-gas-law
 number: '1.6'
 title: The ideal gas law
 unit: 1
-summary: Put pressure-from-collisions together with temperature-as-kinetic-energy and the ideal gas law falls out.
-status: draft
+summary: Put pressure-from-collisions together with temperature-as-kinetic-energy and the ideal gas law falls out. Then test it against a simulated gas.
+status: published
 prerequisites: [pressure-from-collisions, temperature-kinetic-energy]
 equations: [ideal-gas-law-molecular, amount-of-substance, ideal-gas-law, ideal-gas-law-2d]
 engines: [particle-lab]
 objectives:
   - Derive the ideal gas law from kinetic theory
+  - Test PA = Nk_BT against a measured pressure, with error bars
+  - Explain why a real (simulated) gas departs from it, and in which direction
   - Use PV = nRT to predict how a gas responds to changes in V, T or n
 ---
 
 import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, Equation, PressureOverlay, IsothermExplorer, Calculator, Exercise } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'Where does a gas’s pressure come from, at the level of molecules?',
+      a: 'Momentum delivered by molecules bouncing off the walls, per unit time and per unit area: PV = ⅓Nm⟨v²⟩ in 3D.',
+      from: 'pressure-from-collisions',
+    },
+    {
+      q: 'What does temperature measure in a gas?',
+      a: 'The average translational kinetic energy per molecule: ⟨E_k⟩ = (d/2) k_B T in d dimensions.',
+      from: 'temperature-kinetic-energy',
+    },
+  ]}
+/>
+
+## Watch first
+
+The box holds argon-like atoms. They move by Newton's laws, repel each other at close range, and
+bounce off the walls. The **manometer** adds up the momentum the atoms deliver to the walls; the
+**thermometer** reads their mean kinetic energy. Both readings are averaged over time, with error
+bars that shrink as the run goes on.
+
+**Predict, then look.** If you triple the temperature, what happens to the pressure? If you halve
+the side of the box, what happens to it? Try **Hot**, then **Default**, then shrink the box.
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="lab"
+    engine="particle-lab"
+    presets={[
+      { label: 'Dilute', values: { N: 60, L: 27 } },
+      { label: 'Default', values: { N: 150, T: 300, L: 23.8 } },
+      { label: 'Crowded', values: { N: 400, L: 12 } },
+      { label: 'Hot', values: { T: 900 } },
+    ]}
+    caption="Changing a slider restarts the averages. Changing N restarts the run; changing T or the box size adjusts the running gas (an idealised heater and piston)."
+  />
+</div>
+
+## Two results, one law
 
 From collisions, <Tex tex="PV = \tfrac13 N m \langle v^2 \rangle = \tfrac23 N \langle E_k \rangle" />.
 From equipartition, <Tex tex="\langle E_k \rangle = \tfrac32 k_B T" />. Substituting one into the other:
@@ -22,5 +68,71 @@ From equipartition, <Tex tex="\langle E_k \rangle = \tfrac32 k_B T" />. Substitu
 
 Nothing about the particles' mass or speed survives: every dilute gas obeys the same law. Counting
 particles in moles (<Tex tex="N = n N_A" />, <Tex tex="R = N_A k_B" />) gives the chemist's form,
-<Tex tex="PV = nRT" />. In two dimensions the same argument gives <Tex tex="PA = N k_B T" />, which is the
-line the Particle Lab's measured pressure will be compared against.
+<Tex tex="PV = nRT" />.
+
+In two dimensions the same argument gives pressure as force per unit _length_ of wall and area in
+place of volume: <Tex tex="PA = N k_B T" />. That is the law the Particle Lab below obeys, or
+should, if the derivation is right.
+
+## Test it
+
+Back to the box. The simulation knows nothing about the ideal gas law, so the law can be put to
+a real test: its prediction is computed from the measured _N_, _T_ and _A_, independently of the
+measured pressure.
+
+
+
+The equation, with the simulation's own values substituted live. Hover or focus a symbol to see
+what it stands for:
+
+<Equation client:visible id="ideal-gas-law-2d" bind="lab" check="P" units={{ P: 'mN/m', A: 'nm²' }} />
+
+### Why the measurement comes out high
+
+Run it for a while and the measured pressure settles a few percent _above_ <Tex tex="Nk_BT/A" />,
+by much more than the error bar. The derivation assumed point particles. Real atoms take up room:
+each atom keeps the others out of a disk around it, so the area they can actually move in is
+smaller than <Tex tex="A" />, and they hit the walls more often than the formula expects.
+
+The correction to first order in density is the second virial coefficient,
+<Tex tex="PA/(Nk_BT) = 1 + B_2(T)\,N/A" />, where <Tex tex="B_2" /> is about half the area of the
+disk one atom excludes. It is computed from the atoms' interaction, with nothing fitted to the
+simulation. Try the presets: **Dilute** brings the measurement close to the ideal line;
+**Crowded** pushes it well above.
+
+<div class="wide">
+  <PressureOverlay client:visible bind="lab" />
+</div>
+
+Guided experiments (predict first, then record):
+
+1. Let the default run settle until the error bar is small, then **Record this measurement**.
+2. Choose **Hot**, three times the temperature. By what factor should the pressure change?
+   Record and compare.
+3. Halve the box side (type 11.9 nm). The ideal gas law says the pressure quadruples. Does the
+   measurement agree, or does it come out higher? Why?
+4. Try **Dilute** and **Crowded**, recording each.
+
+Every point is plotted against its own ideal-gas prediction. If the law held exactly, all of them
+would sit on the diagonal. The open circles show the corrected prediction for each run.
+
+## Using the law
+
+For a three-dimensional gas in everyday units, <Tex tex="PV = nRT" />. At fixed temperature,
+<Tex tex="P \propto 1/V" />: each temperature has its own hyperbola (an _isotherm_), and heating
+the gas moves it to a higher one.
+
+<div class="wide">
+  <IsothermExplorer client:visible />
+</div>
+
+The calculator below solves the same registry equation for any one unknown. Type values with any
+units (`2.5 L`, `25 °C`, `1 atm`).
+
+<Calculator client:visible id="ideal-gas-law" solveFor="V" />
+
+## Practice
+
+<Exercise client:visible id="heated-cylinder" />
+
+<Exercise client:visible id="moles-in-a-flask" />

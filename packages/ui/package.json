@@ -2,17 +2,34 @@
   "name": "@thermo/ui",
   "version": "0.0.0",
   "private": true,
-  "description": "React components for Thermo Explore: content kit (Equation, Sim, Exercise …), visualisations and design tokens. Arrives in Phase 0 M2.",
+  "description": "React components for Thermo Explore: live equations, generated controls, plots, simulations and learning components.",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
   },
   "scripts": {
+    "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@nanostores/react": "^2.0.1",
     "@thermo/core": "workspace:*",
-    "@thermo/runtime": "workspace:*"
+    "@thermo/runtime": "workspace:*",
+    "katex": "^0.19.1",
+    "nanostores": "^1.5.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
   }
 }

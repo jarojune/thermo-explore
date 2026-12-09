@@ -2,16 +2,21 @@
   "name": "@thermo/runtime",
   "version": "0.0.0",
   "private": true,
-  "description": "Browser execution for Thermo Explore: sim host, Web Worker bridge, recorder, shared stores, URL state. Arrives in Phase 0 M2–M3.",
+  "description": "Browser execution for Thermo Explore: sim host, Web Worker bridge, recorder, shared stores, URL state.",
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
+    "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@thermo/core": "workspace:*"
+    "@thermo/core": "workspace:*",
+    "nanostores": "^1.5.5"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }

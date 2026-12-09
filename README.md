@@ -18,16 +18,24 @@ engines and instruments, so the site grows as one connected whole.
 
 ## Status
 
-Phase 0, milestones **M0 (scaffold)** and **M1 (core foundations)** are done:
+Phase 0 is complete (M0–M3): the **"Ideal gas law"** page is a working vertical slice.
 
-- `@thermo/core`: quantities, units, constants, numerics, an equation registry of 21
-  equations, analytic models, and 145 tests. These include auto-generated contract tests
-  for every equation and property-based tests of the laws of thermodynamics.
-- `apps/site`: an Astro site with Unit 1 concept stubs, an equation registry page and a
-  glossary, all rendered at build time from `@thermo/core`.
+- **Particle Lab.** A 2D molecular-dynamics gas runs in a Web Worker, with a thermometer and
+  a manometer. Generated controls, presets and CSV export are included, and the URL
+  reproduces a run.
+- **Theory against measurement.** A live equation tests PA = Nk_BT against the measured
+  pressure. An overlay plots the measurement, with error bars, against the ideal gas law and
+  the excluded-area correction.
+- **Analytic tools.** An isotherm explorer and a calculator, both generated from the equation
+  registry, plus two exercises with unit-aware answer checking.
+- **Recall and Verified panels.** The Verified panel lists the CI tests behind the page's
+  claims.
+- **Tests.** About 250 unit, property, statistical and component tests, plus Playwright and
+  axe checks on every page.
 
-Next: M2 (UI foundations) and M3 (the "Ideal gas law" vertical slice with the Particle
-Lab). See [`docs/roadmap.md`](docs/roadmap.md).
+Spike results (performance, worker overhead, the LaTeX check, error bars) are in
+[`docs/spikes/phase0.md`](docs/spikes/phase0.md). Next is Phase 1, the rest of Unit 1. See
+[`docs/roadmap.md`](docs/roadmap.md).
 
 ## Quick start
 
@@ -37,7 +45,7 @@ Requires Node ≥ 22.23 and pnpm 10 (`corepack enable` provides the pinned versi
 pnpm install
 pnpm dev            # site at http://localhost:4321
 pnpm test           # all tests
-pnpm verify           # everything CI runs
+pnpm verify         # everything CI runs except browser tests
 ```
 
 | Command              | What it does                                                        |
@@ -47,7 +55,9 @@ pnpm verify           # everything CI runs
 | `pnpm lint`          | ESLint, including purity rules for `@thermo/core`                   |
 | `pnpm check:deps`    | Layering rules: core → nothing, runtime → core, ui → core + runtime |
 | `pnpm check:content` | Concept graph integrity: prerequisites, cycles, equation/engine ids |
+| `pnpm report:tests`  | Test report for the site's Verified panels (run after `pnpm test`)  |
 | `pnpm build`         | Static site build to `apps/site/dist`                               |
+| `pnpm test:e2e`      | Playwright smoke, interaction and axe tests (after `pnpm build`)    |
 
 ## Repository layout
 
@@ -59,25 +69,27 @@ packages/core      pure TypeScript physics and math (no DOM, no runtime dependen
   src/numerics       seeded RNG, root finding, ODEs, quadrature, statistics, special functions
   src/equations      equation definitions and the registry
   src/models         analytic models: ideal-gas processes, thermal contact, Einstein solid, Maxwell–Boltzmann
-  src/engines        contracts for time-stepped simulation engines
+  src/engines        time-stepped engines: the contract and the Particle Lab
+  src/exercises      parametrized exercises with answers computed through the registry
   src/testing        equation contract checks (examples, round trip, dimensions)
   src/laws.test.ts   the laws of thermodynamics as property-based tests
-packages/runtime   browser execution layer (placeholder, M2–M3)
-packages/ui        React components and design tokens (placeholder, M2)
-apps/site          Astro site: concept pages (MDX), equations page, glossary
-tools              build-time checks (content integrity)
+packages/runtime   browser execution: SimHost (worker or main thread), recorder, stores, URL state
+packages/ui        React components and design tokens: Sim, live Equation, plots, calculator, exercise
+apps/site          Astro site: concept pages (MDX), equations page, glossary; Playwright tests in e2e/
+tools              build-time checks (content integrity, test report) and spike scripts
 docs               plan, architecture, curriculum, roadmap, decisions, ADRs, authoring guide
 ```
 
 ## Documentation
 
-| Document                                       | Contents                                                                                                    |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [`docs/architecture.md`](docs/architecture.md) | Stack, package layout, domain model, simulation engines, UI, testing strategy                               |
-| [`docs/curriculum.md`](docs/curriculum.md)     | Concept dependency graph with equations, demos, simulations and checks                                      |
-| [`docs/roadmap.md`](docs/roadmap.md)           | Phases, milestones and the definition of done for a concept                                                 |
-| [`docs/decisions.md`](docs/decisions.md)       | Key decisions and their rationale ([ADR 0001](docs/adr/0001-accepted-defaults.md) records them as accepted) |
-| [`docs/authoring.md`](docs/authoring.md)       | How to add quantities, equations and concept pages                                                          |
+| Document                                         | Contents                                                                                                    |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| [`docs/architecture.md`](docs/architecture.md)   | Stack, package layout, domain model, simulation engines, UI, testing strategy                               |
+| [`docs/curriculum.md`](docs/curriculum.md)       | Concept dependency graph with equations, demos, simulations and checks                                      |
+| [`docs/roadmap.md`](docs/roadmap.md)             | Phases, milestones and the definition of done for a concept                                                 |
+| [`docs/decisions.md`](docs/decisions.md)         | Key decisions and their rationale ([ADR 0001](docs/adr/0001-accepted-defaults.md) records them as accepted) |
+| [`docs/authoring.md`](docs/authoring.md)         | How to add quantities, equations, exercises and concept pages, and embed interactive components             |
+| [`docs/spikes/phase0.md`](docs/spikes/phase0.md) | Phase 0 measurements and decisions                                                                          |
 
 ## Licence
 

@@ -4,3 +4,7 @@ dist/
 coverage/
 node_modules/
 *.mdx
+reports/
+test-results/
+playwright-report/
+apps/site/src/data/

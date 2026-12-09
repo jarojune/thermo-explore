@@ -1,0 +1,44 @@
+---
+/**
+ * "Recall" panel: retrieval practice on the ideas this page builds on. Each item is a
+ * question with a hidden answer and a link back to the concept it comes from.
+ */
+import { concepts, href } from '../lib';
+
+interface Item {
+  q: string;
+  a: string;
+  /** Concept id the answer comes from. */
+  from: string;
+}
+interface Props {
+  items: Item[];
+}
+const { items } = Astro.props;
+const all = await concepts();
+const byId = new Map(all.map((c) => [c.id, c]));
+for (const item of items) {
+  if (!byId.has(item.from)) throw new Error(`Recall: unknown concept "${item.from}"`);
+}
+---
+
+<aside class="recall" aria-labelledby="recall-title">
+  <h2 id="recall-title">Recall first</h2>
+  <p class="muted small">Answer in your head, then open each to check.</p>
+  {
+    items.map((item) => {
+      const c = byId.get(item.from)!;
+      return (
+        <details>
+          <summary>{item.q}</summary>
+          <p>
+            {item.a}{' '}
+            <a class="small" href={href(`/concepts/${c.id}/`)}>
+              ({c.data.number} {c.data.title})
+            </a>
+          </p>
+        </details>
+      );
+    })
+  }
+</aside>

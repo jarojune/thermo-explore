@@ -106,9 +106,10 @@ but heavier and slower for live-updating equations).
 
 **No computer algebra system in the browser.** Equations carry hand-written
 solvers. The registry falls back to numerical root finding when a solver is
-missing. At test time, a LaTeX evaluator may cross-check the displayed LaTeX
-against the code; this is evaluated in Phase 0. A symbolic "derivation
-checker" could come later.
+missing. At test time, a LaTeX evaluator (CortexJS Compute Engine, a dev
+dependency only) cross-checks the displayed LaTeX of every equation against the
+code; the Phase 0 spike adopted it ([spike 3](spikes/phase0.md#3-latex--code-check)).
+A symbolic "derivation checker" could come later.
 
 ### D11. Where computation runs
 

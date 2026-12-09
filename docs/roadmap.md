@@ -53,7 +53,12 @@ _Delivered beyond the plan:_
 - Equation registry and **auto-generated contract tests**: dimensional
   covariance, examples, round-trip.
 
-### M2 UI foundations (M)
+### M2 UI foundations (M) ✅ done
+
+_Deviations: plots are hand-rolled SVG primitives (`packages/ui/src/plot`); `d3-scale`/`d3-shape`
+were not needed, and uPlot is deferred until a page streams more data than SVG handles
+comfortably (the slice's live plots update about 7 times a second). Symbol tooltips also work
+from the keyboard, through the symbol table under each live equation._
 
 - Design tokens and the visual grammar (temperature colormap; Q, W, U and S
   colors; boundary styles).
@@ -64,7 +69,13 @@ _Delivered beyond the plan:_
   series.
 - Shared nanostores between islands.
 
-### M3 Vertical slice: "Ideal gas law" (L)
+### M3 Vertical slice: "Ideal gas law" (L) ✅ done
+
+_Delivered beyond the plan: two exercises; a live `<Equation>` that tests PA = NkT against
+the measurement; recorded measurements plotted against their own predictions; CSV export;
+pause when off-screen (including when only bound readouts are visible); reduced-motion
+support; URLs that reproduce a run (parameters and seed). Still open: the preview deploy
+(needs a hosting account, D12) and visual regression tests on core diagrams._
 
 - **Particle Lab v0** in a Web Worker: WCA disks, velocity Verlet, cell
   lists, reflecting walls, manometer and thermometer, Canvas 2D renderer.
@@ -83,6 +94,11 @@ _Delivered beyond the plan:_
 | Can a LaTeX evaluator (e.g. CortexJS Compute Engine) check registry LaTeX against the code? | Try it on 10 representative equations; adopt it if coverage is good, otherwise keep hand-written residuals |
 | Block-averaged error bars stable enough for overlays?                                       | Compare against long reference runs                                                                        |
 
+**Answered** in [`docs/spikes/phase0.md`](spikes/phase0.md): Canvas 2D is enough (2,000
+particles draw in under 1 ms; the engine sets the limit), transfer overhead is negligible, the
+LaTeX check is adopted for every equation, and wall-pressure error bars are conservative by
+2–3× (a virial estimator is the Phase 1 follow-up). Phone measurements are still to do.
+
 **Exit criteria:** the ideal gas law page meets the full
 [definition of done](#definition-of-done-for-a-concept), and a new contributor
 can add a registry equation and see its contract tests appear automatically.
@@ -92,11 +108,11 @@ can add a registry equation and see its contract tests appear automatically.
 ## Phase 1: Unit 1, matter in motion
 
 - Particle Lab v1:
-  - speed coloring, speed histogram with theory curve,
+  - speed histogram with theory curve,
   - thermal walls (the start of heat baths),
-  - adaptive particle count,
-  - pause when off-screen,
-  - CSV export.
+  - adaptive particle count (measure on phones first),
+  - virial pressure estimator for honest error bars (spike 4).
+  - _Already delivered in Phase 0: speed colouring, pause when off-screen, CSV export._
 - Concepts 1.1–1.5, with 1.6 upgraded to v1.
 - Unit 0 toolkit pages 0.1–0.3 as they become needed.
 - Concept map page (graph layout of the curriculum, progress kept in

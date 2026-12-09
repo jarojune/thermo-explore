@@ -1,0 +1,39 @@
+import { test, expect } from '@playwright/test';
+import { expectNoAxeViolations, scrollThrough, watchErrors } from './helpers';
+
+const PAGES = [
+  '/',
+  '/equations/',
+  '/glossary/',
+  '/concepts/systems-and-state/',
+  '/concepts/particles-in-a-box/',
+  '/concepts/pressure-from-collisions/',
+  '/concepts/temperature-kinetic-energy/',
+  '/concepts/maxwell-boltzmann/',
+  '/concepts/ideal-gas-law/',
+];
+
+for (const path of PAGES) {
+  test(`${path} loads cleanly and passes axe`, async ({ page }) => {
+    const errors = watchErrors(page);
+    const res = await page.goto(path);
+    expect(res?.status()).toBe(200);
+    await expect(page.locator('h1')).toBeVisible();
+    await scrollThrough(page);
+    await page.waitForTimeout(300);
+    await expectNoAxeViolations(page);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('every concept on the home page links to a working page', async ({ page }) => {
+  await page.goto('/');
+  const links = await page
+    .locator('a[href*="/concepts/"]')
+    .evaluateAll((as) => [...new Set(as.map((a) => (a as HTMLAnchorElement).pathname))]);
+  expect(links.length).toBeGreaterThanOrEqual(6);
+  for (const href of links) {
+    const res = await page.request.get(href);
+    expect(res.status(), href).toBe(200);
+  }
+});

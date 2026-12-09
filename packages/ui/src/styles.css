@@ -1,0 +1,493 @@
+/*
+ * @thermo/ui design tokens and component styles.
+ *
+ * Visual grammar (architecture §6.1), fixed site-wide: heat, work, internal energy and entropy
+ * always use these colours; measurements are filled markers with error bars, theory is a solid
+ * line, corrected theory a dashed line.
+ */
+:root {
+  --color-heat: #d1495b;
+  --color-work: #2e6fdb;
+  --color-energy: #e0a100;
+  --color-entropy: #6c4ab6;
+  --color-measured: #1d1f23;
+  --color-theory: #2e6fdb;
+  --color-theory-alt: #c2410c;
+  --color-ok: #23733f;
+  --color-bad: #b42335;
+
+  --bg: #fcfcfa;
+  --fg: #1d1f23;
+  --muted: #5c626b;
+  --rule: #e3e4e0;
+  --card: #ffffff;
+  --accent: var(--color-work);
+  --wall-color: #8a9099;
+  --focus: #2e6fdb;
+
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --radius: 0.6rem;
+  --measure: 46rem;
+  --wide: 64rem;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a;
+    --fg: #e7e7e4;
+    --muted: #a3a9b1;
+    --rule: #2c2f34;
+    --card: #1c1f23;
+    --accent: #8ab4ff;
+    --color-measured: #f1f1ee;
+    --color-theory: #8ab4ff;
+    --color-theory-alt: #fb923c;
+    --color-ok: #6fcf8f;
+    --color-bad: #ff8a95;
+    --wall-color: #6b717a;
+    --focus: #8ab4ff;
+  }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.small {
+  font-size: 0.85rem;
+}
+
+:where(button, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  color: var(--fg);
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  button.primary {
+    color: #10131a;
+  }
+}
+input,
+select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 0.35rem;
+  padding: 0.2rem 0.4rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.15rem 0.3rem 0.15rem 0;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+}
+
+/* Wide components break out of the reading column on large screens. */
+.sim,
+.overlay,
+.isotherms {
+  margin: 1.5rem 0;
+}
+
+/* ---------- live equation ---------- */
+.live-equation {
+  position: relative;
+  margin: 1.5rem 0;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.75rem 1.25rem;
+}
+.live-equation__display {
+  font-size: 1.25rem;
+  overflow-x: auto;
+}
+.live-equation [data-sym] {
+  border-radius: 0.2rem;
+  transition: background 0.15s;
+  cursor: help;
+}
+.live-equation [data-sym].is-active {
+  background: color-mix(in srgb, var(--color-energy) 35%, transparent);
+}
+.live-equation__legend tr.is-active td {
+  background: color-mix(in srgb, var(--color-energy) 18%, transparent);
+}
+.live-equation__legend .source {
+  font-size: 0.8rem;
+}
+.symbol-tip {
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 2;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.35rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.symbol-tip .muted {
+  color: inherit;
+  opacity: 0.8;
+}
+.equation-check {
+  margin: 0.25rem 0 0.5rem;
+}
+.symbols {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92rem;
+  margin: 0.5rem 0;
+}
+.symbols th,
+.symbols td {
+  text-align: left;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.symbols th {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- simulation ---------- */
+.sim {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+.sim__transport {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0.75rem 0;
+}
+.sim__stats {
+  font-size: 0.8rem;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.sim__speed {
+  font-size: 0.9rem;
+}
+.particle-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(12rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 40rem) {
+  .particle-lab {
+    grid-template-columns: 1fr;
+  }
+}
+.particle-canvas canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  background: var(--bg);
+  border-radius: 0.4rem;
+}
+.speed-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+.speed-legend__bar {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: 999px;
+}
+.instruments {
+  display: grid;
+  gap: 0.75rem;
+}
+.gauge__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.gauge svg {
+  width: 100%;
+  display: block;
+}
+.gauge__track {
+  fill: var(--rule);
+}
+.gauge__fill {
+  fill: color-mix(in srgb, var(--color-measured) 75%, transparent);
+}
+.thermometer .gauge__fill {
+  fill: var(--color-heat);
+}
+.gauge__error {
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+.gauge__mark line {
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+.gauge__mark text {
+  font-size: 9px;
+  fill: var(--muted);
+}
+.gauge__mark.mark-ideal line {
+  stroke: var(--color-theory);
+}
+.gauge__mark.mark-corrected line {
+  stroke: var(--color-theory-alt);
+  stroke-dasharray: 3 2;
+}
+.gauge__readout {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+/* ---------- controls ---------- */
+.param-controls {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.param-control {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+.param-control input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.param-control__value {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.param-control__value input {
+  width: 6rem;
+}
+.param-control__value .unit {
+  min-width: 2rem;
+  color: var(--muted);
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* ---------- plots ---------- */
+.plot {
+  margin: 0;
+}
+.plot svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.plot-grid line {
+  stroke: var(--rule);
+}
+.plot-axis line {
+  stroke: var(--muted);
+}
+.plot-axis text {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.plot-axis .plot-label {
+  fill: var(--fg);
+  font-size: 12px;
+}
+.plot-line {
+  fill: none;
+  stroke: var(--color-measured);
+  stroke-width: 2;
+}
+.plot-band {
+  fill: color-mix(in srgb, var(--color-measured) 15%, transparent);
+  stroke: none;
+}
+.plot-points circle {
+  fill: var(--color-measured);
+}
+.plot-points.corrected circle {
+  fill: none;
+  stroke: var(--color-theory-alt);
+  stroke-width: 1.5;
+}
+.plot-points.state circle {
+  fill: var(--color-energy);
+  stroke: var(--fg);
+}
+.plot-errorbar {
+  stroke: var(--color-measured);
+  stroke-width: 1.5;
+}
+.plot-ref line {
+  stroke: var(--color-theory);
+  stroke-width: 2;
+}
+.plot-ref text {
+  font-size: 11px;
+  fill: var(--color-theory);
+}
+.plot-ref.corrected line,
+.plot-line.corrected {
+  stroke: var(--color-theory-alt);
+  stroke-dasharray: 6 4;
+}
+.plot-ref.corrected text {
+  fill: var(--color-theory-alt);
+}
+.plot-line.ideal,
+.plot-line.isotherm.current {
+  stroke: var(--color-theory);
+}
+.plot-line.isotherm {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.plot-line.isotherm.current {
+  stroke-width: 2.5;
+  opacity: 1;
+}
+.overlay__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+.data-table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  margin: 0.75rem 0;
+}
+.data-table caption {
+  text-align: left;
+  font-weight: 600;
+}
+.data-table th,
+.data-table td {
+  padding: 0.2rem 0.6rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+
+/* ---------- learning components ---------- */
+.calculator,
+.exercise {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+}
+.calculator fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+.calculator legend {
+  float: left;
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+.calculator__row {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) minmax(8rem, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.3rem 0;
+}
+.calculator__row .field-error {
+  grid-column: 2;
+}
+.field-error {
+  color: var(--color-bad);
+  font-size: 0.85rem;
+}
+input[aria-invalid='true'] {
+  border-color: var(--color-bad);
+}
+.calculator__result {
+  font-size: 1.1rem;
+}
+.exercise h3 {
+  margin-top: 0;
+}
+.exercise__row {
+  display: flex;
+  gap: 0.5rem;
+}
+.exercise__row input {
+  flex: 1;
+  max-width: 16rem;
+}
+.exercise__feedback.is-correct {
+  color: var(--color-ok);
+  font-weight: 600;
+}
+.exercise__feedback.is-incorrect,
+.exercise__feedback.is-wrong-dimension,
+.exercise__feedback.is-unreadable {
+  color: var(--color-bad);
+}
+.exercise__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.readout {
+  font-variant-numeric: tabular-nums;
+}
