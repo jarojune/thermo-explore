@@ -74,8 +74,9 @@ from the keyboard, through the symbol table under each live equation._
 _Delivered beyond the plan: two exercises; a live `<Equation>` that tests PA = NkT against
 the measurement; recorded measurements plotted against their own predictions; CSV export;
 pause when off-screen (including when only bound readouts are visible); reduced-motion
-support; URLs that reproduce a run (parameters and seed). Still open: the preview deploy
-(needs a hosting account, D12) and visual regression tests on core diagrams._
+support; URLs that reproduce a run (parameters and seed). Preview and production deploys to
+Cloudflare Pages are wired into CI ([`deploy.md`](deploy.md)) and go live once the two
+Cloudflare secrets are added. Still open: visual regression tests on core diagrams._
 
 - **Particle Lab v0** in a Web Worker: WCA disks, velocity Verlet, cell
   lists, reflecting walls, manometer and thermometer, Canvas 2D renderer.

@@ -5,25 +5,25 @@ about audience, pedagogy or ownership, so the recommendation is only a starting
 point. The rest are technical defaults that can be revisited. Once code exists,
 each accepted decision becomes an ADR in `docs/adr/`.
 
-| #   | Decision                           | Recommendation                                                 | Input               |
-| --- | ---------------------------------- | -------------------------------------------------------------- | ------------------- |
-| D1  | Site framework                     | Astro + MDX                                                    |                     |
-| D2  | UI library for interactive islands | React                                                          | optional preference |
-| D3  | Repository structure               | pnpm monorepo: core / runtime / ui / site                      |                     |
-| D4  | Language                           | TypeScript everywhere; WASM only if a hot engine needs it      |                     |
-| D5  | Dimensionality of particle sims    | 2D, with formulas written for general _d_                      |                     |
-| D6  | Molecular dynamics method          | Soft disks, velocity Verlet, cell lists, reduced units         |                     |
-| D7  | Sign convention for work           | `ΔU = Q + W` (W = work done **on** the system)                 | ★ needs input       |
-| D8  | Units                              | SI internally; display units chosen per quantity               |                     |
-| D9  | Math typesetting                   | KaTeX                                                          |                     |
-| D10 | Symbolic algebra                   | None at runtime; optional LaTeX check at test time             |                     |
-| D11 | Where computation runs             | Web Worker for heavy engines, main thread for analytic         |                     |
-| D12 | Hosting                            | Static build on Cloudflare Pages (or GitHub Pages)             | ★ needs input       |
-| D13 | Accounts and progress              | `localStorage` only at first; no backend                       | ★ needs input       |
-| D14 | Curriculum order                   | Brief microscopic unit first, then the laws                    | ★ needs input       |
-| D15 | Audience and assumed math          | Self-learners / early undergraduates; algebra + intro calculus | ★ needs input       |
-| D16 | Content source                     | MDX in the repo (git as the CMS)                               |                     |
-| D17 | Licensing                          | Code MIT; content CC BY 4.0                                    | ★ needs input       |
+| #   | Decision                           | Recommendation                                                                | Input               |
+| --- | ---------------------------------- | ----------------------------------------------------------------------------- | ------------------- |
+| D1  | Site framework                     | Astro + MDX                                                                   |                     |
+| D2  | UI library for interactive islands | React                                                                         | optional preference |
+| D3  | Repository structure               | pnpm monorepo: core / runtime / ui / site                                     |                     |
+| D4  | Language                           | TypeScript everywhere; WASM only if a hot engine needs it                     |                     |
+| D5  | Dimensionality of particle sims    | 2D, with formulas written for general _d_                                     |                     |
+| D6  | Molecular dynamics method          | Soft disks, velocity Verlet, cell lists, reduced units                        |                     |
+| D7  | Sign convention for work           | `ΔU = Q + W` (W = work done **on** the system)                                | ★ needs input       |
+| D8  | Units                              | SI internally; display units chosen per quantity                              |                     |
+| D9  | Math typesetting                   | KaTeX                                                                         |                     |
+| D10 | Symbolic algebra                   | None at runtime; optional LaTeX check at test time                            |                     |
+| D11 | Where computation runs             | Web Worker for heavy engines, main thread for analytic                        |                     |
+| D12 | Hosting                            | Cloudflare Pages, deployed from CI ([ADR 0002](adr/0002-cloudflare-pages.md)) | decided             |
+| D13 | Accounts and progress              | `localStorage` only at first; no backend                                      | ★ needs input       |
+| D14 | Curriculum order                   | Brief microscopic unit first, then the laws                                   | ★ needs input       |
+| D15 | Audience and assumed math          | Self-learners / early undergraduates; algebra + intro calculus                | ★ needs input       |
+| D16 | Content source                     | MDX in the repo (git as the CMS)                                              |                     |
+| D17 | Licensing                          | Code MIT; content CC BY 4.0                                                   | ★ needs input       |
 
 ---
 
@@ -120,11 +120,10 @@ needs cross-origin isolation headers.
 
 ### D12. Hosting
 
-**Static build.** Cloudflare Pages or Netlify are recommended because they
-offer header control (useful if cross-origin isolation is ever needed) and
-per-PR preview deploys. GitHub Pages also works for everything planned.
-**Why it needs input:** it depends on accounts you already have and on whether
-you want a custom domain.
+**Decided: Cloudflare Pages** ([ADR 0002](adr/0002-cloudflare-pages.md)). CI
+deploys the build that passed every check: `main` goes to production, other
+branches get preview URLs. It offers header control, useful if cross-origin
+isolation is ever needed. Setup is described in [`deploy.md`](deploy.md).
 
 ### D13. Accounts and progress
 

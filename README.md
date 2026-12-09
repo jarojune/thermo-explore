@@ -59,6 +59,12 @@ pnpm verify         # everything CI runs except browser tests
 | `pnpm build`         | Static site build to `apps/site/dist`                               |
 | `pnpm test:e2e`      | Playwright smoke, interaction and axe tests (after `pnpm build`)    |
 
+## Deployment
+
+The site is hosted on Cloudflare Pages. CI deploys every branch that passes all checks: `main`
+goes to production, other branches get preview URLs. One-time setup is two repository
+secrets; see [`docs/deploy.md`](docs/deploy.md).
+
 ## Repository layout
 
 ```
@@ -89,6 +95,7 @@ docs               plan, architecture, curriculum, roadmap, decisions, ADRs, aut
 | [`docs/roadmap.md`](docs/roadmap.md)             | Phases, milestones and the definition of done for a concept                                                 |
 | [`docs/decisions.md`](docs/decisions.md)         | Key decisions and their rationale ([ADR 0001](docs/adr/0001-accepted-defaults.md) records them as accepted) |
 | [`docs/authoring.md`](docs/authoring.md)         | How to add quantities, equations, exercises and concept pages, and embed interactive components             |
+| [`docs/deploy.md`](docs/deploy.md)               | Hosting on Cloudflare Pages: how deploys work, one-time setup                                               |
 | [`docs/spikes/phase0.md`](docs/spikes/phase0.md) | Phase 0 measurements and decisions                                                                          |
 
 ## Licence
