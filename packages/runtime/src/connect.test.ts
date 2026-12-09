@@ -56,4 +56,26 @@ describe('connectSim', () => {
     expect(sim.latest()!.obs.t).toBe(0);
     sim.dispose();
   });
+
+  it('restart averages keeps the run and its series but starts the averages afresh', () => {
+    const { sim } = setup();
+    for (let i = 0; i < 5; i++) sendCommand('lab', { type: 'step', n: 50 });
+    expect(simChannel('lab').readout.get()!.averages.T!.samples).toBeGreaterThan(3);
+    const t = sim.latest()!.obs.t;
+    const recorded = sim.recorder.getSeries('T').t.length;
+    sendCommand('lab', { type: 'resetAverages' });
+    expect(simChannel('lab').readout.get()!.averages.T).toBeUndefined();
+    expect(sim.latest()!.obs.t).toBe(t);
+    expect(sim.recorder.getSeries('T').t.length).toBe(recorded);
+    sendCommand('lab', { type: 'step', n: 50 });
+    expect(simChannel('lab').readout.get()!.averages.T!.samples).toBe(1);
+    sim.dispose();
+  });
+
+  it('publishes snapshots for histograms', () => {
+    const { sim } = setup();
+    sendCommand('lab', { type: 'step', n: 10 });
+    expect(simChannel('lab').snapshot.get()).toBeInstanceOf(Float32Array);
+    sim.dispose();
+  });
 });

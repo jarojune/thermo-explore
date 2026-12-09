@@ -6,6 +6,7 @@ unit: 1
 summary: Put pressure-from-collisions together with temperature-as-kinetic-energy and the ideal gas law falls out. Then test it against a simulated gas.
 status: published
 prerequisites: [pressure-from-collisions, temperature-kinetic-energy]
+toolkit: [quantities-and-units]
 equations: [ideal-gas-law-molecular, amount-of-substance, ideal-gas-law, ideal-gas-law-2d]
 engines: [particle-lab]
 objectives:
@@ -49,13 +50,18 @@ the side of the box, what happens to it? Try **Hot**, then **Default**, then shr
     client:visible
     id="lab"
     engine="particle-lab"
+    controls={['N', 'T', 'L', 'm', 'd']}
+    view={{ virial: true }}
     presets={[
       { label: 'Dilute', values: { N: 60, L: 27 } },
-      { label: 'Default', values: { N: 150, T: 300, L: 23.8 } },
+      { label: 'Default', values: { N: 150, T: 300, L: 23.8, m: 39.95, d: 3.405 } },
       { label: 'Crowded', values: { N: 400, L: 12 } },
       { label: 'Hot', values: { T: 900 } },
+      { label: 'Helium', values: { m: 4.003 } },
+      { label: 'Xenon', values: { m: 131.3 } },
+      { label: 'Big atoms', values: { d: 6.81 } },
     ]}
-    caption="Changing a slider restarts the averages. Changing N restarts the run; changing T or the box size adjusts the running gas (an idealised heater and piston)."
+    caption="Changing a slider restarts the averages. Changing N or the atom size restarts the run; changing T, the mass or the box size adjusts the running gas (an idealised heater and piston)."
   />
 </div>
 
@@ -80,8 +86,6 @@ Back to the box. The simulation knows nothing about the ideal gas law, so the la
 a real test: its prediction is computed from the measured _N_, _T_ and _A_, independently of the
 measured pressure.
 
-
-
 The equation, with the simulation's own values substituted live. Hover or focus a symbol to see
 what it stands for:
 
@@ -98,7 +102,26 @@ The correction to first order in density is the second virial coefficient,
 <Tex tex="PA/(Nk_BT) = 1 + B_2(T)\,N/A" />, where <Tex tex="B_2" /> is about half the area of the
 disk one atom excludes. It is computed from the atoms' interaction, with nothing fitted to the
 simulation. Try the presets: **Dilute** brings the measurement close to the ideal line;
-**Crowded** pushes it well above.
+**Crowded** pushes it well above. **Big atoms** doubles the diameter, so the excluded disk has four
+times the area and <Tex tex="B_2" /> grows fourfold: the excess pressure does too.
+
+**Helium** and **Xenon** change only the mass. The atoms speed up or slow down, but the pressure,
+ideal or corrected, does not move: mass cancels out of <Tex tex="PA = Nk_BT" />, and the correction
+depends on the atoms' size and interaction, not on how heavy they are.
+
+### Two ways to measure the pressure
+
+The manometer counts momentum delivered to the walls. A second route, printed under the
+instruments, uses the whole gas instead: the _virial_ pressure adds the kinetic term
+<Tex tex="N k_B T / A" /> to a term built from the forces between atoms,
+<Tex tex="\tfrac{1}{2A} \langle \sum \mathbf{r}_{ij} \cdot \mathbf{F}_{ij} \rangle" />. The two
+are independent calculations from the same motion, and they agree to within their error bars.
+
+The error bars differ, though. The wall route's bar is deliberately cautious: it is computed from
+blocks of the run, and wall hits come in bursts, so it reports about twice the actual scatter. The
+virial route averages over every atom at every step and is roughly ten times more precise. The
+manometer keeps the wall route because it is the one this unit derived; the virial route returns
+in later units, where there are no walls to measure.
 
 <div class="wide">
   <PressureOverlay client:visible bind="lab" />

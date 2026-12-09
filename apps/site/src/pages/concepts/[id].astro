@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import ConceptLink from '../../components/ConceptLink.astro';
 import EquationCard from '../../components/EquationCard.astro';
 import Verified from '../../components/Verified.astro';
+import { MarkUnderstood } from '@thermo/ui';
 import { UNIT_TITLES, concepts, type Concept } from '../../lib';
 
 export async function getStaticPaths() {
@@ -24,7 +25,14 @@ const prerequisites = d.prerequisites.map((id) => {
   if (!c) throw new Error(`${concept.id}: unknown prerequisite "${id}"`);
   return c;
 });
-const leadsTo = all.filter((c) => c.data.prerequisites.includes(concept.id));
+const toolkit = d.toolkit.map((id) => {
+  const c = byId.get(id);
+  if (!c) throw new Error(`${concept.id}: unknown toolkit page "${id}"`);
+  return c;
+});
+const leadsTo = all.filter(
+  (c) => c.data.prerequisites.includes(concept.id) || c.data.toolkit.includes(concept.id),
+);
 ---
 
 <Base title={d.title} description={d.summary}>
@@ -39,6 +47,17 @@ const leadsTo = all.filter((c) => c.data.prerequisites.includes(concept.id));
     prerequisites.length > 0 && (
       <p>
         <strong>Builds on:</strong> {prerequisites.map((c) => <ConceptLink concept={c} />)}
+      </p>
+    )
+  }
+
+  {
+    toolkit.length > 0 && (
+      <p class="muted small">
+        <strong>Toolkit, if you need a refresher:</strong>{' '}
+        {toolkit.map((c) => (
+          <ConceptLink concept={c} />
+        ))}
       </p>
     )
   }
@@ -79,6 +98,8 @@ const leadsTo = all.filter((c) => c.data.prerequisites.includes(concept.id));
   }
 
   {d.status === 'published' && <Verified concept={concept.id} equations={d.equations} />}
+
+  <MarkUnderstood client:idle concept={concept.id} />
 
   {
     leadsTo.length > 0 && (

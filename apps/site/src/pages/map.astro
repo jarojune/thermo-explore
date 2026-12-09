@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { ConceptMap, type ConceptNode } from '@thermo/ui';
+import { UNIT_TITLES, concepts, href } from '../lib';
+
+const all = await concepts();
+const nodes: ConceptNode[] = all.map((c) => ({
+  id: c.id,
+  number: c.data.number,
+  title: c.data.title,
+  unit: c.data.unit,
+  href: href(`/concepts/${c.id}/`),
+  status: c.data.status,
+  // toolkit links are soft, so they are not drawn as arrows
+  prerequisites: c.data.prerequisites,
+}));
+---
+
+<Base title="Concept map" description="How the concepts build on each other.">
+  <h1>Concept map</h1>
+  <p>
+    Each concept builds on the ones its arrows come from. Dashed outlines are drafts. Concepts you
+    mark as understood (at the bottom of each page) are filled in; that record stays in this browser.
+  </p>
+  <div class="wide">
+    <ConceptMap client:load nodes={nodes} unitTitles={UNIT_TITLES} />
+  </div>
+  <h2>All concepts</h2>
+  <ol class="unit-list">
+    {
+      all.map((c) => (
+        <li>
+          <a href={href(`/concepts/${c.id}/`)}>
+            {c.data.number} {c.data.title}
+          </a>
+          {c.data.prerequisites.length > 0 && (
+            <span class="muted small">
+              {' '}
+              (builds on{' '}
+              {c.data.prerequisites
+                .map((p) => all.find((x) => x.id === p)?.data.number ?? p)
+                .join(', ')}
+              )
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</Base>

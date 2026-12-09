@@ -262,3 +262,55 @@ export function Curve({
   }
   return <Line xs={xs} ys={ys} className={className} />;
 }
+
+/** Histogram bars: bin edges (length n + 1) and heights (length n). */
+export function Bars({
+  edges,
+  heights,
+  className,
+}: {
+  edges: ArrayLike<number>;
+  heights: ArrayLike<number>;
+  className?: string;
+}) {
+  const { x, y } = usePlot();
+  const base = y(Math.max(y.domain[0], 0));
+  let d = '';
+  for (let i = 0; i < heights.length; i++) {
+    const h = heights[i]!;
+    if (!Number.isFinite(h) || h <= 0) continue;
+    const x0 = x(edges[i]!);
+    const x1 = x(edges[i + 1]!);
+    const top = y(h);
+    d += `M${x0.toFixed(2)},${base.toFixed(2)}V${top.toFixed(2)}H${x1.toFixed(2)}V${base.toFixed(2)}Z`;
+  }
+  return <path className={['plot-bars', className].filter(Boolean).join(' ')} d={d} />;
+}
+
+/** Vertical reference line with a label at the top. */
+export function VLine({
+  x: v,
+  label,
+  className,
+  row = 0,
+}: {
+  x: number;
+  label?: string;
+  className?: string;
+  /** Label row (0 at the top), to keep neighbouring labels apart. */
+  row?: number;
+}) {
+  const { x, height } = usePlot();
+  if (!Number.isFinite(v)) return null;
+  const px = x(v);
+  return (
+    <g className={['plot-ref', 'plot-vref', className].filter(Boolean).join(' ')}>
+      <line x1={px} x2={px} y1={0} y2={height} />
+      {label && (
+        <text x={px + 4} y={12 + 13 * row} textAnchor="start">
+          {label}
+        </text>
+      )}
+    </g>
+  );
+}

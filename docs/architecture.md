@@ -302,12 +302,29 @@ This is the backbone of the microscopic picture.
 - **Energy ledger.** Because Q and W are tallied at the boundaries, the sim can
   show the first law _closing_. U changes by exactly what crossed the
   boundary, up to integrator error, and that is tested.
-- **Measurement.** Pressure comes from wall momentum transfer (and the virial
-  for interacting systems). Averages are reported with error bars from block
-  averaging, because successive samples are correlated. The wall impulse is
-  smoothed by counting momentum in flight, which keeps the long-run value and
-  makes the error bars about 3× tighter; they remain conservative
-  ([spike 4](spikes/phase0.md#4-block-averaged-error-bars)).
+- **Measurement.** Pressure comes from wall momentum transfer. Averages are
+  reported with error bars from block averaging, because successive samples are
+  correlated. The wall impulse is smoothed by counting momentum in flight, which
+  keeps the long-run value and makes the error bars about 3× tighter; they remain
+  conservative ([spike 4](spikes/phase0.md#4-block-averaged-error-bars)).
+- **Virial route.** The engine also integrates E_k + ½Σ r_ij·F_ij over time
+  (trapezoid rule, observable `virialIntegral`), so `measure` reports `P2vir`,
+  the bulk pressure, beside the wall pressure `P2` (and the raw `P2wall`). Its
+  error bars are honest; the pages show it as a second route that must agree
+  ([Phase 1 spike 1](spikes/phase1.md)). With periodic boundaries there are no
+  walls and `P2` is the virial pressure.
+- **What v1 implements** (Phase 1): reflecting, thermal (at `Tw`, heat tally
+  `Q`) and periodic walls (minimum-image cell lists), one species with
+  adjustable mass and diameter, and engine actions (`equalSpeeds`, `hotLeft`,
+  `reverse`). Pistons, partitions and mixtures come with Unit 2. The timestep
+  scales as `0.004·d·√m / √max(1, T*, T_w*)`; the runtime keeps simulated time
+  per frame constant (`timeScale`, capped at 8× the steps), so a light, hot gas
+  visibly moves faster than a heavy, cold one.
+- **Snapshot format** (worker → main thread, one transferable `Float64Array`):
+  a header `[L, n, T*, walls, d, m, hits, T_w*]` (`SNAPSHOT_HEADER = 8`), then
+  `(x, y, vx, vy)` per particle, then `(x, y, Δp)` per wall hit since the last
+  snapshot. Taking a snapshot consumes the hits. Decode it with
+  `decodeParticleSnapshot`; the canvas turns hits into fading flashes.
 
 ### 4.2 Performance plan
 
@@ -423,6 +440,11 @@ Engines and models declare a `ParamSchema`:
 { key: 'T', quantity: 'T', min: 50, max: 2000, default: 300, scale: 'log', step: 1 }
 ```
 
+A spec may also give `options` (a select, e.g. wall modes), `relevantWhen` (a control shown
+only when another parameter has one of some values, e.g. the wall temperature for thermal
+walls), `symbol` (LaTeX, when it differs from the quantity's) and `label`. `quantity` is
+optional for parameters that are not physical quantities.
+
 From this schema the UI generates:
 
 - labelled, unit-aware sliders and number inputs, with keyboard support,
@@ -440,6 +462,11 @@ From this schema the UI generates:
 | Instruments | `Thermometer`, `Manometer`, `EnergyLedger`, `Histogram` (with theory curve), `TimeSeries`, `StateTrace` (live path on a PV/TS diagram) |
 | Diagrams    | `PVDiagram` (draggable state points, shaded work area), `TSDiagram`, `PhaseDiagram`, `CycleBuilder`, `SankeyEnergy`                    |
 | Learning    | `Recall`, `Exercise`, `Predict` (commit a prediction before revealing), `Verified`, `ConceptMap`                                       |
+
+Built so far (Phase 1): `Equation`, `Calculator`, `Sim`, `ParticleCanvas`, the thermometer and
+manometer, `SpeedHistogram`, `TimeSeries`, `PressureOverlay`, `IsothermExplorer`, `Recall`,
+`Exercise`, `Verified`, `ConceptMap` and `MarkUnderstood`, plus Unit 0 toolkit widgets
+(`UnitConverter`, `DimensionGame`, `CollisionSandbox`, `DiceSampler`, `BoundaryExplorer`).
 
 ### 6.4 Exercises
 
@@ -473,7 +500,10 @@ within the tolerance.
   statistics (mean, standard error by block averaging). **Export to CSV**, so
   learners can analyze the data themselves.
 - **Stores.** Nanostores keyed by sim id. `<Equation bind="lab">` subscribes to
-  the same store as `<Sim id="lab">`.
+  the same store as `<Sim id="lab">`. Each channel carries params, status, the
+  latest readout (observables and running averages), the recorded series and the
+  latest snapshot; commands include `action` and `resetAverages` ("Restart
+  averages", so a warm-up does not bias the means).
 - **Determinism.** Each sim gets a seeded PRNG (e.g. xoshiro128**) and a fixed
   `dt`, so a URL with a seed reproduces a run exactly. Tests rely on this.
 

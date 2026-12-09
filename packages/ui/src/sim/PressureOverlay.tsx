@@ -211,8 +211,9 @@ export function PressureOverlay({ bind }: { bind: string }) {
 function theoryFor(readout: Readout | null, N: number | undefined) {
   const T = readout?.averages.T?.mean;
   const A = readout?.obs.A;
+  const d = readout?.obs.d;
   if (!T || !A || !N) return null;
-  return particleLabPressureTheory({ N, T, A });
+  return particleLabPressureTheory({ N, T, A, ...(d ? { d } : {}) });
 }
 
 function signedPercent(x: number): string {

@@ -313,6 +313,22 @@ select {
   min-width: 2rem;
   color: var(--muted);
 }
+.param-control--select select {
+  justify-self: start;
+}
+.view-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.85rem;
+  margin-top: 0.3rem;
+}
+.instrument-note {
+  margin: 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.sim__actions,
 .presets {
   display: flex;
   flex-wrap: wrap;
@@ -398,6 +414,47 @@ select {
   stroke-width: 2.5;
   opacity: 1;
 }
+.plot-bars {
+  fill: color-mix(in srgb, var(--color-measured) 22%, transparent);
+  stroke: color-mix(in srgb, var(--color-measured) 60%, transparent);
+  stroke-width: 1;
+}
+.plot-vref line {
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+}
+.plot-line.theory {
+  stroke: var(--color-theory);
+}
+.plot-line.series-0 {
+  stroke: var(--color-measured);
+}
+.plot-line.series-1 {
+  stroke: var(--color-heat);
+}
+.plot-line.series-2 {
+  stroke: var(--color-work);
+}
+.plot-line.series-3 {
+  stroke: var(--color-energy);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.8rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.legend__swatch {
+  display: inline-block;
+  width: 1.2rem;
+  height: 0.2rem;
+  vertical-align: middle;
+  margin-right: 0.35rem;
+  border-radius: 2px;
+}
 .overlay__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
@@ -421,6 +478,7 @@ select {
 }
 
 /* ---------- learning components ---------- */
+.card,
 .calculator,
 .exercise {
   background: var(--card);
@@ -490,4 +548,192 @@ input[aria-invalid='true'] {
 }
 .readout {
   font-variant-numeric: tabular-nums;
+}
+
+.chip.is-on {
+  border-color: var(--color-ok);
+  color: var(--color-ok);
+  font-weight: 600;
+}
+.is-correct {
+  color: var(--color-ok);
+}
+.is-incorrect {
+  color: var(--color-bad);
+}
+
+/* unit converter and dimension game */
+.unit-converter__row {
+  display: grid;
+  grid-template-columns: auto minmax(8rem, 14rem);
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+}
+.unit-converter__result {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.dimension-game__formula code {
+  font-size: 1.2rem;
+}
+.dimension-game input {
+  width: min(100%, 24rem);
+  font-family: var(--font-mono);
+}
+
+/* collision sandbox */
+.collision-sandbox__stage {
+  width: 100%;
+  max-height: 14rem;
+  display: block;
+  background: var(--bg);
+  border-radius: 0.4rem;
+}
+.ball--a {
+  fill: var(--color-work);
+}
+.ball--b {
+  fill: var(--color-heat);
+}
+.ball-label {
+  fill: #fff;
+  font-size: 0.45px;
+  font-weight: 700;
+}
+.velocity-arrow {
+  stroke: var(--color-measured);
+  stroke-width: 0.06;
+  fill: none;
+}
+.collision-sandbox__transport {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+.collision-sandbox__transport input {
+  flex: 1;
+}
+
+/* boundary explorer */
+.boundary-explorer__grid {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 40rem) {
+  .boundary-explorer__grid {
+    grid-template-columns: 1fr;
+  }
+}
+.boundary-explorer__toggles {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.boundary-wall {
+  fill: color-mix(in srgb, var(--color-energy) 8%, transparent);
+  stroke: var(--fg);
+  stroke-width: 6;
+}
+.boundary-wall.is-diathermal {
+  stroke: var(--color-heat);
+  stroke-width: 3;
+}
+.boundary-wall.is-permeable {
+  stroke-dasharray: 14 8;
+}
+.piston rect {
+  fill: var(--muted);
+}
+.piston line,
+.work-arrow {
+  stroke: var(--color-work);
+  stroke-width: 3;
+  fill: none;
+}
+.heat-arrow {
+  stroke: var(--color-heat);
+  stroke-width: 3;
+  fill: none;
+}
+.matter-flow path {
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+.gas-dot {
+  fill: var(--color-energy);
+}
+.marker-heat {
+  fill: var(--color-heat);
+}
+.marker-work {
+  fill: var(--color-work);
+}
+.marker-matter {
+  fill: var(--muted);
+}
+
+/* progress and concept map */
+.mark-understood {
+  margin: 2rem 0 1rem;
+}
+.concept-map__scroll {
+  overflow-x: auto;
+}
+.concept-map svg {
+  max-width: none;
+  height: auto;
+  display: block;
+}
+.concept-map__unit {
+  font-weight: 600;
+  font-size: 13px;
+  fill: var(--fg);
+}
+.concept-map__node rect {
+  fill: var(--card);
+  stroke: var(--rule);
+  stroke-width: 1.5;
+}
+.concept-map__node.is-draft rect {
+  stroke-dasharray: 4 3;
+}
+.concept-map__node.is-done rect {
+  fill: color-mix(in srgb, var(--color-ok) 18%, var(--card));
+  stroke: var(--color-ok);
+}
+.concept-map a:hover rect,
+.concept-map a:focus rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.concept-map__number {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+.concept-map__title {
+  font-size: 13px;
+  fill: var(--fg);
+}
+.concept-map__edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25;
+  opacity: 0.7;
+}
+.concept-map__arrowhead {
+  fill: var(--muted);
+}
+
+/* slow device notice */
+.sim__notice {
+  border-left: 3px solid var(--color-energy);
+  padding: 0.3rem 0.75rem;
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
 }

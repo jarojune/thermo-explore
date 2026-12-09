@@ -1,0 +1,73 @@
+---
+id: probability-and-distributions
+number: '0.3'
+title: Probability and distributions
+unit: 0
+summary: Mean, spread, histograms and probability densities, and why adding many random things gives a bell curve.
+status: published
+prerequisites: [quantities-and-units]
+objectives:
+  - Compute the mean and standard deviation of a set of outcomes
+  - Read a histogram as an estimate of a probability distribution, and a probability density as its limit
+  - Explain why sums of many independent random numbers are close to Gaussian
+---
+
+import Tex from '../../../components/Tex.astro';
+import { DiceSampler, Exercise } from '@thermo/ui';
+
+## Try it first
+
+Roll two dice and add them up. The bars show how often each total came up; the dots show the exact
+probability of each total.
+
+**Predict, then look.** After one roll the bars look nothing like the dots. After 100? After 10 000?
+Now switch to 10 dice: what shape do you expect?
+
+<div class="wide">
+  <DiceSampler client:visible dice={2} />
+</div>
+
+## Probability and the histogram
+
+The **probability** of an outcome is the fraction of a very large number of trials in which it
+happens. With two dice there are 36 equally likely ordered results, and six of them add up to
+seven, so <Tex tex="P(7) = 6/36 \approx 17\%" />. A **histogram** counts how often each outcome
+actually came up. Divided by the number of trials, it _estimates_ the probabilities, and the
+estimate improves as trials pile up: the bars settle on the dots.
+
+## Mean and standard deviation
+
+The **mean** (average) of a distribution is <Tex tex="\langle x \rangle = \sum_x x\,P(x)" />. The
+**variance** is the mean squared distance from the mean,
+<Tex tex="\sigma^2 = \langle (x - \langle x \rangle)^2 \rangle" />, and the **standard deviation**
+<Tex tex="\sigma" /> is its square root: a typical distance from the mean.
+
+For one die, <Tex tex="\langle x \rangle = 3.5" /> and <Tex tex="\sigma^2 = 35/12" />. For a sum of
+<Tex tex="k" /> independent dice the means add and, importantly, the _variances_ add:
+<Tex tex="\langle x \rangle = 3.5k" /> and <Tex tex="\sigma = \sqrt{35k/12}" />. The spread grows as
+<Tex tex="\sqrt k" />, more slowly than the mean, so relative to its size the total gets sharper.
+That is why a gas of <Tex tex="10^{22}" /> molecules has a perfectly steady pressure even though each
+molecule moves at random.
+
+## Probability density and the Gaussian
+
+Some quantities, such as a molecule's speed, are continuous: the probability of _exactly_ 400 m/s is
+zero. Instead they have a **probability density** <Tex tex="f(v)" />, so that
+<Tex tex="f(v)\,dv" /> is the probability of a speed between <Tex tex="v" /> and
+<Tex tex="v + dv" />. Narrow histogram bars, divided by their width, approach the density.
+
+Switch the sampler to 10 or 20 dice and tick **Gaussian**. The distribution of the sum is close to
+the **Gaussian** (normal) density
+
+<Tex display tex="f(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(x - \mu)^2 / 2\sigma^2}" />
+
+with the same mean <Tex tex="\mu" /> and standard deviation <Tex tex="\sigma" />. This is the
+**central limit theorem**: a sum of many independent random contributions is close to Gaussian,
+whatever the shape of each contribution. A gas molecule's velocity component is the sum of many
+random kicks from collisions, and its distribution is Gaussian too (concept 1.5).
+
+## Practice
+
+<Exercise client:visible id="dice-at-least" />
+
+<Exercise client:visible id="dice-spread" />

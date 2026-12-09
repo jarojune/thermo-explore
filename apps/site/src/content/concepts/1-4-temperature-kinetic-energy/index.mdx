@@ -3,22 +3,139 @@ id: temperature-kinetic-energy
 number: '1.4'
 title: Temperature as kinetic energy
 unit: 1
-summary: Temperature measures the average kinetic energy of the particles — the same share for every direction they can move in.
-status: draft
+summary: Temperature measures the average kinetic energy of the particles, the same share for every direction they can move in.
+status: published
 prerequisites: [particles-in-a-box]
-equations: [equipartition-translational-3d, equipartition-translational-2d, rms-speed]
+equations: [equipartition-translational-2d, equipartition-translational-3d, rms-speed-2d, rms-speed]
 engines: [particle-lab]
 objectives:
-  - Relate temperature to the mean kinetic energy per particle
+  - Relate temperature to the mean kinetic energy per particle, in 2D and 3D
+  - Explain how a gas in contact with a hot wall comes to the wall’s temperature
   - Estimate typical molecular speeds at room temperature
 ---
 
 import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise } from '@thermo/ui';
 
-Heat a gas and its particles move faster. The precise statement is the **equipartition theorem**: in
-equilibrium, each independent direction of motion carries on average <Tex tex="\tfrac12 k_B T" /> of
-kinetic energy, where <Tex tex="k_B" /> is Boltzmann's constant. A particle in three dimensions has three
-such directions; in the 2D Particle Lab it has two.
+<Recall
+  items={[
+    {
+      q: 'What is conserved when atoms collide elastically?',
+      a: 'Total momentum and total kinetic energy.',
+      from: 'particles-in-a-box',
+    },
+    {
+      q: 'What does a diathermal wall let through?',
+      a: 'Heat: energy that flows because of a temperature difference.',
+      from: 'systems-and-state',
+    },
+  ]}
+/>
 
-This makes temperature something you can compute from a simulation: measure the average kinetic energy
-and divide by <Tex tex="k_B" />. At room temperature, nitrogen molecules move at about 500 m/s.
+## Watch first
+
+The gas starts cold (150 K) in a box whose walls are held at 600 K. An atom that touches a wall
+leaves with a speed typical of the wall's temperature. The thermometer reads the atoms' mean kinetic
+energy, converted to kelvin; the two marks on it are the starting temperature and the walls'.
+
+**Predict, then look.** Where will the thermometer settle? Faster or slower than the first wall hits
+suggest?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="lab"
+    engine="particle-lab"
+    params={{ N: 100, L: 13.6, T: 150, walls: 1, Tw: 600 }}
+    controls={['Tw', 'N', 'm', 'walls']}
+    presets={[
+      { label: 'Heat it', values: { T: 150, Tw: 600 } },
+      { label: 'Cool it', values: { T: 900, Tw: 200 } },
+      { label: 'Same temperature', values: { T: 300, Tw: 300 } },
+    ]}
+    caption="Thermal walls: each atom that hits a wall is re-emitted with a random velocity drawn at the wall temperature Tw. The energy they hand over is heat."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="lab"
+  series={[{ key: 'T', label: 'gas temperature' }]}
+  unit="K"
+  yLabel="temperature"
+  title="Gas temperature against time, approaching the wall temperature"
+  zero
+/>
+
+The gas warms until it reaches the walls' temperature, then stays there, fluctuating a little.
+Energy flowed in as heat, and the gas took it up as kinetic energy:
+
+<TimeSeries
+  client:visible
+  bind="lab"
+  series={[{ key: 'Q', label: 'heat from the walls' }]}
+  unit="eV"
+  yLabel="heat into the gas"
+  title="Cumulative heat delivered by the walls"
+/>
+
+The test suite checks the energy bookkeeping exactly: the change in the gas's energy equals the heat
+the walls delivered, to a fraction of a percent. That is the first law of thermodynamics, which is
+the subject of Unit 2.
+
+## Equipartition
+
+Why does the thermometer end at the wall temperature? Because temperature _is_ a measure of the
+atoms' kinetic energy. In equilibrium, each independent direction of motion carries on average
+<Tex tex="\tfrac12 k_B T" /> of kinetic energy, where <Tex tex="k_B = 1.380649 \times 10^{-23}\ \text{J/K}" />
+is Boltzmann's constant. This is the **equipartition theorem**. An atom in the 2D lab can move in two
+directions:
+
+<Equation client:visible id="equipartition-translational-2d" />
+
+and in three dimensions, <Tex tex="\langle E_k \rangle = \tfrac32 k_B T" />. Below, the measured mean
+kinetic energy is compared with <Tex tex="k_B T" /> at the _walls'_ temperature, which the gas was
+never told. Press **Restart averages** once the thermometer has settled, so the warm-up does not count.
+
+<Equation
+  client:visible
+  id="equipartition-translational-2d"
+  bind="lab"
+  bindings={{ T: 'param:Tw' }}
+  check="Ek"
+  units={{ Ek: 'meV' }}
+/>
+
+Equal shares means equal shares for each direction. The two lines below, the average of
+<Tex tex="v_x^2" /> and of <Tex tex="v_y^2" />, fluctuate around the same value:
+
+<TimeSeries
+  client:visible
+  bind="lab"
+  series={[
+    { key: 'vx2', label: '⟨vx²⟩' },
+    { key: 'vy2', label: '⟨vy²⟩' },
+  ]}
+  unit="m²/s²"
+  yLabel="mean square velocity"
+  title="Mean square velocity along x and along y"
+  zero
+/>
+
+## How fast is that?
+
+Setting <Tex tex="\tfrac12 m \langle v^2 \rangle" /> equal to <Tex tex="k_B T" /> (2D) or
+<Tex tex="\tfrac32 k_B T" /> (3D) gives the root-mean-square speed:
+
+<Equation client:visible id="rms-speed-2d" />
+
+In three dimensions, <Tex tex="v_\text{rms} = \sqrt{3 k_B T / m}" />. For nitrogen at room temperature
+that is about 517 m/s, faster than sound in air (343 m/s), which is no coincidence: sound is carried
+by the molecules' motion.
+
+## Practice
+
+<Exercise client:visible id="mean-kinetic-energy-2d" />
+
+<Exercise client:visible id="temperature-from-speed" />

@@ -168,10 +168,9 @@ are still 2–3× conservative on long runs.
   by N σ". After 0.5 ns, about 13 s at default speed, the 4.5 % excluded-area excess is about
   10 reported σ.
 - Note the overestimate in the Recorder's documentation.
-- **Follow-up (Phase 1):** a virial (bulk) pressure estimator, P·A = N k_B T + ½⟨Σ r·F⟩. It is
-  an instantaneous, smooth observable, so block averaging should be honest for it. It could
-  provide the error bar while the manometer keeps the wall-momentum story. Validate it with
-  this spike script.
+- **Follow-up (Phase 1):** a virial (bulk) pressure estimator, P·A = N k_B T + ½⟨Σ r·F⟩.
+  Done: see [Phase 1 spike 1](phase1.md). Its error bars are honest; the manometer keeps the
+  wall estimator and the pages show the virial route alongside.
 - The core statistical tests avoid the problem altogether: they use independent replicas
   (`packages/core/src/engines/particle-lab.test.ts`).
 
@@ -181,7 +180,6 @@ are still 2–3× conservative on long runs.
 
 - Measure frame rate on a real mid-range laptop and a phone (the container has no GPU and no
   thermal limits), and set the automatic particle-count drop for low-power devices.
-- Virial pressure estimator and a re-run of spike 4 (see above).
 - JS budget. The concept page ships about 175 KB gzipped of JavaScript:
   - React, about 66 KB;
   - the components chunk, about 107 KB, which includes KaTeX and `@thermo/core`;

@@ -1,0 +1,83 @@
+---
+id: mechanics-refresher
+number: '0.2'
+title: Mechanics refresher
+unit: 0
+summary: Force, momentum, impulse and kinetic energy, and the elastic collision that combines them. This is all the mechanics a gas particle needs.
+status: published
+prerequisites: [quantities-and-units]
+equations: [momentum, kinetic-energy, impulse]
+objectives:
+  - Compute momentum and kinetic energy, and say which collisions conserve each
+  - Relate a force to the momentum it delivers over time (impulse)
+  - Predict the outcome of a head-on elastic collision
+---
+
+import Tex from '../../../components/Tex.astro';
+import { CollisionSandbox, Equation, Exercise } from '@thermo/ui';
+
+## Try it first
+
+Two balls on a frictionless table. Set their masses and speeds, then watch them collide.
+
+**Predict, then look.** A light ball hits a heavy one that is at rest. Does the light ball stop,
+carry on, or bounce back? Set A to 0.5 kg and B to 4 kg, with B at rest. Then swap the masses. Then
+make them equal.
+
+<div class="wide">
+  <CollisionSandbox client:visible />
+</div>
+
+Whatever you choose, the momentum row is the same before and after. The energy row is the same
+only while the bounciness is 1.
+
+## Momentum
+
+A body of mass <Tex tex="m" /> moving at velocity <Tex tex="\vec v" /> carries **momentum**
+<Tex tex="\vec p = m\vec v" />. It is a vector: two equal and opposite momenta add up to zero.
+
+<Equation client:visible id="momentum" />
+
+Newton's second law says how momentum changes: force is the rate of change of momentum,
+<Tex tex="\vec F = d\vec p/dt" />. Newton's third law says that when two bodies push on each other,
+the forces are equal and opposite. So whatever momentum one gains, the other loses, and the total
+momentum of the pair never changes. This is **conservation of momentum**, and it holds in every
+collision.
+
+## Impulse: momentum delivered by a force
+
+A force acting for a time hands over momentum. For a constant force, the momentum transferred is
+the **impulse**:
+
+<Equation client:visible id="impulse" />
+
+A ball of mass <Tex tex="m" /> that hits a wall head-on at speed <Tex tex="v" /> and bounces back at
+the same speed changes its momentum from <Tex tex="+mv" /> to <Tex tex="-mv" />. The wall receives
+<Tex tex="2mv" />. If such hits arrive steadily, the wall feels a steady average force: momentum
+delivered per second. That is how gas pressure works (concept 1.3).
+
+## Kinetic energy and elastic collisions
+
+The **kinetic energy** of a moving body is
+
+<Equation client:visible id="kinetic-energy" />
+
+Unlike momentum, kinetic energy is not always conserved in a collision: some can become heat, sound
+or deformation. A collision that conserves it is **elastic**. Collisions between gas molecules are
+elastic: no energy is lost to "heat" inside a molecule, because the molecules are what heat is.
+
+For a head-on elastic collision of <Tex tex="m_1" /> moving at <Tex tex="u_1" /> with
+<Tex tex="m_2" /> at rest, the two conservation laws give
+
+<Tex display tex="v_1 = \frac{m_1 - m_2}{m_1 + m_2}\,u_1, \qquad v_2 = \frac{2 m_1}{m_1 + m_2}\,u_1." />
+
+Equal masses swap velocities. A light ball bounces off a heavy one almost at its original speed,
+which is how a molecule bounces off a wall. Check both in the sandbox.
+
+## Practice
+
+<Exercise client:visible id="tennis-serve-momentum" />
+
+<Exercise client:visible id="braking-energy" />
+
+<Exercise client:visible id="bouncing-ball-force" />

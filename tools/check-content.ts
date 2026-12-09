@@ -3,6 +3,7 @@
  *   - every concept has a unique id and number
  *   - every prerequisite exists, and the concept graph has no cycles
  *   - prerequisites come earlier in the curriculum than the concepts that need them
+ *   - toolkit (soft prerequisite) links point at Unit 0 pages
  *   - every equation id exists in the registry, every engine id is a planned engine
  *   - every registry cross-reference (derivedFrom) resolves
  *
@@ -23,6 +24,8 @@ interface Frontmatter {
   number: string;
   title: string;
   prerequisites?: string[];
+  toolkit?: string[];
+  unit?: number;
   equations?: string[];
   engines?: string[];
 }
@@ -70,6 +73,11 @@ for (const c of concepts.values()) {
       problems.push(
         `${c.file}: prerequisite "${p}" (${pre.number}) does not come before ${c.number}`,
       );
+  }
+  for (const t of c.toolkit ?? []) {
+    const tk = concepts.get(t);
+    if (!tk) problems.push(`${c.file}: unknown toolkit page "${t}"`);
+    else if (tk.unit !== 0) problems.push(`${c.file}: toolkit page "${t}" is not in Unit 0`);
   }
   for (const e of c.equations ?? []) {
     if (!getEquation(e)) problems.push(`${c.file}: unknown equation "${e}"`);

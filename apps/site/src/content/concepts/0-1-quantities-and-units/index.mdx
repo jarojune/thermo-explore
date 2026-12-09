@@ -1,0 +1,79 @@
+---
+id: quantities-and-units
+number: '0.1'
+title: Quantities, units and dimensional analysis
+unit: 0
+summary: Every physical quantity is a number times a unit. Keeping track of the units catches most mistakes before they happen.
+status: published
+objectives:
+  - Convert a quantity between units by multiplying by one
+  - Express any unit in SI base units and read off its dimension
+  - Check whether a formula is dimensionally consistent, and use that to catch errors
+---
+
+import Tex from '../../../components/Tex.astro';
+import { UnitConverter, DimensionGame, Exercise } from '@thermo/ui';
+
+## Try it first
+
+Type any quantity with a unit, and the unit you want. If the two cannot be converted, the converter says
+why.
+
+<UnitConverter client:visible />
+
+## A quantity is a number times a unit
+
+"Thirty" is not a speed; "30 m/s" is. A **physical quantity** is a number multiplied by a **unit**, and
+the unit is as much part of it as the number. The same speed is 30 m/s, 108 km/h or 67.1 mph: the
+number changes because the unit does, and their product stays the same.
+
+That gives the safest way to convert. Multiply by a fraction that equals one, such as
+<Tex tex="\frac{1000\ \text{m}}{1\ \text{km}}" />, chosen so that the old unit cancels:
+
+<Tex display tex="108\ \frac{\text{km}}{\text{h}} \times \frac{1000\ \text{m}}{1\ \text{km}} \times \frac{1\ \text{h}}{3600\ \text{s}} = 30\ \frac{\text{m}}{\text{s}}." />
+
+## SI base units and dimensions
+
+The International System (SI) builds every unit from seven base units. Thermodynamics needs five of
+them:
+
+| Base quantity       | Unit     | Symbol |
+| ------------------- | -------- | ------ |
+| length              | metre    | m      |
+| mass                | kilogram | kg     |
+| time                | second   | s      |
+| temperature         | kelvin   | K      |
+| amount of substance | mole     | mol    |
+
+Every other unit is a product of powers of these. A newton is
+<Tex tex="1\ \text{N} = 1\ \text{kg·m·s}^{-2}" />. A joule is a newton-metre,
+<Tex tex="\text{kg·m}^2\text{s}^{-2}" />. A pascal is a newton per square metre,
+<Tex tex="\text{kg·m}^{-1}\text{s}^{-2}" />. That list of powers is the quantity's **dimension**.
+Quantities with the same dimension can be converted into each other, and added; quantities with
+different dimensions cannot.
+
+The converter above shows each result in base units too. Try `1 kWh` → `MJ`, or try converting a
+pressure to an energy and read the reason it refuses.
+
+## Dimensional analysis: a free check on every formula
+
+Both sides of a correct equation have the same dimension. Each term in a sum has the same dimension.
+The argument of <Tex tex="e^x" />, <Tex tex="\ln x" /> or <Tex tex="\sin x" /> is a pure number. A
+formula that breaks any of these rules is wrong, whatever the numbers.
+
+For example, is the typical speed of a gas molecule <Tex tex="k_B T / m" />, or its square root? The
+Boltzmann constant <Tex tex="k_B" /> is in J/K, so <Tex tex="k_B T" /> is an energy,
+kg·m²/s², and dividing by a mass leaves m²/s². That is a speed _squared_, so the speed must be
+<Tex tex="\sqrt{k_B T / m}" />. Dimensional analysis cannot find a pure-number factor such as
+<Tex tex="\sqrt 2" />, but it tells you which combination of quantities to look for.
+
+Every equation on this site is checked this way by the test suite, and in a stronger form: its
+solvers must give consistent answers when the base units are rescaled. Now you try:
+
+<DimensionGame client:visible />
+
+## Practice
+
+<Exercise client:visible id="motorway-speed" />
+
+<Exercise client:visible id="tyre-pressure" />

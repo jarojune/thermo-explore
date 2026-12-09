@@ -5,7 +5,7 @@
  */
 
 import { useId } from 'react';
-import { type ParamSpec, getQuantity } from '@thermo/core';
+import { type ParamSpec, getQuantity, isRelevant } from '@thermo/core';
 import {
   compactNumber,
   fromDisplay,
@@ -70,14 +70,28 @@ export function presetToSI(engine: string, preset: Preset): Record<string, numbe
 function Control({ bind, spec, value }: { bind: string; spec: ParamSpec; value: number }) {
   const id = useId();
   const unit = paramUnit(spec);
-  const q = getQuantity(spec.quantity);
+  const q = spec.quantity ? getQuantity(spec.quantity) : undefined;
   const unitText = unit === '1' ? '' : unit;
   const label = spec.label ?? q?.name ?? spec.key;
   const set = (si: number) => setParams(bind, { [spec.key]: si });
+  if (spec.options?.length) {
+    return (
+      <div className="param-control param-control--select">
+        <label htmlFor={`${id}-select`}>{label}</label>
+        <select id={`${id}-select`} value={value} onChange={(e) => set(Number(e.target.value))}>
+          {spec.options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  }
   return (
     <div className="param-control">
       <label htmlFor={`${id}-range`}>
-        {label} {q && <Tex tex={q.symbol} />}
+        {label} {(spec.symbol ?? q?.symbol) && <Tex tex={spec.symbol ?? q!.symbol} />}
       </label>
       <input
         id={`${id}-range`}
@@ -110,7 +124,9 @@ function Control({ bind, spec, value }: { bind: string; spec: ParamSpec; value: 
 export function ParamControls({ bind, engine, keys, presets }: ParamControlsProps) {
   const params = useLive(simChannel(bind).params, {});
   const schema = getEngine(engine).params;
-  const specs = (keys ?? Object.keys(schema)).map((k) => schema[k]!).filter(Boolean);
+  const specs = (keys ?? Object.keys(schema))
+    .map((k) => schema[k]!)
+    .filter((spec) => spec && isRelevant(spec, params));
   return (
     <div className="param-controls" role="group" aria-label="Simulation parameters">
       {specs.map((spec) => (

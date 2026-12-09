@@ -4,4 +4,6 @@ import type { ConnectedSim } from '@thermo/runtime';
 export interface ViewProps {
   sim: ConnectedSim | null;
   id: string;
+  /** View-specific options from <Sim view={…}>. */
+  options?: Record<string, unknown>;
 }

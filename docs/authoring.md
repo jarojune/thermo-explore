@@ -35,7 +35,9 @@ than adding a near-duplicate.
 
 1. Create `apps/site/src/content/concepts/<n>-<m>-<slug>/index.mdx` with frontmatter:
    `id`, `number`, `title`, `unit`, `summary`, `status`, `prerequisites`, `equations`,
-   `engines`, `objectives`. The schema lives in `apps/site/src/content.config.ts`.
+   `engines`, `objectives`, and optionally `toolkit` (Unit 0 pages the reader may want to
+   refresh; they are linked at the top of the page and drawn on the concept map). The schema
+   lives in `apps/site/src/content.config.ts`.
 2. Write the narrative in MDX. Use `<Tex tex="..." />` for inline math and
    `<Tex display tex="..." />` for displayed math. Do not put LaTeX in frontmatter, which is
    plain text.
@@ -44,7 +46,8 @@ than adding a near-duplicate.
    use `<EquationCard id="..." />`.
 4. Add interactive components from `@thermo/ui` (see below).
 5. Run `pnpm check:content`. It checks that prerequisites exist, come earlier in the
-   curriculum and form no cycles, and that every equation and engine id resolves.
+   curriculum and form no cycles, that every equation and engine id resolves, and that
+   `toolkit` ids are Unit 0 concepts.
 
 ## Interactive components
 
@@ -76,7 +79,26 @@ import { Sim, Equation, PressureOverlay, Calculator, Exercise } from '@thermo/ui
 | `<IsothermExplorer>` | Analytic P–V isotherms from the registry's ideal gas law.                                                                                                                                                                                                        |
 | `<Calculator>`       | A calculator generated from any registry equation, with unit-aware inputs.                                                                                                                                                                                       |
 | `<Exercise>`         | A parametrized exercise from the exercise registry (`packages/core/src/exercises`).                                                                                                                                                                              |
+| `<SpeedHistogram>`   | Particle Lab speeds pooled over recent snapshots against the 2D Maxwell–Boltzmann curve at the measured temperature, with v_p, ⟨v⟩ and v_rms marked.                                                                                                             |
+| `<TimeSeries>`       | Live plot of observables or running averages: `series={[{ key: 'T', label: 'gas' }]}`, `unit`, optional `refs` (horizontal reference lines) and `zero`.                                                                                                          |
+| `<MarkUnderstood>`   | Already on every concept page; `<ConceptMap>` on `/map/` shows the result.                                                                                                                                                                                       |
+| Toolkit widgets      | `UnitConverter`, `DimensionGame`, `CollisionSandbox`, `DiceSampler`, `BoundaryExplorer`: self-contained, no sim needed.                                                                                                                                          |
 | `<Recall>`           | (Astro, from `src/components`) retrieval questions on earlier concepts, each linked to its source.                                                                                                                                                               |
+
+More `<Sim>` props:
+
+- `controls={['N', 'T', 'walls']}` picks and orders the generated controls (default: all).
+  Controls with `relevantWhen` hide themselves when irrelevant.
+- `actions={[{ name: 'equalSpeeds', label: 'Equal speeds' }]}` adds buttons that run engine
+  actions (Particle Lab: `equalSpeeds`, `hotLeft`, `reverse`).
+- `view={{ arrows: true, track: true, flashes: false, toggles: false, virial: true }}`
+  sets the view's options (Particle Lab: velocity arrows, a tracked particle, wall-hit
+  flashes, the checkboxes for arrows and tracking, the virial pressure readout).
+
+`<Equation bind>` matches each symbol to the sim by quantity id (running averages first, then
+observables, then parameters). Override a match with `bindings`, e.g.
+`bindings={{ T: 'param:Tw' }}` compares the gas with the wall temperature; prefixes are
+`avg:`, `obs:` and `param:`.
 
 Every component bound to the same `id` shares state, wherever it sits on the page. A sim keeps
 running while it, or anything bound to it, is on screen.

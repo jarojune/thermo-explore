@@ -3,28 +3,122 @@ id: maxwell-boltzmann
 number: '1.5'
 title: The Maxwell–Boltzmann distribution
 unit: 1
-summary: Not every particle moves at the average speed. Collisions spread speeds into a characteristic distribution — whatever the starting point.
-status: draft
+summary: Not every particle moves at the average speed. Collisions spread speeds into a characteristic distribution, whatever the starting point.
+status: published
 prerequisites: [temperature-kinetic-energy]
-equations: [rms-speed]
+toolkit: [probability-and-distributions]
+equations: [most-probable-speed-2d, mean-speed-2d, rms-speed-2d, rms-speed]
 engines: [particle-lab]
 objectives:
   - Sketch the speed distribution of a gas and how it changes with temperature and mass
   - Explain why collisions drive any starting distribution towards it
+  - Distinguish the most probable, mean and rms speeds, and compute each
 ---
 
 import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, SpeedHistogram, Equation, Exercise } from '@thermo/ui';
 
-Start every particle with the same speed and let them collide. Within a few collisions per particle, the
-speeds spread out into the **Maxwell–Boltzmann distribution**. In two dimensions:
+<Recall
+  items={[
+    {
+      q: 'What does the temperature of a gas fix?',
+      a: 'The mean kinetic energy per particle: k_B T in 2D, (3/2) k_B T in 3D. Not the speed of any one particle.',
+      from: 'temperature-kinetic-energy',
+    },
+    {
+      q: 'Why does the sum of many dice look like a bell curve?',
+      a: 'Many independent random contributions add up to a Gaussian (the central limit theorem).',
+      from: 'probability-and-distributions',
+    },
+  ]}
+/>
 
-<Tex display tex="f(v) = \frac{m v}{k_B T}\, e^{-m v^2 / 2 k_B T}" />
+## Watch first
 
-and in three:
+Below the box, a histogram of the atoms' speeds builds up, pooled over the last few moments. The
+curve is the Maxwell–Boltzmann distribution at the measured temperature. Nothing in the simulation
+knows about it.
+
+**Predict, then look.** Press **Equal speeds**: every atom keeps its direction but gets the same
+speed, with the total energy unchanged. What will the histogram look like a moment later? After a
+few seconds? Then try **Hot left half**, which heats one side and cools the other.
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="lab"
+    engine="particle-lab"
+    params={{ N: 300, L: 15.3 }}
+    controls={['T', 'm', 'N']}
+    actions={[
+      { name: 'equalSpeeds', label: 'Equal speeds' },
+      { name: 'hotLeft', label: 'Hot left half' },
+    ]}
+    presets={[
+      { label: 'Helium', values: { m: 4.003 } },
+      { label: 'Argon', values: { m: 39.95 } },
+      { label: 'Xenon', values: { m: 131.3 } },
+      { label: 'Cold', values: { T: 100 } },
+      { label: 'Hot', values: { T: 900 } },
+    ]}
+    caption="The actions rearrange the atoms' speeds without changing their total energy, so the temperature stays where it was."
+  />
+</div>
+
+<div class="wide">
+  <SpeedHistogram client:visible bind="lab" />
+</div>
+
+Whatever you do to the speeds, collisions undo it. After a few collisions per atom, the histogram
+is back on the curve. The equal-speed spike does not survive, because in a collision one atom
+usually speeds up and the other slows down. Watch how quickly it relaxes: that time is set by how
+often atoms collide, which is why it is faster in a crowded box.
+
+## Where the curve comes from
+
+Each velocity component is independently Gaussian, with mean zero and variance
+<Tex tex="k_B T / m" />. That is the result of many collisions, each a small random kick, in the
+same way that the sum of many dice tends to a bell curve. A speed is the length of the velocity
+vector, and in two dimensions the chance of a speed between <Tex tex="v" /> and
+<Tex tex="v + dv" /> is the area of a thin ring (proportional to <Tex tex="v" />) times the
+Gaussian:
+
+<Tex display tex="f(v) = \frac{m v}{k_B T}\, e^{-m v^2 / 2 k_B T}." />
+
+In three dimensions the ring becomes a spherical shell, proportional to <Tex tex="v^2" />:
 
 <Tex display tex="f(v) = 4\pi \left(\frac{m}{2\pi k_B T}\right)^{3/2} v^2\, e^{-m v^2 / 2 k_B T}." />
 
-Both come from the same idea: each velocity component is independently Gaussian with variance
-<Tex tex="k_B T / m" />. The test suite checks this directly: speeds built from Gaussian components pass a
-Kolmogorov–Smirnov test against these formulas, and the formulas integrate to one with the stated mean and
-rms speeds.
+Few atoms are nearly stopped (there is little room near <Tex tex="v = 0" />), and few are very fast
+(the exponential kills the tail). Heavier atoms or a lower temperature squeeze the curve towards
+zero; try **Helium** and **Xenon**.
+
+## Three typical speeds
+
+The distribution has no single "speed of the gas". The marks on the histogram show three useful
+ones. The peak, the most probable speed:
+
+<Equation client:visible id="most-probable-speed-2d" />
+
+the mean speed:
+
+<Equation client:visible id="mean-speed-2d" />
+
+and the root-mean-square speed, which is the one fixed directly by the kinetic energy:
+
+<Equation client:visible id="rms-speed-2d" />
+
+They always come in the same order, <Tex tex="v_p < \langle v \rangle < v_\text{rms}" />, because the
+long tail of fast atoms pulls the mean and, more strongly, the mean square upwards. All three scale as
+<Tex tex="\sqrt{T/m}" />.
+
+The test suite checks the formulas from two directions: speeds built from Gaussian components pass a
+Kolmogorov–Smirnov test against them, and the simulated gas, started with equal speeds, relaxes to
+the same distribution for helium and argon alike.
+
+## Practice
+
+<Exercise client:visible id="most-probable-helium" />
+
+<Exercise client:visible id="neon-matches-helium" />

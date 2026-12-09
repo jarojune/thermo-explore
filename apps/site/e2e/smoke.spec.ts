@@ -5,6 +5,10 @@ const PAGES = [
   '/',
   '/equations/',
   '/glossary/',
+  '/map/',
+  '/concepts/quantities-and-units/',
+  '/concepts/mechanics-refresher/',
+  '/concepts/probability-and-distributions/',
   '/concepts/systems-and-state/',
   '/concepts/particles-in-a-box/',
   '/concepts/pressure-from-collisions/',
@@ -31,7 +35,7 @@ test('every concept on the home page links to a working page', async ({ page }) 
   const links = await page
     .locator('a[href*="/concepts/"]')
     .evaluateAll((as) => [...new Set(as.map((a) => (a as HTMLAnchorElement).pathname))]);
-  expect(links.length).toBeGreaterThanOrEqual(6);
+  expect(links.length).toBeGreaterThanOrEqual(9);
   for (const href of links) {
     const res = await page.request.get(href);
     expect(res.status(), href).toBe(200);

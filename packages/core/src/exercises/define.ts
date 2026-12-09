@@ -102,7 +102,8 @@ export function defineExercise(spec: ExerciseSpec): Exercise {
       const factor = 10 ** (p.decimals ?? 0);
       const display = Math.round(rng.uniform(p.range[0], p.range[1]) * factor) / factor;
       values[k] = toSI(display, p.unit);
-      shown[k] = `${display.toFixed(p.decimals ?? 0)} ${p.unit}`;
+      const digits = display.toFixed(p.decimals ?? 0);
+      shown[k] = p.unit === '1' ? digits : `${digits} ${p.unit}`;
     }
     const show = (key: string) => {
       const s = shown[key];

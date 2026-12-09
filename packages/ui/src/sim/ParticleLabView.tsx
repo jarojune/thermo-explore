@@ -1,6 +1,14 @@
-/** Particle Lab view: the box, a thermometer and a manometer (architecture §4.1). */
+/**
+ * Particle Lab view (architecture §4.1): the box, a thermometer and a manometer, plus display
+ * toggles (velocity arrows, follow one particle).
+ *
+ * Options (from <Sim view={…}>): arrows, track, flashes (booleans: initial display state),
+ * toggles (show the arrow/track checkboxes, default true), virial (also show the bulk-route
+ * pressure under the manometer).
+ */
 
-import { fromSI, particleLabPressureTheory } from '@thermo/core';
+import { useState } from 'react';
+import { WALLS, fromSI, particleLabPressureTheory } from '@thermo/core';
 import { simChannel } from '@thermo/runtime';
 import { ParticleCanvas } from '../viz/ParticleCanvas';
 import { Gauge } from '../viz/Gauges';
@@ -8,26 +16,75 @@ import { autoUnit, formatMeasurement, formatQuantity } from '../format';
 import type { ViewProps } from './view-props';
 import { useLive } from '../hooks';
 
-export function ParticleLabView({ sim, id }: ViewProps) {
+const WALL_TEXT: Record<number, string> = {
+  [WALLS.reflecting]: 'reflecting walls',
+  [WALLS.thermal]: 'thermal walls',
+  [WALLS.periodic]: 'no walls (periodic edges)',
+};
+
+export function ParticleLabView({ sim, id, options = {} }: ViewProps) {
   const ch = simChannel(id);
   const params = useLive(ch.params, {});
   const readout = useLive(ch.readout, null);
+  const [arrows, setArrows] = useState(options.arrows === true);
+  const [track, setTrack] = useState(options.track === true);
   const T = readout?.averages.T;
   const P = readout?.averages.P2;
+  const Pvir = readout?.averages.P2vir;
   const A = readout?.obs.A;
+  const d = readout?.obs.d;
   const N = params.N ?? 0;
-  const theory = T && A ? particleLabPressureTheory({ N, T: T.mean, A }) : null;
+  const walls = params.walls ?? WALLS.reflecting;
+  const theory =
+    T && A ? particleLabPressureTheory({ N, T: T.mean, A, ...(d ? { d } : {}) }) : null;
   const pUnit = autoUnit(theory?.ideal ?? P?.mean ?? 1e-3, 'P2');
   const p = (x: number) => fromSI(x, pUnit);
   const pMax = theory ? p(theory.corrected) * 1.6 : P ? p(P.mean) * 1.6 : 1;
 
-  const label = `Particle Lab: ${N} particles in a box at about ${
-    T ? Math.round(T.mean) : Math.round(params.T ?? 0)
-  } K. Colour shows speed.`;
+  const label =
+    `Particle Lab: ${N} particles at about ${
+      T ? Math.round(T.mean) : Math.round(params.T ?? 0)
+    } K, ${WALL_TEXT[walls] ?? ''}. Colour shows speed.` +
+    (arrows ? ' Arrows show velocities.' : '') +
+    (track ? ' One particle is circled, with its recent path.' : '');
+
+  const tMarks = [];
+  if (params.T) tMarks.push({ value: params.T, label: 'set', className: 'mark-set' });
+  if (walls === WALLS.thermal && params.Tw)
+    tMarks.push({ value: params.Tw, label: 'walls', className: 'mark-corrected' });
+
+  const fmtP = (a: { mean: number; stderr: number }) =>
+    Number.isFinite(a.stderr)
+      ? formatMeasurement(a.mean, a.stderr, 'P2', pUnit)
+      : formatQuantity(a.mean, 'P2', pUnit);
 
   return (
     <div className="particle-lab">
-      <ParticleCanvas sim={sim} label={label} />
+      <div>
+        <ParticleCanvas
+          sim={sim}
+          label={label}
+          arrows={arrows}
+          track={track}
+          flashes={options.flashes !== false}
+        />
+        {options.toggles !== false && (
+          <div className="view-toggles">
+            <label>
+              <input
+                type="checkbox"
+                checked={arrows}
+                onChange={(e) => setArrows(e.target.checked)}
+              />{' '}
+              Velocity arrows
+            </label>
+            <label>
+              <input type="checkbox" checked={track} onChange={(e) => setTrack(e.target.checked)} />{' '}
+              Follow one particle
+            </label>
+          </div>
+        )}
+      </div>
       <div className="instruments">
         <Gauge
           label="Thermometer"
@@ -36,11 +93,15 @@ export function ParticleLabView({ sim, id }: ViewProps) {
           error={T?.stderr}
           min={0}
           max={1300}
-          marks={params.T ? [{ value: params.T, label: 'set', className: 'mark-set' }] : []}
+          marks={tMarks}
           readout={T ? formatMeasurement(T.mean, T.stderr, 'T', 'K') : '—'}
         />
         <Gauge
-          label="Manometer (2D pressure)"
+          label={
+            walls === WALLS.periodic
+              ? 'Pressure (no walls: virial route)'
+              : 'Manometer (2D pressure on the walls)'
+          }
           className="manometer"
           value={P ? p(P.mean) : null}
           error={P && Number.isFinite(P.stderr) ? p(P.mean + P.stderr) - p(P.mean) : undefined}
@@ -54,14 +115,13 @@ export function ParticleLabView({ sim, id }: ViewProps) {
                 ]
               : []
           }
-          readout={
-            P
-              ? Number.isFinite(P.stderr)
-                ? formatMeasurement(P.mean, P.stderr, 'P2', pUnit)
-                : formatQuantity(P.mean, 'P2', pUnit)
-              : 'measuring…'
-          }
+          readout={P ? fmtP(P) : 'measuring…'}
         />
+        {options.virial === true && walls !== WALLS.periodic && (
+          <p className="instrument-note" data-testid="virial-readout">
+            Bulk (virial) route: {Pvir ? fmtP(Pvir) : 'measuring…'}
+          </p>
+        )}
       </div>
     </div>
   );

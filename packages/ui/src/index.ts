@@ -15,9 +15,18 @@ export * from './sim/Sim';
 export * from './sim/views';
 export * from './sim/ParticleLabView';
 export * from './sim/PressureOverlay';
+export * from './sim/SpeedHistogram';
+export * from './sim/TimeSeries';
 export * from './learn/IsothermExplorer';
 export * from './learn/Calculator';
 export * from './learn/Exercise';
+export * from './learn/UnitConverter';
+export * from './learn/DimensionGame';
+export * from './learn/CollisionSandbox';
+export * from './learn/DiceSampler';
+export * from './learn/BoundaryExplorer';
+export * from './learn/Progress';
+export * from './learn/ConceptMap';
 
 /** Site-wide visual grammar (architecture §6.1): one meaning, one encoding, everywhere. */
 export const visualGrammar = {

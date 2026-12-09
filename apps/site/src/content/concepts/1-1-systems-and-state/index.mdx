@@ -3,8 +3,9 @@ id: systems-and-state
 number: '1.1'
 title: Systems, surroundings and state
 unit: 1
-summary: What thermodynamics studies — a system, its surroundings, the boundary between them, and the few numbers that describe its state.
-status: draft
+summary: What thermodynamics studies. A system, its surroundings, the boundary between them, and the few numbers that describe its state.
+status: published
+toolkit: [quantities-and-units]
 objectives:
   - Identify the system, surroundings and boundary in a physical situation
   - Classify boundaries as isolated, closed or open, and as adiabatic or diathermal
@@ -12,22 +13,46 @@ objectives:
 ---
 
 import Tex from '../../../components/Tex.astro';
+import { BoundaryExplorer } from '@thermo/ui';
+
+## Try it first
+
+A gas in a container. Decide what the walls let through, and see what that allows to happen.
+
+**Predict, then look.** A thermos flask keeps coffee hot for hours. Which of the three boxes should be
+ticked for it? And for an open cup of coffee?
+
+<BoundaryExplorer client:visible />
+
+## System, surroundings, boundary
 
 Thermodynamics starts by drawing a line. Everything inside the line is the **system**: a gas in a
 cylinder, a cup of coffee, a star. Everything outside is the **surroundings**. The line itself is the
 **boundary**, and what is allowed to cross it decides what can happen.
 
-- An **isolated** system exchanges nothing with its surroundings.
+- An **isolated** system exchanges nothing with its surroundings. Its energy cannot change.
 - A **closed** system can exchange energy but not matter.
 - An **open** system can exchange both.
 
-A wall that lets energy through as heat is **diathermal**; one that blocks heat is **adiabatic**.
+Energy crosses a boundary in two ways, and this site always draws them the same way. **Heat**
+(wavy red arrow) flows because of a temperature difference. **Work** (straight blue arrow) is done
+when the boundary moves against a force, as when a gas pushes a piston. A wall that lets heat through
+is **diathermal**; one that blocks it is **adiabatic**.
+
+The Particle Lab used from the next concept on has walls you can configure the same way: reflecting
+walls make an isolated gas; thermal walls exchange heat with it; and a box without walls (particles
+leaving one side re-enter on the other) is a small piece cut out of a much larger gas.
 
 ## State
 
 A system in equilibrium is described by a handful of **state variables**: pressure <Tex tex="P" />,
 volume <Tex tex="V" />, temperature <Tex tex="T" />, amount of substance <Tex tex="n" />. Two samples of
-the same gas with the same values of these are, as far as thermodynamics is concerned, the same.
+the same gas with the same values of these are, as far as thermodynamics is concerned, the same. That
+is a striking claim: a litre of gas holds about <Tex tex="10^{22}" /> molecules, each with its own
+position and velocity, and yet four numbers are enough. The rest of Unit 1 shows why.
 
 Quantities that double when you put two copies of the system together (volume, energy, particle number)
 are **extensive**. Quantities that stay the same (temperature, pressure) are **intensive**.
+
+**Equilibrium** is the state a system settles into when left alone: its state variables stop changing.
+Only in equilibrium do "the" temperature and "the" pressure of a system have a single value.

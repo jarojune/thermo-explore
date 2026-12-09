@@ -3,26 +3,103 @@ id: pressure-from-collisions
 number: '1.3'
 title: Pressure from collisions
 unit: 1
-summary: Pressure is the push of countless particles bouncing off a wall — momentum delivered per second per unit area.
-status: draft
+summary: Pressure is the push of countless particles bouncing off a wall. It is momentum delivered per second per unit area.
+status: published
 prerequisites: [particles-in-a-box]
-equations: [kinetic-pressure, kinetic-pressure-2d]
+toolkit: [mechanics-refresher]
+equations: [pressure-force-2d, kinetic-pressure-2d-x, kinetic-pressure-2d, kinetic-pressure]
 engines: [particle-lab]
 objectives:
   - Derive the pressure of a gas from the momentum particles deliver to a wall
-  - Explain why the result depends on the mean square speed
+  - Explain why the result depends on the mean square speed, and not on the speed alone
+  - Test the kinetic formula against a measured pressure
 ---
 
 import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, Equation, Exercise } from '@thermo/ui';
 
-Follow one particle of mass <Tex tex="m" /> bouncing between two walls a distance <Tex tex="L" /> apart.
-Each time it hits the right-hand wall its velocity component <Tex tex="v_x" /> reverses, so the wall
-receives momentum <Tex tex="2 m v_x" />. It returns every <Tex tex="2L / v_x" /> seconds, so the average
-force on the wall is
+<Recall
+  items={[
+    {
+      q: 'A ball of mass m hits a wall head-on at speed v and bounces back at the same speed. How much momentum does the wall receive?',
+      a: '2mv: the ball’s momentum goes from +mv to −mv.',
+      from: 'mechanics-refresher',
+    },
+    {
+      q: 'Why does a gas’s total momentum jump about in a box with walls?',
+      a: 'Every bounce off a wall reverses one particle’s momentum: the walls push on the gas (and the gas on the walls).',
+      from: 'particles-in-a-box',
+    },
+  ]}
+/>
 
-<Tex display tex="F = \frac{2 m v_x}{2L / v_x} = \frac{m v_x^2}{L}." />
+## Watch first
 
-Adding up <Tex tex="N" /> particles and dividing by the wall's area <Tex tex="A" /> (with
-<Tex tex="V = AL" />) gives <Tex tex="P = N m \langle v_x^2 \rangle / V" />. Because no direction is
-special, <Tex tex="\langle v_x^2 \rangle = \langle v^2 \rangle / 3" /> in three dimensions, and
-<Tex tex="\langle v^2 \rangle / 2" /> in two.
+Each flash on a wall is one atom bouncing off it; brighter flashes are harder hits. The
+**manometer** adds up the momentum delivered to the walls and divides by time and wall length: that is
+the pressure.
+
+**Predict, then look.** Double the number of atoms: what happens to the rate of flashes, and to the
+pressure? Now make the atoms five times heavier at the same temperature (move _Particle mass_ from
+40 u to 200 u, or pick **Xenon**). They move more slowly but hit harder. Which wins?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="lab"
+    engine="particle-lab"
+    params={{ N: 60, L: 27.2 }}
+    controls={['N', 'T', 'L', 'm']}
+    presets={[
+      { label: 'Argon', values: { m: 39.95 } },
+      { label: 'Helium', values: { m: 4.003 } },
+      { label: 'Xenon', values: { m: 131.3 } },
+      { label: 'Twice as many', values: { N: 120 } },
+    ]}
+    caption="Pressure in 2D is force per unit length of wall (N/m). Changing a slider restarts the averages."
+  />
+</div>
+
+## Counting the hits
+
+Follow one atom of mass <Tex tex="m" /> in a square box of side <Tex tex="L" />. Bounces off the top
+and bottom walls do not change its <Tex tex="x" />-velocity, and bounces off the side walls only
+reverse it. So it crosses the box and back at a steady pace, hitting the right-hand wall every
+<Tex tex="2L/|v_x|" /> seconds and delivering <Tex tex="2m|v_x|" /> each time. Its average force on
+that wall is
+
+<Tex display tex="F = \frac{2 m |v_x|}{2L / |v_x|} = \frac{m v_x^2}{L}." />
+
+The <Tex tex="v_x^2" /> is the heart of it: a faster atom hits _more often_ and _harder_, so speed
+counts twice. Adding up <Tex tex="N" /> atoms and dividing by the wall length (2D pressure is force
+per unit length, <Tex tex="P = F/L" />) with area <Tex tex="A = L^2" />:
+
+<Equation client:visible id="kinetic-pressure-2d-x" />
+
+where <Tex tex="\langle v_x^2 \rangle" /> is the average of <Tex tex="v_x^2" /> over all atoms. No
+direction is special, so <Tex tex="\langle v_x^2 \rangle = \langle v_y^2 \rangle = \tfrac12 \langle v^2 \rangle" />
+in two dimensions and <Tex tex="\tfrac13 \langle v^2 \rangle" /> in three, giving the more familiar
+<Tex tex="PV = \tfrac13 N m \langle v^2 \rangle" />.
+
+Now the heavy atoms. At the same temperature, <Tex tex="m\langle v_x^2 \rangle" /> is the same for
+every gas (that is what temperature measures, as the next concept shows), so the pressure is too.
+Heavier atoms are slower by exactly enough to cancel their harder hits.
+
+## Test it
+
+The same formula, with the simulation's own values. The prediction uses the measured
+<Tex tex="\langle v_x^2 \rangle" />; the pressure is measured independently, from the walls.
+
+<Equation client:visible id="kinetic-pressure-2d-x" bind="lab" check="P" units={{ P: 'mN/m', A: 'nm²', m: 'u' }} />
+
+Run it for a while. In this dilute box the two agree to within a couple of percent, and the
+measurement comes out slightly _high_. The derivation ignored collisions between atoms: an atom near
+the wall gets pushed into it by its neighbours. Crowd the box (more atoms, smaller box) and the excess
+grows. The [ideal gas law](../ideal-gas-law/) page measures it and explains it.
+
+## Practice
+
+<Exercise client:visible id="pressure-from-vx" />
+
+<Exercise client:visible id="force-on-wall" />

@@ -3,25 +3,119 @@ id: particles-in-a-box
 number: '1.2'
 title: Particles in a box
 unit: 1
-summary: A gas is a crowd of fast-moving particles. Their collisions conserve momentum and energy — and that is enough to explain pressure and temperature.
-status: draft
+summary: A gas is a crowd of fast-moving particles. Their collisions conserve momentum and energy, and that is enough to explain pressure and temperature.
+status: published
 prerequisites: [systems-and-state]
+toolkit: [mechanics-refresher]
+equations: [momentum, kinetic-energy]
 engines: [particle-lab]
 objectives:
   - Describe a gas as particles moving and colliding elastically
   - Apply conservation of momentum and kinetic energy to a collision
+  - Say which quantities a box with walls conserves, and which it does not
 ---
 
 import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Exercise } from '@thermo/ui';
 
-A litre of air holds about <Tex tex="2.5 \times 10^{22}" /> molecules, each moving at hundreds of metres per
-second. We cannot follow them one by one, but we can follow a few hundred in a simulation and watch what
-the crowd does.
+<Recall
+  items={[
+    {
+      q: 'In which collisions is momentum conserved? And kinetic energy?',
+      a: 'Momentum: in every collision between two bodies (equal and opposite forces). Kinetic energy: only in elastic collisions.',
+      from: 'mechanics-refresher',
+    },
+    {
+      q: 'What kind of system is a gas in a box with rigid walls that let no heat through?',
+      a: 'Isolated: nothing crosses the boundary, so its energy cannot change.',
+      from: 'systems-and-state',
+    },
+  ]}
+/>
 
-When two particles collide elastically, total momentum and total kinetic energy are both conserved:
+## Watch first
 
-<Tex display tex="m_1\vec v_1 + m_2\vec v_2 = m_1\vec v_1' + m_2\vec v_2', \qquad \tfrac12 m_1 v_1^2 + \tfrac12 m_2 v_2^2 = \tfrac12 m_1 v_1'^2 + \tfrac12 m_2 v_2'^2" />
+Thirty atoms in a box. The arrows show each atom's velocity; one atom is circled, with its recent
+path. Colour shows speed, from slow (blue) to fast (red). Every collision, with another atom or with a
+wall, is elastic.
 
-The **Particle Lab** used throughout this site is two-dimensional: it is easier to see, and the physics
-carries over once formulas are written for the right number of dimensions. Where 2D and 3D results
-differ, both are shown.
+**Predict, then look.** Follow the circled atom. Does it keep its speed? Does the gas as a whole speed
+up or slow down?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="box"
+    engine="particle-lab"
+    params={{ N: 30, L: 15.3 }}
+    controls={['N', 'T', 'L', 'walls']}
+    view={{ arrows: true, track: true }}
+    presets={[
+      { label: 'A few', values: { N: 30, walls: 0 } },
+      { label: 'Crowded', values: { N: 300, walls: 0 } },
+      { label: 'No walls', values: { N: 30, walls: 2 } },
+    ]}
+    caption="Walls: reflecting (an isolated gas), thermal (exchanges heat with walls at a set temperature), or none (periodic: an atom leaving one side comes back on the other)."
+  />
+</div>
+
+## What the crowd conserves
+
+The circled atom changes speed at every collision: it gains energy from one partner and loses it to
+the next. The crowd as a whole does not. Each collision conserves total kinetic energy, so the total
+energy of the gas stays the same. (The atoms are soft: during a collision a little energy is stored
+in their repulsion and given back, so the total that is conserved is kinetic plus this potential
+energy.)
+
+<TimeSeries
+  client:visible
+  bind="box"
+  series={[{ key: 'E', label: 'total energy' }]}
+  unit="eV"
+  yLabel="total energy"
+  title="Total energy of the gas against time"
+  zero
+/>
+
+Momentum is different. Collisions between atoms conserve it, but every bounce off a wall reverses
+one atom's momentum: the wall pushes on the gas. So with walls, the gas's total momentum jumps about.
+
+<TimeSeries
+  client:visible
+  bind="box"
+  series={[
+    { key: 'px', label: 'total momentum, x' },
+    { key: 'py', label: 'total momentum, y' },
+  ]}
+  unit="u·km/s"
+  yLabel="total momentum"
+  title="Total momentum of the gas against time"
+/>
+
+**Try it.** Choose **No walls**. Now nothing outside the gas pushes on it, and both momentum lines go
+flat: momentum is conserved too. The test suite checks both statements to high precision:
+energy conservation with walls, momentum conservation without them.
+
+## From two balls to a gas
+
+The atoms obey exactly the collision rules from the
+[mechanics refresher](../mechanics-refresher/). For two atoms,
+
+<Tex display tex="m_1\vec v_1 + m_2\vec v_2 = m_1\vec v_1' + m_2\vec v_2', \qquad \tfrac12 m_1 v_1^2 + \tfrac12 m_2 v_2^2 = \tfrac12 m_1 v_1'^2 + \tfrac12 m_2 v_2'^2." />
+
+A litre of air holds about <Tex tex="2.5 \times 10^{22}" /> molecules, each moving at hundreds of metres
+per second. We cannot follow them one by one, but nothing new happens when there are more of them:
+the crowd's behaviour (pressure, temperature, the spread of speeds) follows from these two rules,
+applied over and over.
+
+The Particle Lab is two-dimensional: it is easier to see, and the physics carries over once formulas
+are written for the right number of dimensions. Where 2D and 3D results differ, both are shown. Its
+atoms have the size, mass and repulsion of argon atoms, and the box is a few tens of nanometres
+across.
+
+## Practice
+
+<Exercise client:visible id="helium-hits-argon" />
+
+<Exercise client:visible id="wall-hit-rate" />

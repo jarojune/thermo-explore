@@ -24,6 +24,8 @@ const concepts = defineCollection({
     status: z.enum(['draft', 'published']),
     level: z.enum(['core', 'deeper', 'optional']).default('core'),
     prerequisites: z.array(z.string()).default([]),
+    /** Soft prerequisites: Unit 0 toolkit pages to refresh first if needed (never gating). */
+    toolkit: z.array(z.string()).default([]),
     equations: z
       .array(
         z

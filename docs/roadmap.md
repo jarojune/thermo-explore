@@ -98,7 +98,7 @@ Cloudflare secrets are added. Still open: visual regression tests on core diagra
 **Answered** in [`docs/spikes/phase0.md`](spikes/phase0.md): Canvas 2D is enough (2,000
 particles draw in under 1 ms; the engine sets the limit), transfer overhead is negligible, the
 LaTeX check is adopted for every equation, and wall-pressure error bars are conservative by
-2–3× (a virial estimator is the Phase 1 follow-up). Phone measurements are still to do.
+2–3× (the virial estimator followed in [Phase 1](spikes/phase1.md)). Phone measurements are still to do.
 
 **Exit criteria:** the ideal gas law page meets the full
 [definition of done](#definition-of-done-for-a-concept), and a new contributor
@@ -106,21 +106,32 @@ can add a registry equation and see its contract tests appear automatically.
 
 ---
 
-## Phase 1: Unit 1, matter in motion
+## Phase 1: Unit 1, matter in motion ✅ done
 
-- Particle Lab v1:
-  - speed histogram with theory curve,
-  - thermal walls (the start of heat baths),
-  - adaptive particle count (measure on phones first),
-  - virial pressure estimator for honest error bars (spike 4).
-  - _Already delivered in Phase 0: speed colouring, pause when off-screen, CSV export._
-- Concepts 1.1–1.5, with 1.6 upgraded to v1.
-- Unit 0 toolkit pages 0.1–0.3 as they become needed.
-- Concept map page (graph layout of the curriculum, progress kept in
-  `localStorage`).
+- Particle Lab v1 ✅:
+  - speed histogram with the Maxwell–Boltzmann curve and v_p, ⟨v⟩, v_rms marks;
+  - wall modes: reflecting, thermal (at T_w, with a heat tally, the start of heat baths) and
+    periodic (no walls);
+  - particle mass and diameter as parameters (helium to xenon, "big atoms");
+  - actions that disturb the gas (equal speeds, hot left half, reverse time);
+  - velocity arrows, a tracked particle with a trail, wall-hit flashes;
+  - virial pressure estimator, measured in [spike 1 of Phase 1](spikes/phase1.md): honest
+    error bars, shown as a second pressure route; the manometer stays wall-based;
+  - constant simulated time per frame (heavier or colder gases no longer look as fast as
+    light, hot ones), "Restart averages", and a slow-device notice that suggests a smaller
+    particle count. The _automatic_ particle-count drop still waits for phone measurements.
+  - _Delivered in Phase 0: speed colouring, pause when off-screen, CSV export._
+- Concepts 1.1–1.5 published, 1.6 upgraded to v1 (mass, diameter, virial route) ✅.
+- Unit 0 toolkit pages 0.1–0.3 ✅: unit converter, dimension game backed by a dimensional
+  formula checker, collision sandbox, dice sampler. Unit 1 pages link to them in a
+  "toolkit" frontmatter field.
+- Concept map page with progress kept in `localStorage` ("Mark as understood" on every page) ✅.
 
 **Exit:** a learner can go from "what is a system?" to "the ideal gas law
-emerges from particle collisions", with every claim checked.
+emerges from particle collisions", with every claim checked. ✅ Every published page has a
+Verified panel; engine tests cover momentum and energy conservation, relaxation to
+Maxwell–Boltzmann for two masses, equipartition with thermal walls, the first-law heat
+tally, and three independent pressure routes.
 
 ## Phase 2: Unit 2, the laws
 

@@ -65,6 +65,7 @@ export function connectSim(opts: ConnectOptions): ConnectedSim {
     latest = frame;
     recorder.push(frame);
     for (const l of frameListeners) l(frame);
+    if (frame.snapshot) channel.snapshot.set(frame.snapshot);
     const t = now();
     if (t - lastReadout >= readoutMs || !host.running) {
       lastReadout = t;
@@ -98,6 +99,12 @@ export function connectSim(opts: ConnectOptions): ConnectedSim {
       case 'step':
         host.step(cmd.n);
         break;
+      case 'resetAverages': {
+        recorder.resetAverages();
+        const f = latest;
+        if (f) publish(f);
+        break;
+      }
     }
     channel.status.set({ running: host.running, stats: { ...host.stats }, seed: host.seed });
   });

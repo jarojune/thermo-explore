@@ -1,9 +1,10 @@
 /** Every exercise, listed explicitly (see equations/registry.ts for why). */
 
 import type { Exercise } from './define';
+import { UNIT0_EXERCISES } from './unit0';
 import { UNIT1_EXERCISES } from './unit1';
 
-const ALL: readonly Exercise[] = [...UNIT1_EXERCISES];
+const ALL: readonly Exercise[] = [...UNIT0_EXERCISES, ...UNIT1_EXERCISES];
 const byId = new Map<string, Exercise>();
 for (const ex of ALL) {
   if (byId.has(ex.id)) throw new Error(`Duplicate exercise id "${ex.id}"`);

@@ -40,6 +40,8 @@ export interface SimChannel {
    * while any of them is visible, even if the sim itself is scrolled out of view.
    */
   readonly viewers: WritableAtom<number>;
+  /** The latest render snapshot (set every frame that carries one), for histograms and views. */
+  readonly snapshot: WritableAtom<Float32Array | null>;
 }
 
 export type SimCommand =
@@ -47,7 +49,9 @@ export type SimCommand =
   | { type: 'pause' }
   | { type: 'reset'; seed?: number }
   | { type: 'action'; name: string }
-  | { type: 'step'; n: number };
+  | { type: 'step'; n: number }
+  /** Forget the running averages (keep the run): e.g. after a warm-up. */
+  | { type: 'resetAverages' };
 
 const channels = new Map<string, SimChannel>();
 
@@ -62,6 +66,7 @@ export function simChannel(id: string): SimChannel {
       commands: atom<SimCommand | null>(null),
       recorder: atom<Recorder | null>(null),
       viewers: atom(0),
+      snapshot: atom<Float32Array | null>(null),
     };
     channels.set(id, ch);
   }

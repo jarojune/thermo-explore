@@ -18,23 +18,27 @@ engines and instruments, so the site grows as one connected whole.
 
 ## Status
 
-Phase 0 is complete (M0–M3): the **"Ideal gas law"** page is a working vertical slice.
+Phases 0 and 1 are complete: Unit 0 (the toolkit) and Unit 1 (matter in motion) are
+published, nine concept pages from "what is a system?" to the ideal gas law.
 
-- **Particle Lab.** A 2D molecular-dynamics gas runs in a Web Worker, with a thermometer and
-  a manometer. Generated controls, presets and CSV export are included, and the URL
-  reproduces a run.
-- **Theory against measurement.** A live equation tests PA = Nk_BT against the measured
-  pressure. An overlay plots the measurement, with error bars, against the ideal gas law and
-  the excluded-area correction.
-- **Analytic tools.** An isotherm explorer and a calculator, both generated from the equation
-  registry, plus two exercises with unit-aware answer checking.
-- **Recall and Verified panels.** The Verified panel lists the CI tests behind the page's
-  claims.
-- **Tests.** About 250 unit, property, statistical and component tests, plus Playwright and
+- **Particle Lab v1.** A 2D molecular-dynamics gas runs in a Web Worker: reflecting, thermal
+  or periodic walls; adjustable mass and size (helium to xenon); actions that disturb the gas;
+  velocity arrows, a tracked particle and wall-hit flashes. Instruments: a thermometer, a
+  manometer with a second (virial) pressure route, a speed histogram against the
+  Maxwell–Boltzmann curve, and live time series. The URL reproduces a run.
+- **Theory against measurement.** Live equations compare their prediction with the
+  simulation's measurement: pressure from ⟨v_x²⟩, equipartition against the wall temperature,
+  the ideal gas law with its excluded-area correction.
+- **Toolkit.** A unit converter, a dimension game backed by a dimensional formula checker, a
+  collision sandbox and a dice sampler; analytic calculators generated from the equation
+  registry; parametrized exercises with unit-aware answer checking.
+- **Learning aids.** Recall questions, Verified panels listing the CI tests behind each page's
+  claims, and a concept map that tracks what you have marked as understood.
+- **Tests.** About 430 unit, property, statistical and component tests, plus Playwright and
   axe checks on every page.
 
-Spike results (performance, worker overhead, the LaTeX check, error bars) are in
-[`docs/spikes/phase0.md`](docs/spikes/phase0.md). Next is Phase 1, the rest of Unit 1. See
+Measurements and decisions are in [`docs/spikes/phase0.md`](docs/spikes/phase0.md) and
+[`docs/spikes/phase1.md`](docs/spikes/phase1.md). Next is Phase 2, Unit 2: the laws. See
 [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Quick start
@@ -97,6 +101,7 @@ docs               plan, architecture, curriculum, roadmap, decisions, ADRs, aut
 | [`docs/authoring.md`](docs/authoring.md)         | How to add quantities, equations, exercises and concept pages, and embed interactive components             |
 | [`docs/deploy.md`](docs/deploy.md)               | Hosting on Cloudflare Pages: how deploys work, one-time setup                                               |
 | [`docs/spikes/phase0.md`](docs/spikes/phase0.md) | Phase 0 measurements and decisions                                                                          |
+| [`docs/spikes/phase1.md`](docs/spikes/phase1.md) | Phase 1 measurements and decisions (virial pressure estimator)                                              |
 
 ## Licence
 
