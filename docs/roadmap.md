@@ -1,0 +1,159 @@
+# Roadmap
+
+The project is built in phases. Each phase ends with working concepts deployed
+on the site, not just infrastructure. Phase 0 builds one concept end-to-end as
+a **vertical slice**. The slice proves every part of the architecture on a real
+page before the pattern is repeated across the curriculum.
+
+Sizes are relative (S/M/L), not calendar estimates.
+
+---
+
+## Phase 0: Foundations and vertical slice
+
+**Goal:** one complete concept page ("1.6 Ideal gas law") that shows every
+architectural promise working, plus the tooling to repeat it.
+
+### M0 Scaffold (S)
+- pnpm workspace: `packages/core`, `packages/runtime`, `packages/ui`, `apps/site`.
+- TypeScript strict, ESLint + Prettier, dependency-cruiser layering rules.
+- Vitest + fast-check in `core`; Playwright in `site`.
+- GitHub Actions: lint → typecheck → test → build → preview deploy.
+- Astro site skeleton: layout, a concept route, MDX content collection with
+  its zod schema.
+
+### M1 Core foundations (M)
+- Quantity registry (initial set: T, P, V, A, n, N, U, Q, W, S, m, v, E).
+- Dimensions and units: SI base dimensions, display units, conversions, and a
+  unit-aware parser for answers ("2.3 bar").
+- Constants: SI defining constants, with derived constants computed from them.
+- Numerics:
+  - seeded PRNG and Gaussian sampling,
+  - Brent root finder, RK4/RK45,
+  - adaptive quadrature,
+  - running statistics with block averaging,
+  - histogram and KS test.
+- Equation registry and **auto-generated contract tests**: dimensional
+  covariance, examples, round-trip.
+
+### M2 UI foundations (M)
+- Design tokens and the visual grammar (temperature colormap; Q, W, U and S
+  colors; boundary styles).
+- `<Equation>`, static (rendered at build time) and live-bound, with symbol
+  tooltips from the quantity registry.
+- `ParamSchema` → generated controls, URL state, presets.
+- Plot primitives (SVG axes, lines, points with error bars) and a uPlot time
+  series.
+- Shared nanostores between islands.
+
+### M3 Vertical slice: "Ideal gas law" (L)
+- **Particle Lab v0** in a Web Worker: WCA disks, velocity Verlet, cell
+  lists, reflecting walls, manometer and thermometer, Canvas 2D renderer.
+- Theory overlay: measured P (with error bars) vs `NkT/A`.
+- Analytic isotherm explorer and a calculator generated from `solve`.
+- One parametrized exercise; `<Recall>` and `<Verified>` panels (the test
+  report generated in CI).
+- Playwright smoke test and axe check for the page.
+
+### Spikes to resolve inside Phase 0
+| Question | How we'll decide |
+| --- | --- |
+| How many particles at 60 fps (Canvas 2D vs WebGL)? | Benchmark 500 / 2k / 5k / 10k on a laptop and a phone |
+| Worker transfer overhead per frame | Measure transferable `Float32Array` round trips at 2k particles |
+| Can a LaTeX evaluator (e.g. CortexJS Compute Engine) check registry LaTeX against the code? | Try it on 10 representative equations; adopt it if coverage is good, otherwise keep hand-written residuals |
+| Block-averaged error bars stable enough for overlays? | Compare against long reference runs |
+
+**Exit criteria:** the ideal gas law page meets the full
+[definition of done](#definition-of-done-for-a-concept), and a new contributor
+can add a registry equation and see its contract tests appear automatically.
+
+---
+
+## Phase 1: Unit 1, matter in motion
+
+- Particle Lab v1:
+  - speed coloring, speed histogram with theory curve,
+  - thermal walls (the start of heat baths),
+  - adaptive particle count,
+  - pause when off-screen,
+  - CSV export.
+- Concepts 1.1–1.5, with 1.6 upgraded to v1.
+- Unit 0 toolkit pages 0.1–0.3 as they become needed.
+- Concept map page (graph layout of the curriculum, progress kept in
+  `localStorage`).
+
+**Exit:** a learner can go from "what is a system?" to "the ideal gas law
+emerges from particle collisions", with every claim checked.
+
+## Phase 2: Unit 2, the laws
+
+This is the largest phase and the heart of the project.
+
+- **Thermal Network** engine (2.1, 2.5).
+- Particle Lab: piston, removable/diathermal partitions, species, **energy
+  ledger** (2.2, 2.3, 2.6).
+- **Process Explorer**: typed legs, P–V and T–S views, Q/W/ΔU/ΔS bars (2.3,
+  2.4, 2.5).
+- **Quanta Exchange** engine: Einstein solids, Ehrenfest urn (2.6, 2.8).
+- **Cycle Builder** with Sankey diagram and Carnot bound (2.7).
+- Property tests for every law in
+  [architecture §8.2](architecture.md#82-the-laws-as-property-based-tests).
+
+**Exit:** all four laws are presented both macroscopically and microscopically,
+each backed by passing property tests shown in `<Verified>`.
+
+## Phase 3: Unit 3, statistical mechanics
+- Monte Carlo engine (Metropolis) and level-diagram editor.
+- Concepts 3.1–3.5. Ising validated against Onsager's `T_c`.
+
+## Phase 4: Unit 4, potentials and phases
+- Lennard-Jones attraction in the Particle Lab (condensation).
+- van der Waals model with Maxwell construction; phase diagram component.
+- Concepts 4.1–4.5.
+
+## Phase 5: Unit 5, heat transfer and radiation
+- Heat Grid engine (finite differences with convergence tests); radiation
+  models.
+- Concepts 5.1–5.4.
+
+## Phase 6: Frontiers and Sandbox
+- Concepts 6.1–6.4 as interest dictates.
+- **Sandbox**: a free-form lab that combines every component unlocked along the
+  way.
+
+## Continuous (every phase)
+- Accessibility (axe in CI, keyboard paths, reduced motion).
+- Performance budgets (per-page JS, per-engine bundle, Lighthouse).
+- Physics review with cited references for each concept.
+- Nightly random-seed statistical runs.
+
+---
+
+## Definition of done for a concept
+
+A concept is done when:
+
+- [ ] **Metadata.** Frontmatter is complete: id, unit, prerequisites,
+      equations, engines, objectives. It passes the concept-graph checks.
+- [ ] **Equations.** Every equation on the page is in the registry, with
+      symbols from the quantity registry, a validity statement, worked
+      examples, and `derivedFrom` links where they apply.
+- [ ] **Contract tests pass.** Dimensional covariance, examples, round-trip,
+      and LaTeX ↔ code where adopted.
+- [ ] **Demo.** At least one visual demonstration, shown before the
+      explanation.
+- [ ] **Simulation.** Where applicable, a lab with generated controls, at
+      least one instrument, a theory overlay, and 2–3 guided predict → observe
+      experiments.
+- [ ] **Physics tests.** Model/engine tests, plus property or statistical
+      tests for every claim the page makes ("doubling T doubles P" is
+      asserted, not just stated).
+- [ ] **Exercises.** At least two parametrized exercises with answers computed
+      through the registry, and hints.
+- [ ] **Reuse.** New capability is added to a shared engine, model or
+      component rather than written specially for the page. Earlier concepts
+      are referenced with `<Recall>`.
+- [ ] **Quality gates.** Playwright smoke and axe pass. The page is within its
+      JS budget. Simulations pause when off-screen.
+- [ ] **Review.** References are cited, and a reviewer has signed off on the
+      physics.
