@@ -4,6 +4,7 @@ import { idealGasProcess as igp } from '@thermo/core';
 import { ProcessExplorer, toLegSteps, totals } from './learn/ProcessExplorer';
 import { CycleBuilder, cycleFlows, CYCLES } from './learn/CycleBuilder';
 import { EnergySankey } from './viz/EnergySankey';
+import { EinsteinCurves } from './learn/EinsteinCurves';
 
 afterEach(cleanup);
 
@@ -118,5 +119,20 @@ describe('EnergySankey', () => {
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe(
       'Energy flow. In: Q h 100 J. Out: W 40 J, Q c 60 J.',
     );
+  });
+});
+
+describe('EinsteinCurves @concept:third-law', () => {
+  it('heat capacity and entropy fall towards zero as T halves, never reaching it', () => {
+    render(<EinsteinCurves />);
+    const rows = within(screen.getByTestId('halvings')).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(7);
+    const S = rows.map((r) => within(r).getAllByRole('cell')[1]!.textContent!);
+    // Six halvings from 150 K: S/Nk_B ≈ 1.6 × 10⁻²⁰, tiny but not zero.
+    expect(S[6]).toMatch(/^1\.\d+ × 10⁻²⁰$/);
+    expect(screen.getByTestId('einstein-readout').textContent).toMatch(/θE.*= 116 K/);
+    fireEvent.change(screen.getByLabelText(/Temperature/), { target: { value: '600' } });
+    // Far above θ_E: Dulong–Petit, C/Nk_B → 1.
+    expect(screen.getByTestId('einstein-readout').textContent).toMatch(/= 0\.99\d/);
   });
 });

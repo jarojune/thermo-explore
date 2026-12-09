@@ -17,6 +17,7 @@ export * from './sim/views';
 export * from './sim/ParticleLabView';
 export * from './sim/ThermalNetworkView';
 export * from './sim/PistonLabView';
+export * from './sim/QuantaExchangeView';
 export * from './sim/PressureOverlay';
 export * from './sim/SpeedHistogram';
 export * from './sim/TimeSeries';
@@ -33,6 +34,7 @@ export * from './learn/ConceptMap';
 export * from './learn/ProcessDiagrams';
 export * from './learn/ProcessExplorer';
 export * from './learn/CycleBuilder';
+export * from './learn/EinsteinCurves';
 export * from './viz/EnergySankey';
 
 /** Site-wide visual grammar (architecture §6.1): one meaning, one encoding, everywhere. */

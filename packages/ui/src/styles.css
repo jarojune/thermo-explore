@@ -1087,3 +1087,68 @@ fieldset.choice-row legend {
 .eff-bar--carnot {
   background: var(--color-entropy);
 }
+
+/* Quanta Exchange */
+.quanta__stage {
+  width: 100%;
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.quanta-cell {
+  fill: var(--color-energy);
+  stroke: color-mix(in srgb, var(--color-energy) 45%, transparent);
+  stroke-width: 0.5;
+}
+.quanta-cell__n {
+  font-size: 10px;
+  fill: var(--fg);
+}
+.quanta__label {
+  font-size: 12px;
+  fill: var(--fg);
+}
+.quanta__contact {
+  fill: transparent;
+}
+.quanta__contact.is-touching {
+  fill: color-mix(in srgb, var(--color-heat) 55%, transparent);
+}
+.urn {
+  fill: none;
+  stroke: var(--wall-color);
+  stroke-width: 2;
+}
+.urn-ball {
+  fill: var(--color-work);
+}
+.plot-line.quanta-now {
+  stroke: var(--color-heat);
+  stroke-dasharray: 4 3;
+}
+
+/* Einstein solid curves (third law) */
+.plot-line.einstein-c {
+  stroke: var(--color-heat);
+  stroke-width: 2.5;
+}
+.plot-line.einstein-s {
+  stroke: var(--color-entropy);
+  stroke-width: 2.5;
+}
+.plot-line.einstein-theta {
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+}
+.leg-swatch.swatch-c {
+  background: var(--color-heat);
+}
+.leg-swatch.swatch-s {
+  background: var(--color-entropy);
+}
+.einstein-now circle {
+  fill: var(--card);
+  stroke: var(--fg);
+  stroke-width: 1.5;
+}
