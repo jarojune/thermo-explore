@@ -29,4 +29,24 @@ test.describe('Unit 2: the laws', () => {
     await expect(check).toContainText('equation predicts');
     expect(errors).toEqual([]);
   });
+
+  test('zeroth law, inside: a conducting partition brings two gases together', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/concepts/zeroth-law/');
+    const sim = await hydrated(page, '[data-sim="chambers"]');
+    await expect(sim).toHaveAttribute('data-running', 'true');
+    await expect(page.getByTestId('piston-canvas')).toBeVisible();
+    const temps = page.getByTestId('chamber-temperatures').locator('.gauge__readout');
+    await expect(temps.first()).toContainText('K', { timeout: 10_000 });
+    await expect
+      .poll(
+        async () =>
+          kelvin(await temps.nth(0).textContent()) - kelvin(await temps.nth(1).textContent()),
+        {
+          timeout: 20_000,
+        },
+      )
+      .toBeLessThan(200);
+    expect(errors).toEqual([]);
+  });
 });

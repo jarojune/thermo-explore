@@ -54,7 +54,7 @@ function cssVar(el: HTMLElement, name: string, fallback: string): string {
 }
 
 /** Colour for a thermal wall at T* (reduced units): blue when cold, red when hot. */
-function wallTint(Tw: number): string {
+export function wallTint(Tw: number): string {
   // 30 K … 1200 K is T* 0.25 … 10; map log T* to the palette.
   const t = Math.min(1, Math.max(0, Math.log(Tw / 0.25) / Math.log(40)));
   return SPEED_PALETTE[Math.min(BINS - 1, Math.floor(t * BINS))]!;

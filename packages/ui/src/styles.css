@@ -827,3 +827,72 @@ input[aria-invalid='true'] {
   fill: var(--color-entropy);
   opacity: 0.45;
 }
+
+/* Piston Lab (2.1–2.6) */
+.piston-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(14rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 40rem) {
+  .piston-lab {
+    grid-template-columns: 1fr;
+  }
+}
+.piston-canvas canvas {
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 3 / 5;
+  display: block;
+  margin: 0 auto;
+  background: var(--bg);
+  border-radius: 0.4rem;
+}
+.piston-canvas .legend__swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
+.chambers {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* Energy ledger */
+.ledger table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.ledger th {
+  text-align: left;
+  font-weight: 500;
+  padding-right: 0.5rem;
+  white-space: nowrap;
+}
+.ledger td.num {
+  padding-left: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ledger svg {
+  max-width: 100%;
+  display: block;
+}
+.ledger__axis {
+  stroke: var(--muted);
+}
+.ledger__heat {
+  fill: var(--color-heat);
+}
+.ledger__work {
+  fill: var(--color-work);
+}
+.ledger__energy {
+  fill: var(--color-energy);
+}
+.ledger__check {
+  font-size: 0.8rem;
+  margin: 0.3rem 0 0;
+}

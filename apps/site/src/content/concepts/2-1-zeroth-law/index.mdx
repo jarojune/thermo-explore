@@ -7,7 +7,7 @@ summary: Bodies in contact exchange heat until their temperatures are equal. Tha
 status: published
 prerequisites: [systems-and-state, temperature-kinetic-energy]
 equations: [equilibrium-temperature, conduction-heat-flow, thermal-relaxation-time]
-engines: [thermal-network]
+engines: [thermal-network, piston-lab]
 objectives:
   - State the zeroth law and explain why it makes thermometers work
   - Predict the final temperature of bodies in contact from their heat capacities
@@ -136,11 +136,44 @@ a small heat capacity: here C takes a few tenths of a kelvin from A to make its 
 
 ## What is going on inside
 
-In the Particle Lab, a gas warmed by hot walls stopped warming when its mean kinetic energy matched
-the walls'. Bodies in contact do the same thing, collision by collision: faster particles on the hot
-side lose energy on average to slower ones on the cold side, until the average energy per particle
-is the same. Temperature is the property that is equal when that exchange balances, which is why the
-zeroth law holds.
+Here are two gases in one cylinder, hot on the left and cold on the right, separated by a thin
+wall. While the wall is **insulating**, nothing changes. Make it **conducting** and atoms hitting
+it from the hot side leave some energy in it, which atoms on the cold side pick up.
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="chambers"
+    engine="piston-lab"
+    params={{ N: 120, T: 600, T2: 150, partition: 2 }}
+    controls={['partition', 'T', 'T2', 'N']}
+    presets={[
+      { label: 'Conducting wall', values: { partition: 2, T: 600, T2: 150 } },
+      { label: 'Insulating wall', values: { partition: 1, T: 600, T2: 150 } },
+      { label: 'Same temperature', values: { partition: 2, T: 300, T2: 300 } },
+    ]}
+    view={{ ledger: false }}
+    caption="Each chamber's thermometer reads the mean kinetic energy of its atoms. Colour shows each atom's energy."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="chambers"
+  series={[
+    { key: 'TL', label: 'left chamber' },
+    { key: 'TR', label: 'right chamber' },
+  ]}
+  unit="K"
+  yLabel="temperature"
+  title="Temperatures of the two chambers against time"
+/>
+
+The two temperatures meet, then fluctuate about a common value: with only sixty atoms a side, the
+energy sloshes back and forth a little. Faster atoms on the hot side lose energy, on average, to
+slower ones on the cold side until the average energy per atom is the same on both sides.
+Temperature is the property that is equal when that exchange balances, which is why the zeroth law
+holds.
 
 ## Practice
 
