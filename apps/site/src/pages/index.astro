@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import ConceptLink from '../components/ConceptLink.astro';
+import { UNIT_TITLES, concepts } from '../lib';
+
+const all = await concepts();
+const units = Object.entries(UNIT_TITLES)
+  .map(([u, title]) => ({ unit: Number(u), title, items: all.filter((c) => c.data.unit === Number(u)) }))
+  .filter((u) => u.items.length > 0);
+---
+
+<Base title="Thermo Explore">
+  <h1>Thermo Explore</h1>
+  <p>
+    Thermodynamics from the ground up: the basic laws, the physics behind them, and the ideas built on top of
+    them. Every equation on this site is defined once, rendered from that definition, and checked by an automated
+    test suite.
+  </p>
+  <p class="callout">
+    This is an early skeleton. The physics core and the equation registry are in place; interactive demos and
+    simulations arrive in the next milestones (see <code>docs/roadmap.md</code>).
+  </p>
+
+  {
+    units.map((u) => (
+      <section>
+        <h2>
+          Unit {u.unit}: {u.title}
+        </h2>
+        <ul class="unit-list">
+          {u.items.map((c) => (
+            <li>
+              <ConceptLink concept={c} />
+              {c.data.status === 'draft' && <span class="badge">draft</span>}
+              <div class="muted">{c.data.summary}</div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>

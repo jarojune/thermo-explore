@@ -1,0 +1,180 @@
+/*
+ * Design tokens. The visual grammar (architecture §6.1) is fixed site-wide: heat, work,
+ * internal energy and entropy always use these colours.
+ */
+:root {
+  --color-heat: #d1495b;
+  --color-work: #2e6fdb;
+  --color-energy: #e0a100;
+  --color-entropy: #6c4ab6;
+
+  --bg: #fcfcfa;
+  --fg: #1d1f23;
+  --muted: #646a73;
+  --rule: #e3e4e0;
+  --card: #ffffff;
+  --accent: var(--color-work);
+
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --measure: 46rem;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a;
+    --fg: #e7e7e4;
+    --muted: #9aa0a8;
+    --rule: #2c2f34;
+    --card: #1c1f23;
+    --accent: #7aa7ff;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+a {
+  color: var(--accent);
+}
+
+.site-header {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  gap: 1.5rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.site-header .brand {
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: none;
+}
+.site-header nav {
+  display: flex;
+  gap: 1rem;
+}
+
+main {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+  vertical-align: middle;
+}
+
+.concept-chip {
+  display: inline-block;
+  margin: 0.15rem 0.35rem 0.15rem 0;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.concept-chip .num {
+  color: var(--muted);
+  margin-right: 0.3rem;
+}
+
+.equation-card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+}
+.equation-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.equation-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.equation-card .eq-id {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.equation-display {
+  font-size: 1.2rem;
+  overflow-x: auto;
+}
+.symbols {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92rem;
+  margin: 0.5rem 0;
+}
+.symbols th,
+.symbols td {
+  text-align: left;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.symbols th {
+  font-weight: 600;
+  color: var(--muted);
+}
+.examples summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.examples .verified {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: #2f8f4e;
+  margin-left: 0.5rem;
+}
+.example {
+  border-left: 3px solid var(--rule);
+  padding-left: 0.75rem;
+  margin: 0.5rem 0;
+}
+.example p {
+  margin: 0.25rem 0;
+}
+.source {
+  font-size: 0.85rem;
+}
+
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--card);
+  padding: 0.6rem 1rem;
+  margin: 1.25rem 0;
+}
+
+.unit-list {
+  list-style: none;
+  padding: 0;
+}
+.unit-list li {
+  margin: 0.35rem 0;
+}

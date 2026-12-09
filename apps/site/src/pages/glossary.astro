@@ -1,0 +1,48 @@
+---
+import { allQuantities, CONSTANTS } from '@thermo/core';
+import Base from '../layouts/Base.astro';
+import Tex from '../components/Tex.astro';
+import { formatNumber } from '../lib';
+
+const quantities = allQuantities();
+const constants = Object.values(CONSTANTS);
+---
+
+<Base title="Glossary" description="Every quantity and constant used on the site.">
+  <h1>Glossary</h1>
+  <p>Generated from the quantity and constant registries in <code>@thermo/core</code>.</p>
+
+  <h2>Quantities</h2>
+  <table class="symbols">
+    <thead><tr><th>Symbol</th><th>Quantity</th><th>SI unit</th><th>Meaning</th></tr></thead>
+    <tbody>
+      {
+        quantities.map((q) => (
+          <tr id={`q-${q.id}`}>
+            <td><Tex tex={q.symbol} /></td>
+            <td>{q.name}</td>
+            <td>{q.siUnit}</td>
+            <td>{q.description}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <h2>Constants</h2>
+  <table class="symbols">
+    <thead><tr><th>Symbol</th><th>Constant</th><th>Value</th><th>Status</th></tr></thead>
+    <tbody>
+      {
+        constants.map((c) => (
+          <tr>
+            <td><Tex tex={c.symbol} /></td>
+            <td>{c.name}</td>
+            <td>{formatNumber(c.value)} {c.siUnit}</td>
+            <td class="muted">{c.status}: {c.source}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</Base>

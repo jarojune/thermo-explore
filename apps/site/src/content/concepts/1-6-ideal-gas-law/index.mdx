@@ -1,0 +1,26 @@
+---
+id: ideal-gas-law
+number: '1.6'
+title: The ideal gas law
+unit: 1
+summary: Put pressure-from-collisions together with temperature-as-kinetic-energy and the ideal gas law falls out.
+status: draft
+prerequisites: [pressure-from-collisions, temperature-kinetic-energy]
+equations: [ideal-gas-law-molecular, amount-of-substance, ideal-gas-law, ideal-gas-law-2d]
+engines: [particle-lab]
+objectives:
+  - Derive the ideal gas law from kinetic theory
+  - Use PV = nRT to predict how a gas responds to changes in V, T or n
+---
+
+import Tex from '../../../components/Tex.astro';
+
+From collisions, <Tex tex="PV = \tfrac13 N m \langle v^2 \rangle = \tfrac23 N \langle E_k \rangle" />.
+From equipartition, <Tex tex="\langle E_k \rangle = \tfrac32 k_B T" />. Substituting one into the other:
+
+<Tex display tex="PV = \tfrac23 N \cdot \tfrac32 k_B T = N k_B T." />
+
+Nothing about the particles' mass or speed survives: every dilute gas obeys the same law. Counting
+particles in moles (<Tex tex="N = n N_A" />, <Tex tex="R = N_A k_B" />) gives the chemist's form,
+<Tex tex="PV = nRT" />. In two dimensions the same argument gives <Tex tex="PA = N k_B T" />, which is the
+line the Particle Lab's measured pressure will be compared against.

@@ -1,0 +1,27 @@
+---
+id: particles-in-a-box
+number: '1.2'
+title: Particles in a box
+unit: 1
+summary: A gas is a crowd of fast-moving particles. Their collisions conserve momentum and energy — and that is enough to explain pressure and temperature.
+status: draft
+prerequisites: [systems-and-state]
+engines: [particle-lab]
+objectives:
+  - Describe a gas as particles moving and colliding elastically
+  - Apply conservation of momentum and kinetic energy to a collision
+---
+
+import Tex from '../../../components/Tex.astro';
+
+A litre of air holds about <Tex tex="2.5 \times 10^{22}" /> molecules, each moving at hundreds of metres per
+second. We cannot follow them one by one, but we can follow a few hundred in a simulation and watch what
+the crowd does.
+
+When two particles collide elastically, total momentum and total kinetic energy are both conserved:
+
+<Tex display tex="m_1\vec v_1 + m_2\vec v_2 = m_1\vec v_1' + m_2\vec v_2', \qquad \tfrac12 m_1 v_1^2 + \tfrac12 m_2 v_2^2 = \tfrac12 m_1 v_1'^2 + \tfrac12 m_2 v_2'^2" />
+
+The **Particle Lab** used throughout this site is two-dimensional: it is easier to see, and the physics
+carries over once formulas are written for the right number of dimensions. Where 2D and 3D results
+differ, both are shown.

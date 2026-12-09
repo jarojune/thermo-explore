@@ -1,0 +1,13 @@
+---
+import { href, type Concept } from '../lib';
+
+interface Props {
+  concept: Concept;
+}
+const { concept } = Astro.props;
+---
+
+<a class="concept-chip" href={href(`/concepts/${concept.id}/`)}>
+  <span class="num">{concept.data.number}</span>
+  {concept.data.title}
+</a>

@@ -1,0 +1,24 @@
+---
+id: temperature-kinetic-energy
+number: '1.4'
+title: Temperature as kinetic energy
+unit: 1
+summary: Temperature measures the average kinetic energy of the particles — the same share for every direction they can move in.
+status: draft
+prerequisites: [particles-in-a-box]
+equations: [equipartition-translational-3d, equipartition-translational-2d, rms-speed]
+engines: [particle-lab]
+objectives:
+  - Relate temperature to the mean kinetic energy per particle
+  - Estimate typical molecular speeds at room temperature
+---
+
+import Tex from '../../../components/Tex.astro';
+
+Heat a gas and its particles move faster. The precise statement is the **equipartition theorem**: in
+equilibrium, each independent direction of motion carries on average <Tex tex="\tfrac12 k_B T" /> of
+kinetic energy, where <Tex tex="k_B" /> is Boltzmann's constant. A particle in three dimensions has three
+such directions; in the 2D Particle Lab it has two.
+
+This makes temperature something you can compute from a simulation: measure the average kinetic energy
+and divide by <Tex tex="k_B" />. At room temperature, nitrogen molecules move at about 500 m/s.

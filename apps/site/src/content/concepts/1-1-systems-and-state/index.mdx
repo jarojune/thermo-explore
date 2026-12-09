@@ -1,0 +1,33 @@
+---
+id: systems-and-state
+number: '1.1'
+title: Systems, surroundings and state
+unit: 1
+summary: What thermodynamics studies — a system, its surroundings, the boundary between them, and the few numbers that describe its state.
+status: draft
+objectives:
+  - Identify the system, surroundings and boundary in a physical situation
+  - Classify boundaries as isolated, closed or open, and as adiabatic or diathermal
+  - Distinguish state variables, and intensive from extensive quantities
+---
+
+import Tex from '../../../components/Tex.astro';
+
+Thermodynamics starts by drawing a line. Everything inside the line is the **system**: a gas in a
+cylinder, a cup of coffee, a star. Everything outside is the **surroundings**. The line itself is the
+**boundary**, and what is allowed to cross it decides what can happen.
+
+- An **isolated** system exchanges nothing with its surroundings.
+- A **closed** system can exchange energy but not matter.
+- An **open** system can exchange both.
+
+A wall that lets energy through as heat is **diathermal**; one that blocks heat is **adiabatic**.
+
+## State
+
+A system in equilibrium is described by a handful of **state variables**: pressure <Tex tex="P" />,
+volume <Tex tex="V" />, temperature <Tex tex="T" />, amount of substance <Tex tex="n" />. Two samples of
+the same gas with the same values of these are, as far as thermodynamics is concerned, the same.
+
+Quantities that double when you put two copies of the system together (volume, energy, particle number)
+are **extensive**. Quantities that stay the same (temperature, pressure) are **intensive**.

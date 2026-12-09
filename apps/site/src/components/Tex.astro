@@ -1,0 +1,13 @@
+---
+/** LaTeX rendered to HTML (with MathML for screen readers) at build time. No client JS. */
+import katex from 'katex';
+
+interface Props {
+  tex: string;
+  display?: boolean;
+}
+const { tex, display = false } = Astro.props;
+const html = katex.renderToString(tex, { displayMode: display, throwOnError: true, output: 'htmlAndMathml' });
+---
+
+<Fragment set:html={html} />

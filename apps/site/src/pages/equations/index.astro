@@ -1,0 +1,32 @@
+---
+import { allEquations } from '@thermo/core';
+import Base from '../../layouts/Base.astro';
+import EquationCard from '../../components/EquationCard.astro';
+import { UNIT_TITLES } from '../../lib';
+
+const eqs = allEquations();
+const units = [...new Set(eqs.map((e) => e.unit))].sort();
+---
+
+<Base title="Equations" description="Every equation in the registry, with its symbols, validity and worked examples.">
+  <h1>Equation registry</h1>
+  <p>
+    Each equation is defined once in <code>@thermo/core</code>. The same definition is rendered here, used by
+    calculators and simulations, and checked by automated tests: its worked examples, a round trip through every
+    solver, and a dimensional-consistency check.
+  </p>
+  {
+    units.map((u) => (
+      <section>
+        <h2>
+          Unit {u}: {UNIT_TITLES[u]}
+        </h2>
+        {eqs
+          .filter((e) => e.unit === u)
+          .map((e) => (
+            <EquationCard id={e.id} />
+          ))}
+      </section>
+    ))
+  }
+</Base>

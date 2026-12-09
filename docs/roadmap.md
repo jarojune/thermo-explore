@@ -14,7 +14,12 @@ Sizes are relative (S/M/L), not calendar estimates.
 **Goal:** one complete concept page ("1.6 Ideal gas law") that shows every
 architectural promise working, plus the tooling to repeat it.
 
-### M0 Scaffold (S)
+### M0 Scaffold (S) ✅ done
+
+_Deferred to M3: Playwright (no interactive page to test yet) and the preview deploy step
+(add it once a hosting account is connected; CI already uploads the built site as an
+artifact)._
+
 - pnpm workspace: `packages/core`, `packages/runtime`, `packages/ui`, `apps/site`.
 - TypeScript strict, ESLint + Prettier, dependency-cruiser layering rules.
 - Vitest + fast-check in `core`; Playwright in `site`.
@@ -22,7 +27,19 @@ architectural promise working, plus the tooling to repeat it.
 - Astro site skeleton: layout, a concept route, MDX content collection with
   its zod schema.
 
-### M1 Core foundations (M)
+### M1 Core foundations (M) ✅ done
+
+_Delivered beyond the plan:_
+
+- _21 equations across Units 1, 2 and 5._
+- _Analytic models: ideal-gas processes and cycles, thermal contact, Einstein solid,
+  Maxwell–Boltzmann._
+- _Property-based tests of the zeroth, first, second and third laws._
+- _A meta-test showing that the contract checks catch deliberately broken equations._
+- _Unit 1 concept stubs, an equations page and a glossary generated from the
+  registries._
+- _A content-integrity check._
+
 - Quantity registry (initial set: T, P, V, A, n, N, U, Q, W, S, m, v, E).
 - Dimensions and units: SI base dimensions, display units, conversions, and a
   unit-aware parser for answers ("2.3 bar").
@@ -37,6 +54,7 @@ architectural promise working, plus the tooling to repeat it.
   covariance, examples, round-trip.
 
 ### M2 UI foundations (M)
+
 - Design tokens and the visual grammar (temperature colormap; Q, W, U and S
   colors; boundary styles).
 - `<Equation>`, static (rendered at build time) and live-bound, with symbol
@@ -47,6 +65,7 @@ architectural promise working, plus the tooling to repeat it.
 - Shared nanostores between islands.
 
 ### M3 Vertical slice: "Ideal gas law" (L)
+
 - **Particle Lab v0** in a Web Worker: WCA disks, velocity Verlet, cell
   lists, reflecting walls, manometer and thermometer, Canvas 2D renderer.
 - Theory overlay: measured P (with error bars) vs `NkT/A`.
@@ -56,12 +75,13 @@ architectural promise working, plus the tooling to repeat it.
 - Playwright smoke test and axe check for the page.
 
 ### Spikes to resolve inside Phase 0
-| Question | How we'll decide |
-| --- | --- |
-| How many particles at 60 fps (Canvas 2D vs WebGL)? | Benchmark 500 / 2k / 5k / 10k on a laptop and a phone |
-| Worker transfer overhead per frame | Measure transferable `Float32Array` round trips at 2k particles |
+
+| Question                                                                                    | How we'll decide                                                                                           |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| How many particles at 60 fps (Canvas 2D vs WebGL)?                                          | Benchmark 500 / 2k / 5k / 10k on a laptop and a phone                                                      |
+| Worker transfer overhead per frame                                                          | Measure transferable `Float32Array` round trips at 2k particles                                            |
 | Can a LaTeX evaluator (e.g. CortexJS Compute Engine) check registry LaTeX against the code? | Try it on 10 representative equations; adopt it if coverage is good, otherwise keep hand-written residuals |
-| Block-averaged error bars stable enough for overlays? | Compare against long reference runs |
+| Block-averaged error bars stable enough for overlays?                                       | Compare against long reference runs                                                                        |
 
 **Exit criteria:** the ideal gas law page meets the full
 [definition of done](#definition-of-done-for-a-concept), and a new contributor
@@ -103,25 +123,30 @@ This is the largest phase and the heart of the project.
 each backed by passing property tests shown in `<Verified>`.
 
 ## Phase 3: Unit 3, statistical mechanics
+
 - Monte Carlo engine (Metropolis) and level-diagram editor.
 - Concepts 3.1–3.5. Ising validated against Onsager's `T_c`.
 
 ## Phase 4: Unit 4, potentials and phases
+
 - Lennard-Jones attraction in the Particle Lab (condensation).
 - van der Waals model with Maxwell construction; phase diagram component.
 - Concepts 4.1–4.5.
 
 ## Phase 5: Unit 5, heat transfer and radiation
+
 - Heat Grid engine (finite differences with convergence tests); radiation
   models.
 - Concepts 5.1–5.4.
 
 ## Phase 6: Frontiers and Sandbox
+
 - Concepts 6.1–6.4 as interest dictates.
 - **Sandbox**: a free-form lab that combines every component unlocked along the
   way.
 
 ## Continuous (every phase)
+
 - Accessibility (axe in CI, keyboard paths, reduced motion).
 - Performance budgets (per-page JS, per-engine bundle, Lighthouse).
 - Physics review with cited references for each concept.

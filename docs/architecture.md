@@ -59,18 +59,18 @@ testable. Browser code only schedules and displays that computation.
 
 ### Tech stack (recommended)
 
-| Concern | Choice | Why |
-| --- | --- | --- |
-| Site framework | **Astro** with MDX content collections | Built for content-heavy sites. Pages ship as static HTML, and only the interactive parts ("islands") load JavaScript. Frontmatter is validated by schema. |
-| Interactive islands | **React** | Largest ecosystem for math and plotting components. React handles controls only; hot render loops draw to canvas outside React. |
-| Language | **TypeScript** (strict) everywhere | One language from physics core to UI. Types catch mismatched units and parameters early. |
-| Math typesetting | **KaTeX** | Fast. Renders at build time for static equations and in the browser for live ones. Outputs MathML for screen readers. |
-| Plots | SVG via `d3-scale`/`d3-shape` for diagrams; **uPlot** for streaming time series | Full styling control for teaching diagrams. uPlot keeps up with simulation data rates. |
-| Particle rendering | Canvas 2D first, with a WebGL renderer behind the same interface | Canvas 2D is simple and enough for a few thousand particles. WebGL can be added without touching the engines. |
-| Cross-island state | **nanostores** | Astro islands are separate React roots, and nanostores lets an `<Equation>` island and a `<Sim>` island share live values. |
-| Tests | **Vitest**, **fast-check** (property-based), **Playwright** (+ axe) | Unit, property, statistical, end-to-end and accessibility tests. |
-| Monorepo | **pnpm workspaces** | Enforces the core/runtime/ui/site boundaries. Each package builds and tests on its own. |
-| Hosting | Static build (Cloudflare Pages, Netlify or GitHub Pages) | No server needed. Preview deploys for each PR. |
+| Concern             | Choice                                                                          | Why                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Site framework      | **Astro** with MDX content collections                                          | Built for content-heavy sites. Pages ship as static HTML, and only the interactive parts ("islands") load JavaScript. Frontmatter is validated by schema. |
+| Interactive islands | **React**                                                                       | Largest ecosystem for math and plotting components. React handles controls only; hot render loops draw to canvas outside React.                           |
+| Language            | **TypeScript** (strict) everywhere                                              | One language from physics core to UI. Types catch mismatched units and parameters early.                                                                  |
+| Math typesetting    | **KaTeX**                                                                       | Fast. Renders at build time for static equations and in the browser for live ones. Outputs MathML for screen readers.                                     |
+| Plots               | SVG via `d3-scale`/`d3-shape` for diagrams; **uPlot** for streaming time series | Full styling control for teaching diagrams. uPlot keeps up with simulation data rates.                                                                    |
+| Particle rendering  | Canvas 2D first, with a WebGL renderer behind the same interface                | Canvas 2D is simple and enough for a few thousand particles. WebGL can be added without touching the engines.                                             |
+| Cross-island state  | **nanostores**                                                                  | Astro islands are separate React roots, and nanostores lets an `<Equation>` island and a `<Sim>` island share live values.                                |
+| Tests               | **Vitest**, **fast-check** (property-based), **Playwright** (+ axe)             | Unit, property, statistical, end-to-end and accessibility tests.                                                                                          |
+| Monorepo            | **pnpm workspaces**                                                             | Enforces the core/runtime/ui/site boundaries. Each package builds and tests on its own.                                                                   |
+| Hosting             | Static build (Cloudflare Pages, Netlify or GitHub Pages)                        | No server needed. Preview deploys for each PR.                                                                                                            |
 
 ---
 
@@ -134,9 +134,9 @@ stays consistent across 30+ pages.
 ```ts
 export const T = defineQuantity({
   id: 'T',
-  symbol: 'T',                 // LaTeX
+  symbol: 'T', // LaTeX
   name: 'Temperature',
-  dim: { K: 1 },               // exponents of SI base dimensions
+  dim: { K: 1 }, // exponents of SI base dimensions
   siUnit: 'K',
   displayUnits: ['K', '°C', '°F'],
   kind: 'intensive',
@@ -165,9 +165,10 @@ export const idealGasLaw = defineEquation({
   id: 'ideal-gas-law',
   name: 'Ideal gas law',
   latex: 'PV = nRT',
-  symbols: { P: 'P', V: 'V', n: 'n', T: 'T' },     // → quantity ids
+  symbols: { P: 'P', V: 'V', n: 'n', T: 'T' }, // → quantity ids
   constants: ['R'],
-  solve: {                                         // constants are injected (see §8.1)
+  solve: {
+    // constants are injected (see §8.1)
     P: ({ V, n, T }, { R }) => (n * R * T) / V,
     V: ({ P, n, T }, { R }) => (n * R * T) / P,
     n: ({ P, V, T }, { R }) => (P * V) / (R * T),
@@ -175,10 +176,14 @@ export const idealGasLaw = defineEquation({
   },
   domain: { P: positive, V: positive, n: positive, T: positive },
   validity: 'Dilute gases: particle size and intermolecular forces negligible.',
-  derivedFrom: ['kinetic-pressure', 'equipartition'],   // links to earlier equations
+  derivedFrom: ['kinetic-pressure', 'equipartition'], // links to earlier equations
   examples: [
-    { given: { n: 1, T: 273.15, P: 101325 }, expect: { V: 0.022413969 }, rtol: 1e-6,
-      note: 'Molar volume at 0 °C, 1 atm' },
+    {
+      given: { n: 1, T: 273.15, P: 101325 },
+      expect: { V: 0.022413969 },
+      rtol: 1e-6,
+      note: 'Molar volume at 0 °C, 1 atm',
+    },
   ],
 });
 ```
@@ -213,12 +218,12 @@ thread and are fully deterministic.
 ```ts
 export interface Engine<P, S, O extends Observables> {
   id: string;
-  params: ParamSchema<P>;                 // drives auto-generated controls (§6.2)
-  init(p: P, rng: Rng): S;                // seeded → reproducible
-  step(s: S, p: P, dt: number): void;     // mutates in place (hot loop, no allocation)
-  observe(s: S, p: P): O;                 // keyed by quantity id: { T, P, U, Q, W … }
-  actions?: Record<string, (s: S, p: P, arg?: unknown) => void>;  // 'removePartition', 'movePiston'
-  snapshot?(s: S): Transferable;          // render data for the UI (positions etc.)
+  params: ParamSchema<P>; // drives auto-generated controls (§6.2)
+  init(p: P, rng: Rng): S; // seeded → reproducible
+  step(s: S, p: P, dt: number): void; // mutates in place (hot loop, no allocation)
+  observe(s: S, p: P): O; // keyed by quantity id: { T, P, U, Q, W … }
+  actions?: Record<string, (s: S, p: P, arg?: unknown) => void>; // 'removePartition', 'movePiston'
+  snapshot?(s: S): Transferable; // render data for the UI (positions etc.)
 }
 ```
 
@@ -259,22 +264,22 @@ Rather than one simulation per concept, there are **a few engines that grow**.
 Each engine has extension points, so a new concept usually adds a component or
 a preset to an existing engine instead of building a new simulation.
 
-| Engine | Technique | Introduced in | Reused / extended in |
-| --- | --- | --- | --- |
-| **Particle Lab** | 2D molecular dynamics: soft disks (WCA → Lennard-Jones), velocity Verlet, cell lists, reduced units | Kinetic theory (Unit 1) | Zeroth law (two chambers, diathermal wall), first law (piston + heat-bath walls), second law (free expansion, mixing), engines (microscopic cycle), real gases and condensation (LJ attraction), diffusion |
-| **Process Explorer** | Analytic ideal-gas state machine over P–V–T, legs of chosen process type | First law | Processes and heat capacities, entropy (T–S view), engines (cycle builder), real gases (vdW states) |
-| **Thermal Network** | Lumped bodies and reservoirs joined by conductances. ODE `C_i dT_i/dt = Σ G_ij (T_j − T_i)`, solved with RK45 | Zeroth law | Entropy production, Newton cooling, heat engines between finite reservoirs |
-| **Quanta Exchange / Monte Carlo** | Exact enumeration of Einstein-solid multiplicities. Metropolis Monte Carlo for spins. | Second law (counting) | Boltzmann distribution, third law, paramagnet, Ising model |
-| **Heat Grid** | 2D heat equation by finite differences (explicit with sub-stepping, or ADI/Crank–Nicolson) | Conduction (Unit 5) | Thermal resistance, fins, transient cooling |
-| **Radiation** | Planck spectrum, view factors (analytic) | Radiation (Unit 5) | Greenhouse toy model |
+| Engine                            | Technique                                                                                                     | Introduced in           | Reused / extended in                                                                                                                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Particle Lab**                  | 2D molecular dynamics: soft disks (WCA → Lennard-Jones), velocity Verlet, cell lists, reduced units           | Kinetic theory (Unit 1) | Zeroth law (two chambers, diathermal wall), first law (piston + heat-bath walls), second law (free expansion, mixing), engines (microscopic cycle), real gases and condensation (LJ attraction), diffusion |
+| **Process Explorer**              | Analytic ideal-gas state machine over P–V–T, legs of chosen process type                                      | First law               | Processes and heat capacities, entropy (T–S view), engines (cycle builder), real gases (vdW states)                                                                                                        |
+| **Thermal Network**               | Lumped bodies and reservoirs joined by conductances. ODE `C_i dT_i/dt = Σ G_ij (T_j − T_i)`, solved with RK45 | Zeroth law              | Entropy production, Newton cooling, heat engines between finite reservoirs                                                                                                                                 |
+| **Quanta Exchange / Monte Carlo** | Exact enumeration of Einstein-solid multiplicities. Metropolis Monte Carlo for spins.                         | Second law (counting)   | Boltzmann distribution, third law, paramagnet, Ising model                                                                                                                                                 |
+| **Heat Grid**                     | 2D heat equation by finite differences (explicit with sub-stepping, or ADI/Crank–Nicolson)                    | Conduction (Unit 5)     | Thermal resistance, fins, transient cooling                                                                                                                                                                |
+| **Radiation**                     | Planck spectrum, view factors (analytic)                                                                      | Radiation (Unit 5)      | Greenhouse toy model                                                                                                                                                                                       |
 
 ### 4.1 Particle Lab in detail
 
 This is the backbone of the microscopic picture.
 
 - **Dimension: 2D.** It is clearer to see, cheaper to compute, and the physics
-  carries over as long as formulas are written for dimension *d*. Theory
-  overlays always use the *d* = 2 forms. The site says so explicitly: in 2D,
+  carries over as long as formulas are written for dimension _d_. Theory
+  overlays always use the _d_ = 2 forms. The site says so explicitly: in 2D,
   `⟨KE⟩ = kT` per particle, and the speed distribution is
   `f(v) = (mv/kT)·exp(−mv²/2kT)`. An optional 3D view can come later.
 - **Interactions.** WCA (purely repulsive, cut-off Lennard-Jones) for gases,
@@ -295,7 +300,7 @@ This is the backbone of the microscopic picture.
   - `Partition(removable | diathermal | permeable-to-species)`.
   - `Species` with different masses and colors, for mixing.
 - **Energy ledger.** Because Q and W are tallied at the boundaries, the sim can
-  show the first law *closing*. U changes by exactly what crossed the
+  show the first law _closing_. U changes by exactly what crossed the
   boundary, up to integrator error, and that is tested.
 - **Measurement.** Pressure comes from wall momentum transfer (and the virial
   for interacting systems). Averages are reported with error bars from block
@@ -333,7 +338,7 @@ apps/site/src/content/concepts/1-6-ideal-gas-law/
 ```
 
 Reusable physics (equations, models, engines) goes in `packages/core`. A
-concept folder only *composes* them, so the next concept can reuse them too.
+concept folder only _composes_ them, so the next concept can reuse them too.
 
 Pages follow a predict → observe → explain rhythm:
 
@@ -341,7 +346,7 @@ Pages follow a predict → observe → explain rhythm:
    estimated time.
 2. **Phenomenon first.** A short demo that raises a question before any math.
 3. **Explanation with live equations.** Symbols are linked to the demo:
-   hovering *V* in the equation highlights the *V* slider and the *V* axis.
+   hovering _V_ in the equation highlights the _V_ slider and the _V_ axis.
 4. **Derivation.** Step by step and collapsible, with a short reason for each
    step. It links to earlier equations it uses (`derivedFrom`).
 5. **Simulation lab.** Controls, instruments and a **theory overlay**
@@ -365,14 +370,19 @@ prerequisites: [pressure-from-collisions, temperature-kinetic-energy]
 equations: [ideal-gas-law]
 engines: [particle-lab]
 ---
+
 import { Equation, Sim, Derivation, Exercise, Recall, Verified } from '@thermo/ui/content';
 
 <Recall concept="pressure-from-collisions" />
 
-<Sim id="lab" engine="particle-lab" preset="ideal-gas/box"
-     controls={['N', 'T', 'A']}
-     instruments={['manometer', 'thermometer', 'speed-histogram']}
-     overlay="ideal-gas-law" />
+<Sim
+  id="lab"
+  engine="particle-lab"
+  preset="ideal-gas/box"
+  controls={['N', 'T', 'A']}
+  instruments={['manometer', 'thermometer', 'speed-histogram']}
+  overlay="ideal-gas-law"
+/>
 
 Combining the two results, the pressure is fixed by just N, T and the area:
 
@@ -392,15 +402,15 @@ Combining the two results, the pressure is fixed by just N, T and the area:
 Concepts build on each other visually as well, so the visual encoding is fixed
 site-wide and defined as design tokens:
 
-| Meaning | Encoding |
-| --- | --- |
-| Temperature | One perceptually uniform, colorblind-safe sequential colormap (cold → hot) on particles, bodies, grids and isotherms |
-| Heat **Q** | One accent color and a wavy arrow, always |
-| Work **W** | A second accent color and a straight arrow, always |
-| Internal energy **U** | A third color, drawn as a "tank" bar in the energy ledger |
-| Entropy **S** | A fourth color, used on T–S diagrams and entropy meters |
-| Boundaries | Adiabatic = thick hatched; diathermal = thin solid; permeable = dashed; movable = with a handle |
-| Theory vs measurement | Theory = smooth line; measurement = points with error bars |
+| Meaning               | Encoding                                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Temperature           | One perceptually uniform, colorblind-safe sequential colormap (cold → hot) on particles, bodies, grids and isotherms |
+| Heat **Q**            | One accent color and a wavy arrow, always                                                                            |
+| Work **W**            | A second accent color and a straight arrow, always                                                                   |
+| Internal energy **U** | A third color, drawn as a "tank" bar in the energy ledger                                                            |
+| Entropy **S**         | A fourth color, used on T–S diagrams and entropy meters                                                              |
+| Boundaries            | Adiabatic = thick hatched; diathermal = thin solid; permeable = dashed; movable = with a handle                      |
+| Theory vs measurement | Theory = smooth line; measurement = points with error bars                                                           |
 
 ### 6.2 Parameters and controls
 
@@ -420,18 +430,18 @@ From this schema the UI generates:
 
 ### 6.3 Components
 
-| Group | Components |
-| --- | --- |
-| Math | `Equation` (static or live-bound), `Derivation`, `SymbolTip`, `Calculator` (generated from `solve`) |
-| Simulation | `Sim` (host + controls + canvas + instruments), `ParticleCanvas`, `GridCanvas`, `NetworkView` |
+| Group       | Components                                                                                                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Math        | `Equation` (static or live-bound), `Derivation`, `SymbolTip`, `Calculator` (generated from `solve`)                                    |
+| Simulation  | `Sim` (host + controls + canvas + instruments), `ParticleCanvas`, `GridCanvas`, `NetworkView`                                          |
 | Instruments | `Thermometer`, `Manometer`, `EnergyLedger`, `Histogram` (with theory curve), `TimeSeries`, `StateTrace` (live path on a PV/TS diagram) |
-| Diagrams | `PVDiagram` (draggable state points, shaded work area), `TSDiagram`, `PhaseDiagram`, `CycleBuilder`, `SankeyEnergy` |
-| Learning | `Recall`, `Exercise`, `Predict` (commit a prediction before revealing), `Verified`, `ConceptMap` |
+| Diagrams    | `PVDiagram` (draggable state points, shaded work area), `TSDiagram`, `PhaseDiagram`, `CycleBuilder`, `SankeyEnergy`                    |
+| Learning    | `Recall`, `Exercise`, `Predict` (commit a prediction before revealing), `Verified`, `ConceptMap`                                       |
 
 ### 6.4 Exercises
 
 Exercises are parametrized, and their answers come from the registry. An answer
-key can never disagree with the equations, because it *is* the equations:
+key can never disagree with the equations, because it _is_ the equations:
 
 ```ts
 export const tireOnAColdMorning = defineExercise({
@@ -475,7 +485,7 @@ learner can test the math on the page. Both use the same machinery.
 
 1. **Dimensional covariance.** Pick random scale factors for the SI base units.
    Rescale every input and injected constant according to its dimension. The
-   output must then rescale according to *its* declared dimension. Any
+   output must then rescale according to _its_ declared dimension. Any
    dimensionally inconsistent formula fails this test, with no symbolic
    algebra needed. This is why constants are injected rather than imported.
 2. **Worked examples.** Every `examples` entry is asserted. These are the same
@@ -492,16 +502,16 @@ learner can test the math on the page. Both use the same machinery.
 Each law is written as an invariant and checked by fast-check over random
 systems and processes:
 
-| Law / principle | Property |
-| --- | --- |
-| Zeroth law | Any connected thermal network converges to one temperature, `T_f = ΣC_iT_i / ΣC_i`. Equilibrium is transitive. |
-| First law | For every Process Explorer leg, `ΔU = Q + W` (to machine precision). In the Particle Lab, the energy ledger closes within the integrator tolerance. |
-| Second law | Total entropy change ≥ 0 for every irreversible process the explorers can generate. No cycle the Cycle Builder can produce beats `1 − T_c/T_h`. Heat never flows unaided from cold to hot in the Thermal Network. |
-| Third law | Einstein solid `C_V → 0` and `S → 0` as `T → 0`. |
-| State functions | ΔU and ΔS around any closed cycle are 0. Q and W generally are not. |
-| Maxwell relations | Mixed partial derivatives agree, checked by finite differences on the ideal and van der Waals models. |
+| Law / principle   | Property                                                                                                                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Zeroth law        | Any connected thermal network converges to one temperature, `T_f = ΣC_iT_i / ΣC_i`. Equilibrium is transitive.                                                                                                    |
+| First law         | For every Process Explorer leg, `ΔU = Q + W` (to machine precision). In the Particle Lab, the energy ledger closes within the integrator tolerance.                                                               |
+| Second law        | Total entropy change ≥ 0 for every irreversible process the explorers can generate. No cycle the Cycle Builder can produce beats `1 − T_c/T_h`. Heat never flows unaided from cold to hot in the Thermal Network. |
+| Third law         | Einstein solid `C_V → 0` and `S → 0` as `T → 0`.                                                                                                                                                                  |
+| State functions   | ΔU and ΔS around any closed cycle are 0. Q and W generally are not.                                                                                                                                               |
+| Maxwell relations | Mixed partial derivatives agree, checked by finite differences on the ideal and van der Waals models.                                                                                                             |
 
-Sign convention shown here: W is the work done *on* the system (see
+Sign convention shown here: W is the work done _on_ the system (see
 [`decisions.md`](decisions.md#d7-sign-convention-for-work)).
 
 ### 8.3 Numerical and statistical tests
@@ -566,7 +576,7 @@ the same tested registry.
   `localStorage`, with no accounts at first. The concept map shows progress
   and suggests the next concept whose prerequisites are done.
 - **Physics review.** Each concept PR cites references (e.g. Schroeder,
-  *An Introduction to Thermal Physics*; Callen; Kittel & Kroemer; Çengel &
+  _An Introduction to Thermal Physics_; Callen; Kittel & Kroemer; Çengel &
   Boles for engineering cycles). Changes to equations and engines need their
   tests to pass and a reviewer to sign off on the physics.
 - **CI (GitHub Actions).** Lint → typecheck → unit/property tests →

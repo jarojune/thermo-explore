@@ -1,0 +1,34 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import { href } from '../lib';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Explore and simulate thermodynamics from the ground up.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title === 'Thermo Explore' ? title : `${title} · Thermo Explore`}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={href('/')}>Thermo Explore</a>
+      <nav aria-label="Main">
+        <a href={href('/')}>Concepts</a>
+        <a href={href('/equations/')}>Equations</a>
+        <a href={href('/glossary/')}>Glossary</a>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

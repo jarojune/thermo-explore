@@ -1,0 +1,87 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ConceptLink from '../../components/ConceptLink.astro';
+import EquationCard from '../../components/EquationCard.astro';
+import { UNIT_TITLES, concepts, type Concept } from '../../lib';
+
+export async function getStaticPaths() {
+  const all = await concepts();
+  return all.map((concept) => ({ params: { id: concept.id }, props: { concept, all } }));
+}
+
+interface Props {
+  concept: Concept;
+  all: Concept[];
+}
+const { concept, all } = Astro.props;
+const { Content } = await render(concept);
+const d = concept.data;
+const byId = new Map(all.map((c) => [c.id, c]));
+const prerequisites = d.prerequisites.map((id) => {
+  const c = byId.get(id);
+  if (!c) throw new Error(`${concept.id}: unknown prerequisite "${id}"`);
+  return c;
+});
+const leadsTo = all.filter((c) => c.data.prerequisites.includes(concept.id));
+---
+
+<Base title={d.title} description={d.summary}>
+  <p class="muted">Unit {d.unit}: {UNIT_TITLES[d.unit]} · {d.number}</p>
+  <h1>
+    {d.title}
+    {d.status === 'draft' && <span class="badge">draft</span>}
+  </h1>
+  <p>{d.summary}</p>
+
+  {
+    prerequisites.length > 0 && (
+      <p>
+        <strong>Builds on:</strong> {prerequisites.map((c) => <ConceptLink concept={c} />)}
+      </p>
+    )
+  }
+
+  {
+    d.objectives.length > 0 && (
+      <>
+        <h2>You will be able to</h2>
+        <ul>
+          {d.objectives.map((o) => (
+            <li>{o}</li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  <Content />
+
+  {
+    d.engines.length > 0 && (
+      <p class="callout">
+        <strong>Simulation coming:</strong> this concept will use the {d.engines.join(', ')} engine
+        {d.engines.length > 1 ? 's' : ''}. See <code>docs/roadmap.md</code>.
+      </p>
+    )
+  }
+
+  {
+    d.equations.length > 0 && (
+      <>
+        <h2>Equations on this page</h2>
+        {d.equations.map((id) => (
+          <EquationCard id={id} />
+        ))}
+      </>
+    )
+  }
+
+  {
+    leadsTo.length > 0 && (
+      <p>
+        <strong>Leads to:</strong> {leadsTo.map((c) => <ConceptLink concept={c} />)}
+      </p>
+    )
+  }
+</Base>

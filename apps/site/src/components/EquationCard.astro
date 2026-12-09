@@ -1,0 +1,97 @@
+---
+/**
+ * Renders one registry equation: the LaTeX, its symbols (from the quantity registry), when
+ * it holds, its lineage, and its worked examples, which are the same examples the
+ * contract tests assert (architecture §3.3, §8.6).
+ */
+import { requireEquation } from '@thermo/core';
+import Tex from './Tex.astro';
+import { formatNumber, href } from '../lib';
+
+/** Dimensionless quantities show no unit after their value. */
+const unit = (u: string) => (u === '1' ? '' : u);
+
+interface Props {
+  id: string;
+}
+const eq = requireEquation(Astro.props.id);
+const symbols = Object.values(eq.symbols);
+---
+
+<section class="equation-card" id={`eq-${eq.id}`}>
+  <header>
+    <h3>{eq.name}</h3>
+    <a class="eq-id" href={href(`/equations/#eq-${eq.id}`)}>{eq.id}</a>
+  </header>
+  <div class="equation-display"><Tex tex={eq.latex} display /></div>
+  {eq.description && <p>{eq.description}</p>}
+
+  <table class="symbols">
+    <thead><tr><th>Symbol</th><th>Meaning</th><th>SI unit</th></tr></thead>
+    <tbody>
+      {
+        symbols.map((s) => (
+          <tr>
+            <td><Tex tex={s.latex} /></td>
+            <td>{s.name}</td>
+            <td>{s.q.siUnit}</td>
+          </tr>
+        ))
+      }
+      {
+        eq.constants.map((c) => (
+          <tr class="constant">
+            <td><Tex tex={c.symbol} /></td>
+            <td>{c.name} = {formatNumber(c.value)} {c.siUnit} <span class="muted">({c.status})</span></td>
+            <td>{c.siUnit}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <p class="validity"><strong>Holds when:</strong> {eq.validity}</p>
+
+  {
+    eq.derivedFrom && eq.derivedFrom.length > 0 && (
+      <p class="lineage">
+        <strong>Built from:</strong>{' '}
+        {eq.derivedFrom.map((d, i) => (
+          <>
+            {i > 0 && ', '}
+            <a href={href(`/equations/#eq-${d}`)}>{d}</a>
+          </>
+        ))}
+      </p>
+    )
+  }
+
+  <details class="examples" open>
+    <summary>Worked {eq.examples.length === 1 ? 'example' : 'examples'} <span class="verified">✓ checked by the test suite</span></summary>
+    {
+      eq.examples.map((ex) => (
+        <div class="example">
+          {ex.note && <p class="note">{ex.note}</p>}
+          <p>
+            {Object.entries(ex.given).map(([k, v], i) => (
+              <>
+                {i > 0 && ', '}
+                <Tex tex={eq.symbols[k]!.latex} /> = {formatNumber(v)} {unit(eq.symbols[k]!.q.siUnit)}
+              </>
+            ))}
+            {' ⇒ '}
+            {Object.entries(ex.expect).map(([k, v], i) => (
+              <>
+                {i > 0 && ', '}
+                <strong>
+                  <Tex tex={eq.symbols[k]!.latex} /> = {formatNumber(v)} {unit(eq.symbols[k]!.q.siUnit)}
+                </strong>
+              </>
+            ))}
+          </p>
+          {ex.source && <p class="source muted">Source: {ex.source}</p>}
+        </div>
+      ))
+    }
+  </details>
+</section>
