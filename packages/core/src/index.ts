@@ -5,6 +5,7 @@
 
 export * from './units/dimension';
 export * from './units/units';
+export * from './units/unit-system';
 
 export { type Constant, type ConstantId, CONSTANTS, getConstant } from './constants/constants';
 /** Individual constants: `constants.k_B`, `constants.R`, … */
@@ -24,3 +25,4 @@ export * from './numerics/index';
 export * from './equations/index';
 export * from './models/index';
 export * from './engines/index';
+export * from './exercises/index';

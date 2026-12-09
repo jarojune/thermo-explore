@@ -63,6 +63,9 @@ importers:
 
   packages/core:
     devDependencies:
+      '@cortex-js/compute-engine':
+        specifier: ^0.215.0
+        version: 0.215.0
       fast-check:
         specifier: ^4.11.0
         version: 4.11.0
@@ -86,6 +89,9 @@ importers:
         version: link:../runtime
 
 packages:
+
+  '@arnog/colors@0.8.2':
+    resolution: {integrity: sha512-BexrBWCRcPrFg4NhMeCG8B+rNLoeqJ9xoDQB50cfRNNTwcBUWpXJpahiJemFhP/XoxFJdQqniGs5f4SxbIAqyA==}
 
   '@astrojs/astro2tsx@0.1.6':
     resolution: {integrity: sha512-dbGUIf6YyX7Rba7pdspLMfixXGz0+0jlcs490FJjeupJHKjACC4kFBpPPSBAUbpCNVuZomr9u1/4F0vNCrHmZQ==}
@@ -301,6 +307,11 @@ packages:
   '@clack/prompts@1.9.0':
     resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
     engines: {node: '>= 20.12.0'}
+
+  '@cortex-js/compute-engine@0.215.0':
+    resolution: {integrity: sha512-ay9eAkWKqzjIYTQEHN7g7EhA/QkACy2Lpz+rF7y74DpwH2/STcKcs1MMlwKmMyWBY2CK4TQ43k7RDo0YwQEZcg==}
+    engines: {node: '>=26.13.0', npm: '>=10.5.0'}
+    hasBin: true
 
   '@emmetio/abbreviation@2.3.3':
     resolution: {integrity: sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA==}
@@ -1290,6 +1301,9 @@ packages:
   common-ancestor-path@2.0.0:
     resolution: {integrity: sha512-dnN3ibLeoRf2HNC+OlCiNc5d2zxbLJXOtiZUudNFSXZrNSydxcCsSpRzXwfu7BBWCIfHPw+xTayeBvJCP/D8Ng==}
     engines: {node: '>= 18'}
+
+  complex.js@2.4.3:
+    resolution: {integrity: sha512-UrQVSUur14tNX6tiP4y8T4w4FeJAX3bi2cIv0pu/DTLFNxoq7z2Yh83Vfzztj6Px3X/lubqQ9IrPp7Bpn6p4MQ==}
 
   cookie-es@1.2.3:
     resolution: {integrity: sha512-lXVyvUvrNXblMqzIRrxHb57UUVmqsSWlxqt3XIjCkUP0wDAf6uicO6KMbEgYrMNtEvWgWHwe42CKxPu9MYAnWw==}
@@ -2557,6 +2571,8 @@ packages:
 
 snapshots:
 
+  '@arnog/colors@0.8.2': {}
+
   '@astrojs/astro2tsx@0.1.6':
     dependencies:
       '@emnapi/core': 2.0.0-beta.3
@@ -2785,6 +2801,11 @@ snapshots:
       fast-string-width: 3.0.2
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
+
+  '@cortex-js/compute-engine@0.215.0':
+    dependencies:
+      '@arnog/colors': 0.8.2
+      complex.js: 2.4.3
 
   '@emmetio/abbreviation@2.3.3':
     dependencies:
@@ -3688,6 +3709,8 @@ snapshots:
   commander@15.1.0: {}
 
   common-ancestor-path@2.0.0: {}
+
+  complex.js@2.4.3: {}
 
   cookie-es@1.2.3: {}
 
