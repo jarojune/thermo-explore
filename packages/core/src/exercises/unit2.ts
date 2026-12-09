@@ -72,7 +72,7 @@ export const thermometerDisturbance = defineExercise({
     'The thermometer and the tea end at one temperature T_f: that is what the thermometer reads.',
     'The tea cools by T_tea − T_f. With C_tea ≫ C_th this is about (C_th/C_tea)(T_tea − 20 °C).',
   ],
-  solution: (show, answer) => [
+  solution: (_show, answer) => [
     'The thermometer reads the common final temperature T_f = (C_s T_s + C_th T_th)/(C_s + C_th).',
     `The tea cools by T_s − T_f = C_th (T_s − T_th)/(C_s + C_th) = ${answer}.`,
     'A thermometer only works because its heat capacity is small compared with what it measures.',
@@ -102,7 +102,7 @@ export const coolingTimeConstant = defineExercise({
     'The difference ΔT shrinks at the rate G ΔT (1/C₁ + 1/C₂): heat leaves one body and enters the other.',
     'So τ = 1 / (G (1/C₁ + 1/C₂)) = C₁C₂ / (G (C₁ + C₂)).',
   ],
-  solution: (show, answer) => [
+  solution: (_show, answer) => [
     'd(ΔT)/dt = −G ΔT (1/C₁ + 1/C₂), an exponential decay.',
     `τ = C₁C₂ / (G(C₁ + C₂)) = ${answer}.`,
     'After 3τ only 5 % of the starting difference is left.',
