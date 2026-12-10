@@ -5,7 +5,8 @@
  * row's thermal resistances in series; and the heat ledger, per metre of depth.
  *
  * Options (from <Sim view={…}>): profile (show the profile plot, default true), brushes (show
- * the brush toolbar, default true).
+ * the brush toolbar, default true), entropy (offer a map of where entropy is produced and an
+ * entropy ledger, curriculum 6.1; default false; 'map' starts on the entropy map).
  */
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -14,6 +15,7 @@ import {
   HEAT_MATERIALS,
   PAINT,
   decodeHeatGridSnapshot,
+  entropyProductionMap,
   type HeatGridSnapshot,
 } from '@thermo/core';
 import { sendCommand, simChannel } from '@thermo/runtime';
@@ -69,6 +71,13 @@ function range(s: HeatGridSnapshot): [number, number] {
   return [lo, hi];
 }
 
+/** Colour range of an entropy-production map: zero to its largest value (square-root scale). */
+function sigmaRange(sigma: ArrayLike<number>): [number, number] {
+  let hi = 0;
+  for (let c = 0; c < sigma.length; c++) if (sigma[c]! > hi) hi = sigma[c]!;
+  return [0, hi > 0 ? hi : 1];
+}
+
 /**
  * Steady profile of a row whose first cell is a heater and last a cooler, with no other fixed
  * cells: the heat through every face is the same, so each face drops ΔT in proportion to its
@@ -117,6 +126,10 @@ export function HeatGridView({ sim, id, options = {} }: ViewProps) {
   const lastCell = useRef('');
   const showProfile = options.profile !== false;
   const showBrushes = options.brushes !== false;
+  const offerEntropy = options.entropy === true || options.entropy === 'map';
+  const [mapMode, setMapMode] = useState<'T' | 'S'>(options.entropy === 'map' ? 'S' : 'T');
+  const mode = useRef(mapMode);
+  mode.current = mapMode;
 
   // Draw every frame that carries a snapshot; publish a copy to React a few times a second.
   useEffect(() => {
@@ -131,6 +144,7 @@ export function HeatGridView({ sim, id, options = {} }: ViewProps) {
     let dirty = true;
     let raf = 0;
     let image: ImageData | null = null;
+    let drawn = mode.current;
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
       el.width = Math.round(el.clientWidth * dpr);
@@ -158,10 +172,12 @@ export function HeatGridView({ sim, id, options = {} }: ViewProps) {
           image = null;
         }
         image ??= octx.createImageData(nx, ny);
-        const [lo, hi] = range(snap);
+        const entropy = mode.current === 'S';
+        const field = entropy ? entropyProductionMap(snap) : snap.T;
+        const [lo, hi] = entropy ? sigmaRange(field) : range(snap);
         const d = image.data;
         for (let c = 0; c < nx * ny; c++) {
-          const col = heatColor((snap.T[c]! - lo) / (hi - lo));
+          const col = heatColor(entropy ? Math.sqrt(field[c]! / hi) : (field[c]! - lo) / (hi - lo));
           d[4 * c] = col[0];
           d[4 * c + 1] = col[1];
           d[4 * c + 2] = col[2];
@@ -202,6 +218,10 @@ export function HeatGridView({ sim, id, options = {} }: ViewProps) {
           ctx.fill();
         }
         dirty = false;
+      }
+      if (drawn !== mode.current) {
+        drawn = mode.current;
+        dirty = true;
       }
       raf = requestAnimationFrame(draw);
     };
@@ -265,6 +285,8 @@ export function HeatGridView({ sim, id, options = {} }: ViewProps) {
   const s = view;
   const obs = readout?.obs;
   const [lo, hi] = s ? range(s) : [0, 1];
+  const showS = offerEntropy && mapMode === 'S';
+  const sigmaHi = showS && s ? sigmaRange(entropyProductionMap(s))[1] : 1;
   const mid = s ? Math.floor(s.ny / 2) : 0;
   const xsCm = s ? Array.from({ length: s.nx }, (_, i) => (i + 0.5) * s.h * 100) : [];
   const rowT = s ? Array.from({ length: s.nx }, (_, i) => s.T[mid * s.nx + i]!) : [];
@@ -290,10 +312,13 @@ export function HeatGridView({ sim, id, options = {} }: ViewProps) {
       `${mat.name.toLowerCase()}${kind === CELL.hot ? ' (heater)' : kind === CELL.cold ? ' (cooler)' : ''}.`
     );
   })();
-  const label = s
-    ? `Heat map of a ${s.nx} by ${s.ny} cell plate, ${formatNumber(s.nx * s.h * 100, 3)} cm wide, ` +
-      `from ${formatNumber(lo, 4)} K (dark) to ${formatNumber(hi, 4)} K (bright).`
-    : 'Heat map of the plate.';
+  const label =
+    showS && s
+      ? `Map of where entropy is produced on a ${s.nx} by ${s.ny} cell plate, from none (dark) to ${formatNumber(sigmaHi, 3)} W/(K·m³) (bright), on a square-root scale.`
+      : s
+        ? `Heat map of a ${s.nx} by ${s.ny} cell plate, ${formatNumber(s.nx * s.h * 100, 3)} cm wide, ` +
+          `from ${formatNumber(lo, 4)} K (dark) to ${formatNumber(hi, 4)} K (bright).`
+        : 'Heat map of the plate.';
 
   return (
     <div className="heat-grid">
@@ -359,10 +384,33 @@ export function HeatGridView({ sim, id, options = {} }: ViewProps) {
           onPointerDown={onDown}
           onPointerMove={onMove}
         />
+        {offerEntropy && (
+          <div className="choice-row" role="radiogroup" aria-label="Map shows">
+            <label>
+              <input
+                type="radio"
+                name={`${id}-map`}
+                checked={mapMode === 'T'}
+                onChange={() => setMapMode('T')}
+              />{' '}
+              Temperature
+            </label>
+            <label>
+              <input
+                type="radio"
+                name={`${id}-map`}
+                checked={mapMode === 'S'}
+                onChange={() => setMapMode('S')}
+                data-testid="heat-map-entropy"
+              />{' '}
+              Entropy production
+            </label>
+          </div>
+        )}
         <div className="heat-grid__scale" aria-hidden="true">
-          <span>{formatNumber(lo, 4)} K</span>
+          <span>{showS ? '0' : `${formatNumber(lo, 4)} K`}</span>
           <span className="heat-grid__bar" style={{ background: GRADIENT }} />
-          <span>{formatNumber(hi, 4)} K</span>
+          <span>{showS ? `${formatNumber(sigmaHi, 3)} W/(K·m³)` : `${formatNumber(hi, 4)} K`}</span>
         </div>
         <p className="instrument-note heat-grid__legend">
           White dots: heaters at {formatNumber(params.Thot ?? 0, 4)} K. Blue dots: coolers at{' '}
@@ -392,6 +440,16 @@ export function HeatGridView({ sim, id, options = {} }: ViewProps) {
             {(obs.substeps ?? 1) > 1 && (
               <> A fast conductor is on the plate: {Math.round(obs.substeps!)} substeps per step.</>
             )}
+          </p>
+        )}
+        {offerEntropy && obs && (
+          <p className="instrument-note" data-testid="heat-entropy">
+            Entropy, per metre of depth: produced inside the plate{' '}
+            <strong>{formatNumber(obs.Sgen ?? 0, 3)} W/K</strong>, carried out to the coolers and
+            surroundings (less what heaters bring in) {formatNumber(obs.Sexport ?? 0, 3)} W/K. Since
+            the start: {formatNumber(obs.SgenTotal ?? 0, 3)} J/K produced,{' '}
+            {formatNumber(obs.SexpTotal ?? 0, 3)} J/K exported.
+            {isSteady && ' Steady: everything made inside is carried out, at a constant rate.'}
           </p>
         )}
         {showProfile && s && (

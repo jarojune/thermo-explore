@@ -50,6 +50,9 @@ export * from './learn/CoolingExplorer';
 export * from './learn/PlanckExplorer';
 export * from './learn/RadiativeExchange';
 export * from './learn/RandomWalk';
+export * from './learn/RealFluidCycles';
+export * from './learn/JarzynskiLab';
+export * from './learn/InformationLabs';
 export * from './viz/EnergySankey';
 
 /** Site-wide visual grammar (architecture §6.1): one meaning, one encoding, everywhere. */

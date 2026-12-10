@@ -1518,3 +1518,95 @@ fieldset.choice-row legend {
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: 0.75rem;
 }
+
+/* --- Unit 6: frontiers -------------------------------------------------------------------- */
+.cycle-explorer,
+.jarzynski-lab,
+.szilard,
+.erasure-lab {
+  display: grid;
+  gap: 0.75rem;
+}
+.plot-area.dome-fill {
+  fill: color-mix(in srgb, var(--color-entropy) 14%, transparent);
+  stroke: var(--color-entropy);
+  stroke-width: 1.25;
+}
+.plot-line.cycle {
+  stroke: var(--color-work);
+  stroke-width: 2.5;
+}
+.plot-labels text {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--fg);
+}
+.cycle-states {
+  font-variant-numeric: tabular-nums;
+}
+.cycle-states .muted {
+  color: var(--muted);
+  font-weight: normal;
+  font-size: 0.85em;
+}
+.fluct-plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+.szilard__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+.szilard__top > .param-controls {
+  flex: 1 1 14rem;
+}
+.szilard__box {
+  width: 15rem;
+  max-width: 100%;
+  flex: 0 0 auto;
+}
+.szilard__wall {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+.szilard__partition {
+  stroke: var(--color-work);
+  stroke-width: 4;
+}
+.szilard__molecule {
+  fill: var(--color-heat);
+}
+.szilard__arrow {
+  stroke: var(--color-work);
+  stroke-width: 2;
+}
+.szilard__arrowhead {
+  fill: var(--color-work);
+}
+.demon-ledger {
+  border: 1px solid var(--rule);
+  border-radius: 0.3rem;
+  padding: 0.5rem 0.75rem;
+}
+.demon-ledger h4 {
+  margin: 0 0 0.25rem;
+}
+.demon-ledger dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 0.75rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.demon-ledger dd {
+  margin: 0;
+  text-align: right;
+}
+.demon-ledger dd.is-negative {
+  color: var(--color-work);
+  font-weight: 600;
+}

@@ -28,6 +28,7 @@ import type { ViewProps } from './view-props';
 
 const U = reducedUnits(ARGON);
 const SPECIES = ['#2e6fdb', '#d1495b'];
+const DEMON = '#7048e8';
 
 function cssVar(el: HTMLElement, name: string, fallback: string): string {
   return getComputedStyle(el).getPropertyValue(name).trim() || fallback;
@@ -74,14 +75,33 @@ export function drawPiston(
   ctx.stroke();
   // Partition.
   if (s.partition !== PARTITION.none) {
+    const demon = s.partition === PARTITION.demon;
     ctx.lineWidth = 3;
-    ctx.strokeStyle = s.partition === PARTITION.diathermal ? wallTint(s.Tp) : opts.wall;
-    ctx.setLineDash(s.partition === PARTITION.diathermal ? [6, 4] : []);
+    ctx.strokeStyle =
+      s.partition === PARTITION.diathermal ? wallTint(s.Tp) : demon ? DEMON : opts.wall;
+    ctx.setLineDash(s.partition === PARTITION.diathermal ? [6, 4] : demon ? [2, 5] : []);
     ctx.beginPath();
     ctx.moveTo(width / 2, Y(s.Y));
     ctx.lineTo(width / 2, height);
     ctx.stroke();
     ctx.setLineDash([]);
+    if (demon) {
+      // The demon: a small figure perched on the door, under the piston.
+      const cx = width / 2;
+      const cy = Y(s.Y) + 18;
+      ctx.fillStyle = DEMON;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx - 7, cy - 4);
+      ctx.lineTo(cx - 5, cy - 14);
+      ctx.lineTo(cx - 2, cy - 7);
+      ctx.moveTo(cx + 7, cy - 4);
+      ctx.lineTo(cx + 5, cy - 14);
+      ctx.lineTo(cx + 2, cy - 7);
+      ctx.fill();
+    }
   }
   // Piston: a thick plate with a rod, and an arrow while it moves.
   ctx.fillStyle = opts.fg;
@@ -183,6 +203,8 @@ const PARTITION_TEXT: Record<number, string> = {
   [PARTITION.none]: '',
   [PARTITION.adiabatic]: ' An insulating partition divides it.',
   [PARTITION.diathermal]: ' A conducting partition divides it.',
+  [PARTITION.demon]:
+    ' A partition with a door kept by Maxwell’s demon divides it: fast particles may pass to the right, slow ones to the left.',
 };
 
 export function PistonLabView({ sim, id, options = {} }: ViewProps) {
@@ -269,6 +291,7 @@ export function PistonLabView({ sim, id, options = {} }: ViewProps) {
               : 'measuring…'
           }
         />
+        {partition === PARTITION.demon && obs && <DemonLedger obs={obs} Td={params.Td ?? 300} />}
         {options.ledger !== false && obs && (
           <EnergyLedger
             Q={obs.Q + 0}
@@ -281,6 +304,42 @@ export function PistonLabView({ sim, id, options = {} }: ViewProps) {
       </div>
     </div>
   );
+}
+
+/** What the demon has sorted, and what remembering it costs (curriculum 6.3). */
+function DemonLedger({ obs, Td }: { obs: Record<string, number>; Td: number }) {
+  const KB = 1.380_649e-23;
+  const dS = (obs.dSgas ?? 0) / KB;
+  const Sd = (obs.Sdemon ?? 0) / KB;
+  const total = dS + Sd;
+  return (
+    <div className="demon-ledger" data-testid="demon-ledger">
+      <h4>The demon&apos;s ledger</h4>
+      <dl>
+        <dt>Particles looked at (bits recorded)</dt>
+        <dd>{Math.round(obs.bits ?? 0)}</dd>
+        <dt>Let through the door</dt>
+        <dd>{Math.round(obs.passes ?? 0)}</dd>
+        <dt>Gas entropy change ΔS/k</dt>
+        <dd className={dS < 0 ? 'is-negative' : ''}>{formatSigned(dS)}</dd>
+        <dt>Cost of erasing the records, bits × ln 2</dt>
+        <dd>{formatSigned(Sd)}</dd>
+        <dt>Total (k)</dt>
+        <dd className={total < 0 ? 'is-negative' : ''}>{formatSigned(total)}</dd>
+      </dl>
+      <p className="instrument-note">
+        The demon calls a particle fast when its kinetic energy exceeds k·{Math.round(Td)} K. The
+        door does no work, yet the gas sorts itself: its entropy falls. The memory the demon fills
+        must be wiped before it can go on, and wiping each bit costs at least k ln 2.
+      </p>
+    </div>
+  );
+}
+
+function formatSigned(x: number): string {
+  if (!Number.isFinite(x)) return '—';
+  const v = Math.abs(x) >= 100 ? Math.round(x).toString() : x.toFixed(1);
+  return x > 0 ? `+${v}` : v.replace('-', '−');
 }
 
 function formatNumber2(x: number): string {
