@@ -11,6 +11,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { statMech } from '@thermo/core';
 import { Curve, Plot, Points, VLine } from '../plot/Plot';
+import { NumberField } from '../NumberField';
 import { formatNumber } from '../format';
 import { Tex } from '../Tex';
 import { RangeControl } from './RangeControl';
@@ -264,29 +265,23 @@ export function LevelDiagramEditor({
             {levels.map((l, i) => (
               <tr key={l.key}>
                 <td>
-                  <input
-                    type="number"
+                  <NumberField
                     step={0.05}
+                    min={-50}
+                    max={50}
                     value={l.E}
-                    aria-label={`Energy of level ${i + 1}`}
-                    onChange={(e) =>
-                      Number.isFinite(e.target.valueAsNumber) &&
-                      update(l.key, { E: e.target.valueAsNumber })
-                    }
+                    label={`Energy of level ${i + 1}`}
+                    onChange={(E) => update(l.key, { E })}
                   />
                 </td>
                 <td>
-                  <input
-                    type="number"
+                  <NumberField
                     min={1}
                     max={G_MAX}
-                    step={1}
+                    integer
                     value={l.g}
-                    aria-label={`Degeneracy of level ${i + 1}`}
-                    onChange={(e) => {
-                      const g = Math.round(e.target.valueAsNumber);
-                      if (g >= 1 && g <= G_MAX) update(l.key, { g });
-                    }}
+                    label={`Degeneracy of level ${i + 1}`}
+                    onChange={(g) => update(l.key, { g })}
                   />
                 </td>
                 <td className="num">{formatNumber(c.populations[i]!, 3)}</td>

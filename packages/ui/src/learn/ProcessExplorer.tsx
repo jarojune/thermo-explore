@@ -8,6 +8,7 @@
 import { useId, useMemo, useState } from 'react';
 import { idealGasProcess as igp } from '@thermo/core';
 import { EnergyLedger } from '../viz/EnergyLedger';
+import { NumberField } from '../NumberField';
 import { formatNumber } from '../format';
 import { Tex } from '../Tex';
 import { L_PER_M3, ProcessDiagrams, legHeatClass } from './ProcessDiagrams';
@@ -350,17 +351,14 @@ export function ProcessExplorer({
                   ))}
                 </select>{' '}
                 to{' '}
-                <input
-                  type="number"
-                  aria-label={`Leg ${i + 1} final ${isT ? 'temperature (K)' : 'volume (L)'}`}
+                <NumberField
+                  label={`Leg ${i + 1} final ${isT ? 'temperature (K)' : 'volume (L)'}`}
                   min={lo}
                   max={hi}
                   step={isT ? 10 : 1}
+                  unit={isT ? 'K' : 'L'}
                   value={s.to}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    if (Number.isFinite(v)) setStep(i, { to: Math.min(hi, Math.max(lo, v)) });
-                  }}
+                  onChange={(v) => setStep(i, { to: v })}
                 />{' '}
                 {isT ? 'K' : 'L'}{' '}
                 <button

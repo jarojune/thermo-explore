@@ -16,6 +16,7 @@ import {
   toDisplay,
 } from '@thermo/runtime';
 import { Tex } from '../Tex';
+import { NumberField } from '../NumberField';
 import { useLive } from '../hooks';
 
 export interface Preset {
@@ -103,17 +104,14 @@ function Control({ bind, spec, value }: { bind: string; spec: ParamSpec; value: 
         onChange={(e) => set(fromPosition(spec, Number(e.target.value)))}
       />
       <span className="param-control__value">
-        <input
-          type="number"
-          aria-label={`${label}${unitText ? ` in ${unitText}` : ''}`}
+        <NumberField
+          label={`${label}${unitText ? ` in ${unitText}` : ''}`}
           value={shown(spec, value)}
-          min={compactNumber(toDisplay(spec, spec.min))}
-          max={compactNumber(toDisplay(spec, spec.max))}
-          step={spec.integer ? 1 : 'any'}
-          onChange={(e) => {
-            const v = Number(e.target.value);
-            if (e.target.value !== '' && Number.isFinite(v)) set(fromDisplay(spec, v));
-          }}
+          min={Number(compactNumber(toDisplay(spec, spec.min)))}
+          max={Number(compactNumber(toDisplay(spec, spec.max)))}
+          integer={spec.integer === true}
+          unit={unitText}
+          onChange={(v) => set(fromDisplay(spec, v))}
         />
         <span className="unit">{unitText}</span>
       </span>

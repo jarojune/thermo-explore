@@ -302,7 +302,55 @@ select {
 }
 .param-control input[type='range'] {
   width: 100%;
+  min-width: 6rem;
+  /* A taller hit area for fingers; the track itself stays thin. */
+  min-height: 2.25rem;
+  margin: 0;
   accent-color: var(--accent);
+}
+.number-field {
+  display: inline-flex;
+  flex-direction: column;
+  position: relative;
+}
+.number-field input[aria-invalid='true'] {
+  border-color: var(--color-heat);
+  outline-color: var(--color-heat);
+}
+.number-field__hint {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 2;
+  width: max-content;
+  max-width: 14rem;
+  margin-top: 0.2rem;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.78rem;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--color-heat);
+  border-radius: 0.3rem;
+}
+/* Phones: label and value on one line, the slider across the full width beneath them. */
+@media (max-width: 40rem) {
+  .param-control {
+    grid-template-columns: 1fr auto;
+    gap: 0.1rem 0.75rem;
+  }
+  .param-control > label {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .param-control__value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .param-control input[type='range'] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-height: 2.75rem;
+  }
 }
 .param-control__value {
   display: inline-flex;
