@@ -48,7 +48,8 @@ export type SimCommand =
   | { type: 'play' }
   | { type: 'pause' }
   | { type: 'reset'; seed?: number }
-  | { type: 'action'; name: string }
+  /** Run an engine action; `args` carries numbers such as the cell a brush touched. */
+  | { type: 'action'; name: string; args?: number[] }
   | { type: 'step'; n: number }
   /** Forget the running averages (keep the run): e.g. after a warm-up. */
   | { type: 'resetAverages' };

@@ -94,7 +94,7 @@ export function connectSim(opts: ConnectOptions): ConnectedSim {
         host.reset(cmd.seed);
         break;
       case 'action':
-        host.dispatch(cmd.name);
+        host.dispatch(cmd.name, cmd.args);
         break;
       case 'step':
         host.step(cmd.n);
