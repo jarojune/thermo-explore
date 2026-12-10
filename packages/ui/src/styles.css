@@ -24,6 +24,8 @@
   --accent: var(--color-work);
   --wall-color: #8a9099;
   --focus: #2e6fdb;
+  --spin-up: #26408b;
+  --spin-down: #f2e3c6;
 
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -48,6 +50,8 @@
     --color-bad: #ff8a95;
     --wall-color: #6b717a;
     --focus: #8ab4ff;
+    --spin-up: #8ab4ff;
+    --spin-down: #2a2620;
   }
 }
 
@@ -1151,4 +1155,34 @@ fieldset.choice-row legend {
   fill: var(--card);
   stroke: var(--fg);
   stroke-width: 1.5;
+}
+
+/* --- Monte Carlo spins ---------------------------------------------------------------- */
+.monte-carlo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 40rem) {
+  .monte-carlo {
+    grid-template-columns: 1fr;
+  }
+}
+.spin-canvas canvas {
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 1;
+  display: block;
+  margin: 0 auto;
+  border: 1px solid var(--rule);
+  border-radius: 0.3rem;
+  image-rendering: pixelated;
+}
+.spin-swatch--up {
+  background: var(--spin-up);
+}
+.spin-swatch--down {
+  background: var(--spin-down);
+  border: 1px solid var(--rule);
 }
