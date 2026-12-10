@@ -37,9 +37,9 @@ function positions(s: NetworkSnapshot): [number, number][] {
       ];
     case LAYOUTS.triangle:
       return [
-        [170, 175],
-        [390, 175],
-        [280, 70],
+        [130, 182],
+        [430, 182],
+        [280, 64],
       ];
     case LAYOUTS.thermometer:
       return [
@@ -56,8 +56,33 @@ function positions(s: NetworkSnapshot): [number, number][] {
   }
 }
 
-/** Side of a body's square, growing slowly with its heat capacity. */
+/** Side of a body's square, growing slowly with its heat capacity (40 to 105 px). */
 const side = (C: number) => 40 + 13 * Math.log10(Math.max(10, C) / 10);
+
+/** Half the size of body i as drawn (the thermometer is a small rounded square). */
+function halfSize(s: NetworkSnapshot, i: number): number {
+  return s.layout === LAYOUTS.thermometer && i === 2 ? 14 : side(s.C[i]!) / 2;
+}
+
+/**
+ * Where a contact's arrow and label go: the middle of the stretch of the contact between the
+ * two squares' edges, so a large body never covers them.
+ */
+export function linkAnchor(
+  p1: readonly [number, number],
+  p2: readonly [number, number],
+  h1: number,
+  h2: number,
+): { x: number; y: number; ux: number; uy: number } {
+  const L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+  const ux = (p2[0] - p1[0]) / L;
+  const uy = (p2[1] - p1[1]) / L;
+  // Distance from a square's centre to its edge along (ux, uy).
+  const edge = (h: number) => h / Math.max(Math.abs(ux), Math.abs(uy));
+  const d1 = edge(h1);
+  const d = d1 + (L - d1 - edge(h2)) / 2;
+  return { x: p1[0] + ux * d, y: p1[1] + uy * d, ux, uy };
+}
 
 function colour(T: number, lo: number, hi: number): string {
   const t = hi > lo ? (T - lo) / (hi - lo) : 0.5;
@@ -98,6 +123,11 @@ export function ThermalNetworkView({ id, options = {} }: ViewProps) {
   const s = decodeNetworkSnapshot(buf);
   const pos = positions(s);
   const has = present(s);
+  const shown = pos.filter((_, i) => has[i]);
+  const centre = [
+    shown.reduce((t, p) => t + p[0], 0) / shown.length,
+    shown.reduce((t, p) => t + p[1], 0) / shown.length,
+  ] as const;
   const T0s = s.T0.filter((_, i) => has[i]);
   const lo = Math.min(...T0s) - 5;
   const hi = Math.max(...T0s) + 5;
@@ -144,8 +174,22 @@ export function ThermalNetworkView({ id, options = {} }: ViewProps) {
           const rel = flowScale.current.max > 0 ? Math.abs(f) / flowScale.current.max : 0;
           const [fx, fy, tx, ty] = f >= 0 ? [x1, y1, x2, y2] : [x2, y2, x1, y1];
           const ang = (Math.atan2(ty - fy, tx - fx) * 180) / Math.PI;
-          const mx = (x1 + x2) / 2;
-          const my = (y1 + y2) / 2;
+          const at = linkAnchor(pos[a]!, pos[b]!, halfSize(s, a), halfSize(s, b));
+          const mx = at.x;
+          const my = at.y;
+          // Label: below a horizontal contact, beside a vertical one, and outside the triangle
+          // (away from the bodies' centre) for a slanted one.
+          const horizontal = Math.abs(at.uy) < 1e-9;
+          const vertical = Math.abs(at.ux) < 1e-9;
+          let nx = -at.uy;
+          let ny = at.ux;
+          if ((mx - centre[0]) * nx + (my - centre[1]) * ny < 0) {
+            nx = -nx;
+            ny = -ny;
+          }
+          const lx = horizontal ? mx : vertical ? mx + 14 : mx + 22 * nx;
+          const ly = horizontal ? my + 30 : vertical ? my + 5 : my + 22 * ny + 5;
+          const anchor = horizontal ? 'middle' : vertical || nx > 0 ? 'start' : 'end';
           return (
             <g key={l} className="network-link">
               <line x1={x1} y1={y1} x2={x2} y2={y2} className="network-link__bar" />
@@ -160,13 +204,7 @@ export function ThermalNetworkView({ id, options = {} }: ViewProps) {
                   />
                 </g>
               )}
-              <text
-                x={mx}
-                y={my + (y1 === y2 ? 30 : 0)}
-                dx={y1 === y2 ? 0 : 14}
-                textAnchor={y1 === y2 ? 'middle' : 'start'}
-                className="network-link__label"
-              >
+              <text x={lx} y={ly} textAnchor={anchor} className="network-link__label">
                 {Math.abs(f) < 1e-9 ? 'no flow' : `${formatNumber(Math.abs(f), 3)} W`}
               </text>
             </g>
@@ -176,7 +214,11 @@ export function ThermalNetworkView({ id, options = {} }: ViewProps) {
           if (!has[i]) return null;
           const [x, y] = pos[i]!;
           const thermo = s.layout === LAYOUTS.thermometer && i === 2;
-          const a = thermo ? 28 : side(s.C[i]!);
+          const a = 2 * halfSize(s, i);
+          // Temperature below the body, except where that would collide with a contact label
+          // or leave the picture: beside it, on the outer side, in the triangle.
+          const beside = thermo || s.layout === LAYOUTS.triangle;
+          const left = s.layout === LAYOUTS.triangle && i === 0;
           return (
             <g key={n} className="network-body" data-body={n}>
               <rect
@@ -191,9 +233,9 @@ export function ThermalNetworkView({ id, options = {} }: ViewProps) {
                 {thermo ? 'C' : n}
               </text>
               <text
-                x={x + (thermo ? a / 2 + 8 : 0)}
-                y={thermo ? y + 5 : y + a / 2 + 18}
-                textAnchor={thermo ? 'start' : 'middle'}
+                x={beside ? x + (left ? -1 : 1) * (a / 2 + 8) : x}
+                y={beside ? y + 5 : y + a / 2 + 18}
+                textAnchor={beside ? (left ? 'end' : 'start') : 'middle'}
                 className="network-body__temp"
               >
                 {formatNumber(s.T[i]!, 4)} K{thermo ? ' (thermometer)' : ''}
