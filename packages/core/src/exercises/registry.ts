@@ -6,6 +6,7 @@ import { UNIT1_EXERCISES } from './unit1';
 import { UNIT2_EXERCISES } from './unit2';
 import { UNIT3_EXERCISES } from './unit3';
 import { UNIT4_EXERCISES } from './unit4';
+import { UNIT5_EXERCISES } from './unit5';
 
 const ALL: readonly Exercise[] = [
   ...UNIT0_EXERCISES,
@@ -13,6 +14,7 @@ const ALL: readonly Exercise[] = [
   ...UNIT2_EXERCISES,
   ...UNIT3_EXERCISES,
   ...UNIT4_EXERCISES,
+  ...UNIT5_EXERCISES,
 ];
 const byId = new Map<string, Exercise>();
 for (const ex of ALL) {
