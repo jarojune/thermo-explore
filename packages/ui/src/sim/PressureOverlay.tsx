@@ -213,7 +213,8 @@ function theoryFor(readout: Readout | null, N: number | undefined) {
   const A = readout?.obs.A;
   const d = readout?.obs.d;
   if (!T || !A || !N) return null;
-  return particleLabPressureTheory({ N, T, A, ...(d ? { d } : {}) });
+  const attraction = (readout?.obs.attraction ?? 0) >= 0.5;
+  return particleLabPressureTheory({ N, T, A, attraction, ...(d ? { d } : {}) });
 }
 
 function signedPercent(x: number): string {

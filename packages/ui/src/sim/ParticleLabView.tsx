@@ -4,7 +4,8 @@
  *
  * Options (from <Sim view={…}>): arrows, track, flashes (booleans: initial display state),
  * toggles (show the arrow/track checkboxes, default true), virial (also show the bulk-route
- * pressure under the manometer).
+ * pressure under the manometer), compressibility (show Z = PA/(Nk_BT) with its second-virial
+ * prediction; the prediction follows the Lennard-Jones B₂ when attraction is on).
  */
 
 import { useState } from 'react';
@@ -35,8 +36,11 @@ export function ParticleLabView({ sim, id, options = {} }: ViewProps) {
   const d = readout?.obs.d;
   const N = params.N ?? 0;
   const walls = params.walls ?? WALLS.reflecting;
+  const attraction = (params.attraction ?? 0) >= 0.5;
   const theory =
-    T && A ? particleLabPressureTheory({ N, T: T.mean, A, ...(d ? { d } : {}) }) : null;
+    T && A ? particleLabPressureTheory({ N, T: T.mean, A, attraction, ...(d ? { d } : {}) }) : null;
+  // Compressibility factor: measured pressure over the ideal-gas pressure at the measured T.
+  const Z = P && theory ? { mean: P.mean / theory.ideal, stderr: P.stderr / theory.ideal } : null;
   const pUnit = autoUnit(theory?.ideal ?? P?.mean ?? 1e-3, 'P2');
   const p = (x: number) => fromSI(x, pUnit);
   const pMax = theory ? p(theory.corrected) * 1.6 : P ? p(P.mean) * 1.6 : 1;
@@ -44,7 +48,7 @@ export function ParticleLabView({ sim, id, options = {} }: ViewProps) {
   const label =
     `Particle Lab: ${N} particles at about ${
       T ? Math.round(T.mean) : Math.round(params.T ?? 0)
-    } K, ${WALL_TEXT[walls] ?? ''}. Colour shows speed.` +
+    } K, ${WALL_TEXT[walls] ?? ''}${attraction ? ', particles attract' : ''}. Colour shows speed.` +
     (arrows ? ' Arrows show velocities.' : '') +
     (track ? ' One particle is circled, with its recent path.' : '');
 
@@ -111,7 +115,11 @@ export function ParticleLabView({ sim, id, options = {} }: ViewProps) {
             theory
               ? [
                   { value: p(theory.ideal), label: 'NkT/A', className: 'mark-ideal' },
-                  { value: p(theory.corrected), label: '+disk size', className: 'mark-corrected' },
+                  {
+                    value: p(theory.corrected),
+                    label: attraction ? '+B₂ (LJ)' : '+disk size',
+                    className: 'mark-corrected',
+                  },
                 ]
               : []
           }
@@ -120,6 +128,21 @@ export function ParticleLabView({ sim, id, options = {} }: ViewProps) {
         {options.virial === true && walls !== WALLS.periodic && (
           <p className="instrument-note" data-testid="virial-readout">
             Bulk (virial) route: {Pvir ? fmtP(Pvir) : 'measuring…'}
+          </p>
+        )}
+        {options.compressibility === true && (
+          <p className="instrument-note" data-testid="compressibility-readout">
+            Compressibility Z = PA/(Nk<sub>B</sub>T):{' '}
+            {Z
+              ? `${Number.isFinite(Z.stderr) ? formatMeasurement(Z.mean, Z.stderr, 'Zc', '1') : Z.mean.toFixed(3)}`
+              : 'measuring…'}
+            {theory && (
+              <>
+                {' '}
+                (second-virial prediction {(theory.corrected / theory.ideal).toFixed(3)}; ideal gas
+                1)
+              </>
+            )}
           </p>
         )}
       </div>
