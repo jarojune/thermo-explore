@@ -22,7 +22,7 @@ describe('IsingScan @concept:ising-model', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Run the scan' }));
     expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy();
     await waitFor(() => expect(readout.textContent).toMatch(/^31 of 31/), { timeout: 10_000 });
-    expect(screen.getByRole('button', { name: 'Scan again' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Scan again' })).toBeTruthy();
     // Ordered at the start, disordered at the end.
     const pts = [...document.querySelectorAll('.plot-points.measured')][0]!;
     const labels = [...pts.querySelectorAll('title')].map((t) => t.textContent ?? '');
