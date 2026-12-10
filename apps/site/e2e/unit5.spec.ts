@@ -22,14 +22,19 @@ test.describe('Unit 5: heat transfer, radiation and diffusion', () => {
     await sim.getByRole('button', { name: 'Pause' }).click();
     await sim.getByLabel('Heater').check();
     const canvas = sim.getByTestId('heat-canvas');
-    const box = (await canvas.boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    // Islands above the sim can still be hydrating and change height, so point at the canvas
+    // itself (hover re-reads its position) rather than at page coordinates read once.
+    const { width, height } = (await canvas.boundingBox())!;
+    const at = (dx: number) => ({ position: { x: width / 2 + dx, y: height / 2 } });
+    await canvas.hover(at(0));
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2 + 20, box.y + box.height / 2);
+    await canvas.hover(at(20));
     await page.mouse.up();
     await sim.getByLabel('Look').check();
-    await page.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2);
-    await expect(sim.getByTestId('heat-probe')).toContainText('(heater)');
+    await expect(async () => {
+      await canvas.hover(at(10));
+      await expect(sim.getByTestId('heat-probe')).toContainText('(heater)', { timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
     expect(errors).toEqual([]);
   });
 

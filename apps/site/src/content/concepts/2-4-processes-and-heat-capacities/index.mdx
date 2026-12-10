@@ -94,11 +94,12 @@ dimensions <Tex tex="PA^{\gamma}" /> constant with <Tex tex="\gamma = 2" /> mean
     client:visible
     id="adiabat"
     engine="piston-lab"
-    params={{ N: 120, T: 200, H: 3.405e-8, u: 20, walls: 0 }}
+    stepsPerFrame={480}
+    params={{ N: 120, T: 200, H: 34.05, u: 20, walls: 0 }}
     controls={['H', 'u', 'walls', 'Tw', 'T', 'N']}
     presets={[
-      { label: 'Compress slowly', values: { H: 1.7025e-8, u: 20 } },
-      { label: 'Back out', values: { H: 3.405e-8, u: 20 } },
+      { label: 'Compress slowly', values: { H: 17.025, u: 20 } },
+      { label: 'Back out', values: { H: 34.05, u: 20 } },
       { label: 'Thermal walls at 200 K', values: { walls: 1, Tw: 200 } },
       { label: 'Insulating walls', values: { walls: 0 } },
     ]}

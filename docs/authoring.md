@@ -114,6 +114,14 @@ import { Sim, Equation, PressureOverlay, Calculator, Exercise } from '@thermo/ui
 
 More `<Sim>` props:
 
+- `params` and `presets` are in each control's **display unit** (`H: 34.05` for 34.05 nm, not
+  `3.405e-8`). A value outside the control's range would be clamped silently, so `<Sim>` logs a
+  console error naming it, and the smoke tests fail on the page.
+- A preset can `hold` a parameter at the sim's latest measurement (SI):
+  `{ label: 'Hot walls, piston still', values: { walls: 1, Tw: 600 }, hold: { H: 'Y' } }` sets
+  the Piston Lab's target height to where the piston is, so it stops.
+- `stepsPerFrame` sets the pace: the Piston Lab pages use 480 so a push at 20 m/s takes about
+  ten seconds rather than forty.
 - `controls={['N', 'T', 'walls']}` picks and orders the generated controls (default: all).
   Controls with `relevantWhen` hide themselves when irrelevant.
 - `actions={[{ name: 'equalSpeeds', label: 'Equal speeds' }]}` adds buttons that run engine

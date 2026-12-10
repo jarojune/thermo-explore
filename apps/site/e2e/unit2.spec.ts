@@ -55,7 +55,26 @@ test.describe('Unit 2: the laws', () => {
     await page.goto('/concepts/heat-and-work/');
     const sim = await hydrated(page, '[data-sim="push"]');
     await expect(sim).toHaveAttribute('data-running', 'true');
-    await expect(page.getByTestId('piston-canvas').first()).toBeVisible();
+    const canvas = sim.getByTestId('piston-canvas');
+    const height = async () =>
+      Number(/([\d.]+) nm high/.exec((await canvas.getAttribute('aria-label')) ?? '')?.[1] ?? NaN);
+    const press = (name: string) => sim.getByRole('button', { name, exact: true }).click();
+    // Starts at the top (34.05 nm), not clamped to the bottom.
+    await expect.poll(height).toBeGreaterThan(33);
+    await press('Push the piston in');
+    await expect.poll(height, { timeout: 20_000 }).toBeLessThan(18);
+    // Pull while it is still moving in: it turns round and goes out.
+    await press('Pull it out');
+    await expect.poll(height, { timeout: 20_000 }).toBeGreaterThan(25);
+    await press('Pull it out');
+    await expect.poll(height, { timeout: 20_000 }).toBeGreaterThan(33);
+    // Push, then stop it part-way with the hot walls: it stays where it was.
+    await press('Push the piston in');
+    await expect.poll(height, { timeout: 20_000 }).toBeLessThan(28);
+    await press('Hot walls, piston still');
+    const stopped = await height();
+    await page.waitForTimeout(1500);
+    expect(Math.abs((await height()) - stopped)).toBeLessThan(0.5);
     expect(errors).toEqual([]);
   });
 

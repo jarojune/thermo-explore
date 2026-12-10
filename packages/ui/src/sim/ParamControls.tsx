@@ -4,7 +4,7 @@
  * channel, so controls can live anywhere on the page.
  */
 
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
 import { type ParamSpec, getQuantity, isRelevant } from '@thermo/core';
 import {
   compactNumber,
@@ -23,6 +23,11 @@ export interface Preset {
   label: string;
   /** Values in each parameter's display unit. */
   values: Record<string, number>;
+  /**
+   * Parameters set from the sim's latest measurement (SI) when the preset is chosen, e.g.
+   * `{ H: 'Y' }` sets the Piston Lab's target height to where the piston is, so it stops.
+   */
+  hold?: Record<string, string>;
 }
 
 export interface ParamControlsProps {
@@ -58,12 +63,41 @@ function shown(spec: ParamSpec, si: number): number {
   return spec.integer ? Math.round(d) : Number(d.toPrecision(3));
 }
 
+/**
+ * A preset's values in SI. A value outside its parameter's range would be clamped silently
+ * (usually a value written in SI where the display unit was meant), so it is reported.
+ */
 export function presetToSI(engine: string, preset: Preset): Record<string, number> {
   const schema = getEngine(engine).params;
   const out: Record<string, number> = {};
   for (const [k, v] of Object.entries(preset.values)) {
     const spec = schema[k];
-    if (spec) out[k] = fromDisplay(spec, v);
+    if (!spec) {
+      console.error(`${engine}: preset "${preset.label}" sets unknown parameter "${k}"`);
+      continue;
+    }
+    const si = fromDisplay(spec, v);
+    const slack = 1e-9 * Math.max(Math.abs(spec.min), Math.abs(spec.max));
+    if (!(si >= spec.min - slack && si <= spec.max + slack)) {
+      const unit = paramUnit(spec);
+      console.error(
+        `${engine}: ${preset.label ? `preset "${preset.label}"` : 'initial params'} set ${k} = ${v}` +
+          `${unit === '1' ? '' : ` ${unit}`}, outside ${compactNumber(toDisplay(spec, spec.min))} to ` +
+          `${compactNumber(toDisplay(spec, spec.max))} (values are in display units)`,
+      );
+    }
+    out[k] = si;
+  }
+  return out;
+}
+
+/** A preset's values in SI, with any `hold` parameters read from the latest readout. */
+export function applyPreset(bind: string, engine: string, preset: Preset): Record<string, number> {
+  const out = presetToSI(engine, preset);
+  const obs = simChannel(bind).readout.get()?.obs;
+  for (const [k, key] of Object.entries(preset.hold ?? {})) {
+    const v = obs?.[key];
+    if (v !== undefined && Number.isFinite(v)) out[k] = v;
   }
   return out;
 }
@@ -122,6 +156,10 @@ function Control({ bind, spec, value }: { bind: string; spec: ParamSpec; value: 
 export function ParamControls({ bind, engine, keys, presets }: ParamControlsProps) {
   const params = useLive(simChannel(bind).params, {});
   const schema = getEngine(engine).params;
+  // Check every preset once, so a value out of range shows up when the page loads.
+  useEffect(() => {
+    for (const p of presets ?? []) presetToSI(engine, p);
+  }, [engine, presets]);
   const specs = (keys ?? Object.keys(schema))
     .map((k) => schema[k]!)
     .filter((spec) => spec && isRelevant(spec, params));
@@ -138,7 +176,7 @@ export function ParamControls({ bind, engine, keys, presets }: ParamControlsProp
               key={p.label}
               type="button"
               className="chip"
-              onClick={() => setParams(bind, presetToSI(engine, p))}
+              onClick={() => setParams(bind, applyPreset(bind, engine, p))}
             >
               {p.label}
             </button>

@@ -45,12 +45,13 @@ the temperature? Then press **Pull it out**.
     client:visible
     id="push"
     engine="piston-lab"
-    params={{ N: 120, T: 300, H: 3.405e-8, u: 20, walls: 0 }}
+    stepsPerFrame={480}
+    params={{ N: 120, T: 300, H: 34.05, u: 20, walls: 0 }}
     controls={['H', 'u', 'walls', 'Tw', 'N']}
     presets={[
-      { label: 'Push the piston in', values: { H: 1.7025e-8 } },
-      { label: 'Pull it out', values: { H: 3.405e-8 } },
-      { label: 'Hot walls, piston still', values: { walls: 1, Tw: 600 } },
+      { label: 'Push the piston in', values: { H: 17.025 } },
+      { label: 'Pull it out', values: { H: 34.05 } },
+      { label: 'Hot walls, piston still', values: { walls: 1, Tw: 600 }, hold: { H: 'Y' } },
       { label: 'Insulating walls', values: { walls: 0 } },
     ]}
     caption="The piston glides to the height you set, at the speed you set. Colour shows each atom's energy. The ledger counts the work the piston does on the gas (W) and the heat the walls give it (Q)."

@@ -44,11 +44,12 @@ changed by the work, by the heat, or by something else?
     client:visible
     id="both"
     engine="piston-lab"
-    params={{ N: 120, T: 300, H: 3.405e-8, u: 20, walls: 1, Tw: 450 }}
+    stepsPerFrame={480}
+    params={{ N: 120, T: 300, H: 34.05, u: 20, walls: 1, Tw: 450 }}
     controls={['H', 'u', 'walls', 'Tw', 'N']}
     presets={[
-      { label: 'Push in', values: { H: 1.7025e-8 } },
-      { label: 'Pull out', values: { H: 3.405e-8 } },
+      { label: 'Push in', values: { H: 17.025 } },
+      { label: 'Pull out', values: { H: 34.05 } },
       { label: 'Hotter walls', values: { Tw: 800 } },
       { label: 'Colder walls', values: { Tw: 150 } },
     ]}

@@ -137,13 +137,14 @@ difference is left in the gas.
     client:visible
     id="roundtrip"
     engine="piston-lab"
-    params={{ N: 80, T: 300, H: 2.724e-8, u: 20, walls: 0 }}
+    stepsPerFrame={480}
+    params={{ N: 80, T: 300, H: 27.24, u: 20, walls: 0 }}
     controls={['H', 'u', 'N']}
     presets={[
-      { label: 'In, slowly', values: { H: 1.362e-8, u: 20 } },
-      { label: 'Out, slowly', values: { H: 2.724e-8, u: 20 } },
-      { label: 'In, fast', values: { H: 1.362e-8, u: 300 } },
-      { label: 'Out, fast', values: { H: 2.724e-8, u: 300 } },
+      { label: 'In, slowly', values: { H: 13.62, u: 20 } },
+      { label: 'Out, slowly', values: { H: 27.24, u: 20 } },
+      { label: 'In, fast', values: { H: 13.62, u: 300 } },
+      { label: 'Out, fast', values: { H: 27.24, u: 300 } },
     ]}
     caption="Insulated walls throughout. Compare the net work W in the ledger after a slow round trip and after a fast one."
   />
