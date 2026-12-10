@@ -69,6 +69,51 @@ main {
   margin-right: 0.3rem;
 }
 
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.pager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-width: 48%;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+  background: var(--card);
+  text-decoration: none;
+}
+.pager__link:hover,
+.pager__link:focus-visible {
+  border-color: var(--accent);
+}
+.pager__link--next {
+  margin-left: auto;
+  text-align: right;
+}
+.pager__dir {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.pager__title .num {
+  color: var(--muted);
+  margin-right: 0.2rem;
+}
+@media (max-width: 32rem) {
+  .pager {
+    flex-direction: column-reverse;
+  }
+  .pager__link {
+    max-width: none;
+    margin-left: 0;
+  }
+}
+
 .equation-card {
   background: var(--card);
   border: 1px solid var(--rule);

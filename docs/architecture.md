@@ -501,6 +501,10 @@ Pages follow a predict → observe → explain rhythm:
    links to the test source and their pass status from the last build.
 8. **Summary card.** This card is reused as the `<Recall>` widget on later
    pages.
+9. **Onward.** "Leads to" chips for the concepts that list this one as a
+   prerequisite, then a Previous / Next pager in reading order (by concept
+   number, crossing into the next unit), so every page links to the one after
+   it whatever the prerequisite graph says. Both come from the page template.
 
 Example authoring:
 
