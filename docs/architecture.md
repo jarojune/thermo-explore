@@ -216,14 +216,20 @@ thread and are fully deterministic.
 **Engines** step a state forward in time:
 
 ```ts
-export interface Engine<P, S, O extends Observables> {
+// packages/core/src/engines/engine.ts (abridged)
+export interface Engine<P extends Record<string, number>, S, O extends Observables> {
   id: string;
+  title: string;
   params: ParamSchema<P>; // drives auto-generated controls (§6.2)
   init(p: P, rng: Rng): S; // seeded → reproducible
-  step(s: S, p: P, dt: number): void; // mutates in place (hot loop, no allocation)
-  observe(s: S, p: P): O; // keyed by quantity id: { T, P, U, Q, W … }
-  actions?: Record<string, (s: S, p: P, arg?: unknown) => void>; // 'removePartition', 'movePiston'
-  snapshot?(s: S): Transferable; // render data for the UI (positions etc.)
+  timestep(p: P): number; // s, for these parameters
+  step(s: S, p: P, dt: number, rng: Rng): void; // mutates in place (hot loop, no allocation)
+  observe(s: S, p: P): O; // SI, keyed by quantity id: { T, P, U, Q, W … }
+  measure?(prev: O, next: O): Observables; // over an interval, e.g. pressure from impulse
+  reconfigure?(s: S, prev: P, next: P, rng: Rng): boolean; // false → re-init
+  cumulative?: readonly string[]; // running totals: recorded, never averaged
+  actions?: Record<string, (s: S, p: P, rng: Rng, args?: readonly number[]) => void>;
+  snapshot?(s: S): Float32Array; // render data; the buffer is transferred to the main thread
 }
 ```
 
@@ -321,8 +327,9 @@ This is the backbone of the microscopic picture.
   scales as `0.004·d·√m / √max(1, T*, T_w*)`; the runtime keeps simulated time
   per frame constant (`timeScale`, capped at 8× the steps), so a light, hot gas
   visibly moves faster than a heavy, cold one.
-- **Snapshot format** (worker → main thread, one transferable `Float64Array`):
-  a header `[L, n, T*, walls, d, m, hits, T_w*, g*]` (`SNAPSHOT_HEADER = 9`), then
+- **Snapshot format** (worker → main thread, one transferable `Float32Array`, like every
+  engine's): a header `[L, n, T*, walls, d, m, hits, T_w*, g*, attraction]`
+  (`SNAPSHOT_HEADER = 10`; Unit 4 added the last entry, §4.5), then
   `(x, y, vx, vy)` per particle, then `(x, y, Δp)` per wall hit since the last
   snapshot. Taking a snapshot consumes the hits. Decode it with
   `decodeParticleSnapshot`; the canvas turns hits into fading flashes.

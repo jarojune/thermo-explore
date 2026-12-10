@@ -6,6 +6,9 @@
  *   - toolkit (soft prerequisite) links point at Unit 0 pages
  *   - every equation id exists in the registry, every engine id is a planned engine
  *   - every registry cross-reference (derivedFrom) resolves
+ *   - docs/architecture.md agrees with the engines on snapshots: every `*_HEADER = n` it quotes
+ *     equals the exported constant, and it names no array type but the `Float32Array` every
+ *     engine's snapshot returns
  *
  * Frontmatter *shape* is validated by the Astro content schema at build time; this script
  * checks the relationships between entries. Run with `pnpm check:content`.
@@ -14,7 +17,15 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse } from 'yaml';
-import { ENGINE_IDS, getEquation, validateRegistry } from '@thermo/core';
+import * as core from '@thermo/core';
+import {
+  ENGINES,
+  ENGINE_IDS,
+  createRng,
+  defaultParams,
+  getEquation,
+  validateRegistry,
+} from '@thermo/core';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CONTENT = join(ROOT, 'apps/site/src/content/concepts');
@@ -104,6 +115,33 @@ function visit(id: string, path: string[]): void {
 for (const id of concepts.keys()) visit(id, []);
 
 problems.push(...validateRegistry());
+
+// The architecture doc against the engines' snapshot contract.
+const ARCHITECTURE = 'docs/architecture.md';
+const doc = readFileSync(join(ROOT, ARCHITECTURE), 'utf8');
+const exported = core as unknown as Record<string, unknown>;
+for (const [, name, quoted] of doc.matchAll(/`(\w+_HEADER) = (\d+)`/g)) {
+  const actual = exported[name!];
+  if (typeof actual !== 'number') problems.push(`${ARCHITECTURE}: ${name} is not exported by core`);
+  else if (actual !== Number(quoted))
+    problems.push(`${ARCHITECTURE}: says ${name} = ${quoted}, the code has ${actual}`);
+}
+for (const line of doc.split('\n')) {
+  const other = /\b(Float64|Int\d+|Uint\d+)Array\b/.exec(line);
+  if (other && /snapshot/i.test(line))
+    problems.push(`${ARCHITECTURE}: snapshots are Float32Array, not ${other[0]}: "${line.trim()}"`);
+}
+for (const [id, engine] of Object.entries(ENGINES)) {
+  const e = engine as unknown as {
+    params: Parameters<typeof defaultParams>[0];
+    init(p: unknown, rng: ReturnType<typeof createRng>): unknown;
+    snapshot?(s: unknown): unknown;
+  };
+  if (!e.snapshot) continue;
+  const snap = e.snapshot(e.init(defaultParams(e.params), createRng(1)));
+  if (!(snap instanceof Float32Array))
+    problems.push(`engine ${id}: snapshot is not a Float32Array`);
+}
 
 if (problems.length) {
   console.error(
