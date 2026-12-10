@@ -322,7 +322,7 @@ This is the backbone of the microscopic picture.
   per frame constant (`timeScale`, capped at 8× the steps), so a light, hot gas
   visibly moves faster than a heavy, cold one.
 - **Snapshot format** (worker → main thread, one transferable `Float64Array`):
-  a header `[L, n, T*, walls, d, m, hits, T_w*]` (`SNAPSHOT_HEADER = 8`), then
+  a header `[L, n, T*, walls, d, m, hits, T_w*, g*]` (`SNAPSHOT_HEADER = 9`), then
   `(x, y, vx, vy)` per particle, then `(x, y, Δp)` per wall hit since the last
   snapshot. Taking a snapshot consumes the hits. Decode it with
   `decodeParticleSnapshot`; the canvas turns hits into fading flashes.
@@ -378,13 +378,42 @@ T0_C]`; decode with `decodeNetworkSnapshot`.
   ln Ω for each part and the whole (from log-gamma, exact for any size), the deficit from the
   most probable macrostate, and each solid's temperature from its energy. Snapshot: header
   `[mode, NA, NB, q, qA, NL, mostProbable, 0]`, then the quanta per oscillator (or each ball's
-  urn, 0 = left); decode with `decodeQuantaSnapshot`.
+  urn, 0 = left); decode with `decodeQuantaSnapshot`. With a small A against a big B (up to
+  1000 oscillators) the histogram of q_A is the canonical distribution of 3.1, which the view
+  overlays with `boltzmann` (and plots on a log axis with `log`).
 - **Process Explorer and Cycle Builder** are not stepped engines: they evaluate the analytic
   ideal-gas model (`models/ideal-gas-process.ts`) in the browser. A path is a list of legs
   (isochoric, isobaric, isothermal, adiabatic) given by their final T or V; `applyStep` and
   `buildPath` turn them into states with Q, W, ΔU and ΔS per leg. The cycles (Carnot, Otto,
   Diesel, Brayton, Stirling with optional regenerator) are built the same way, and
   `reverseCycle` runs one backwards as a refrigerator or heat pump.
+
+### 4.4 Unit 3 engines and widgets (Phase 3)
+
+- **Monte Carlo** (`monte-carlo`). An L × L square lattice (8–128, periodic edges) of spins
+  s = ±1 with energy E = −J Σ⟨ij⟩ s_i s_j − h Σ s_i (`model` ising) or −h Σ s_i alone
+  (`model` paramagnet), at temperature `kT` (in units of J). One step is one sweep: N
+  attempts, each picking a random site and flipping it with the Metropolis probability
+  min(1, e^{−ΔE/k_BT}), read from a table of the ten possible (spin, neighbour-sum) cases.
+  E and M are updated incrementally. `start` is random or all up; actions `allUp`,
+  `randomize`, `flipAll`. Observables: m, |m|, m², e, e², the acceptance rate and the share of
+  up spins, so running averages give C = N(⟨e²⟩ − ⟨e⟩²)/(k_BT)² and
+  χ = N(⟨m²⟩ − ⟨|m|⟩²)/k_BT. Changing `L` or `start` restarts; `kT` and `h` change live.
+  Snapshot: header `[L, J, kT, h, m, e, t, acceptRate]` (`MC_SNAPSHOT_HEADER = 8`), then the
+  spins; decode with `decodeMonteCarloSnapshot`. `measureAt` (equilibrate, then measure at one
+  temperature) drives the `IsingScan` widget and the Onsager tests.
+- **Particle Lab gravity.** Parameter `g` (m/s², with walls only) adds −mg to each disk's
+  acceleration and m g y to the potential energy, so the energy ledger still closes with
+  reflecting walls. The timestep treats m g L as an extra temperature so a disk falling the
+  whole box stays stable. Observable `yMean`; `DensityProfile` pools heights from snapshots.
+- **Analytic models** (`models/stat-mech.ts`, exported as `statMech`): the canonical ensemble
+  over any list of levels, two-level, oscillator, rotor, diatomic, Einstein and Debye solids,
+  the paramagnet (canonical and by exact counting), Onsager's energy and Yang's magnetization,
+  exact Ising enumeration for small lattices, and the barometric and reservoir distributions.
+  The widgets `LevelDiagramEditor`, `DiatomicCurves`, `SolidCurves` and
+  `ParamagnetExplorer` evaluate them in the browser.
+- **Statistics:** `chiSquaredTest` (Pearson, merging sparse bins) with the regularized
+  incomplete gamma function `gammaQ` for its p-value.
 
 ## 5. Concept page anatomy
 

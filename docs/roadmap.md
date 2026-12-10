@@ -164,10 +164,28 @@ Particle Lab's ledger. Second: entropy production in the network and reversible 
 piston strokes; counting microstates, free expansion and mixing. Third: Einstein-solid
 freeze-out and the low-q Quanta Exchange.
 
-## Phase 3: Unit 3, statistical mechanics
+## Phase 3: Unit 3, statistical mechanics ✅ done
 
-- Monte Carlo engine (Metropolis) and level-diagram editor.
-- Concepts 3.1–3.5. Ising validated against Onsager's `T_c`.
+- **Monte Carlo** engine (3.4, 3.5) ✅: Metropolis sweeps of an Ising lattice or independent
+  spins, with a spin canvas, a magnetization gauge against the exact answer, and C and χ from
+  fluctuations. Detailed balance is a property test; a 4 × 4 lattice matches exact
+  enumeration; a 32 × 32 temperature scan matches Yang's magnetization and Onsager's energy,
+  with the peaks of C and χ within 0.2 J/k_B of `T_c`. The `IsingScan` widget repeats the scan
+  in the browser.
+- **Boltzmann distribution** (3.1) ✅: Quanta Exchange with a small solid against a large
+  reservoir, its q_A histogram tested by χ² against g(q) e^{−qε/kT}; Particle Lab gravity with a
+  density profile tested against the barometric formula.
+- **Level-diagram editor** (3.2) ✅: Z, populations, ⟨E⟩ (checked against −∂ln Z/∂β), C, S
+  and F for any levels, with two-level and oscillator closed forms.
+- **Heat-capacity curves** (3.3) ✅: diatomic gases with translation, rotation and vibration
+  switching on; Einstein against Debye with Kittel's Debye temperatures and the T³ law.
+- **Paramagnet explorer** (3.4) ✅: exact S(U) and T(U) with negative temperatures; tanh
+  against Curie's law.
+- Concepts 3.1–3.5 published, with 14 registry equations and 10 exercises for Unit 3.
+
+**Exit:** the Boltzmann factor is derived from counting and seen emerging in two simulations;
+Z gives every thermodynamic quantity; the Ising model's phase transition is reproduced by
+sampling and checked against Onsager. ✅
 
 ## Phase 4: Unit 4, potentials and phases
 

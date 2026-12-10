@@ -1,0 +1,97 @@
+---
+id: equipartition-and-freeze-out
+number: '3.3'
+title: 'Equipartition and its failure'
+unit: 3
+summary: "Classically every quadratic term in the energy holds ½k_BT on average. Quantum levels break this at low temperature: a motion whose level spacing is much larger than k_BT freezes out, which is why heat capacities step with temperature and vanish at absolute zero."
+status: published
+prerequisites: [partition-function, processes-and-heat-capacities, third-law]
+equations: [equipartition-energy, einstein-heat-capacity, debye-t3-law]
+objectives:
+  - State the equipartition theorem and count quadratic degrees of freedom
+  - Explain the steps in the heat capacity of a diatomic gas from rotational and vibrational level spacings
+  - Compare the Einstein and Debye models of a solid, and use the Debye T³ law
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Equation, Exercise, DiatomicCurves, SolidCurves } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What is C_V per mole of a monatomic ideal gas, and of a diatomic one near room temperature?',
+      a: '(3/2)R for a monatomic gas; (5/2)R for a diatomic gas near room temperature.',
+      from: 'processes-and-heat-capacities',
+    },
+    {
+      q: 'How do you get the mean energy from the partition function?',
+      a: '⟨E⟩ = −∂ln Z/∂β, with β = 1/k_BT; the heat capacity is its temperature derivative.',
+      from: 'partition-function',
+    },
+  ]}
+/>
+
+## The classical rule
+
+Each term in a molecule's energy that is quadratic in a coordinate or a momentum
+(<Tex tex="\tfrac12 m v_x^2" />, <Tex tex="\tfrac12 I\omega^2" />, <Tex tex="\tfrac12 \kappa x^2" />)
+holds, on average, the same energy:
+
+<Equation client:visible id="equipartition-energy" />
+
+The reason is a Gaussian integral: with a Boltzmann weight <Tex tex="e^{-a x^2/k_BT}" />, the mean
+of <Tex tex="a x^2" /> is <Tex tex="\tfrac12 k_BT" /> whatever <Tex tex="a" /> is. A diatomic molecule
+has three translational terms, two rotational, and two vibrational (kinetic and potential), so
+classically <Tex tex="C_V = \tfrac72 N k_B" /> at every temperature. Measured, it is
+<Tex tex="\tfrac52 N k_B" /> for nitrogen at room temperature, and hydrogen gas cooled below
+about 50 K behaves like a monatomic gas, at <Tex tex="\tfrac32 N k_B" />.
+
+## Freezing out
+
+The theorem assumes the energy can take any value. Quantum mechanically, rotation and vibration
+come in levels, and a level spacing much larger than <Tex tex="k_BT" /> cannot be climbed: the
+motion sits in its ground state and contributes nothing to the heat capacity. It **switches on**
+around its characteristic temperature (<Tex tex="\theta_\text{rot}" /> for rotation,
+<Tex tex="\theta_\text{vib}" /> for vibration), and only well above it does equipartition hold.
+
+<div class="wide">
+  <DiatomicCurves client:visible />
+</div>
+
+These curves come from the partition functions of a rigid rotor (levels <Tex tex="l(l+1)\,k_B\theta_\text{rot}" />,
+degeneracy <Tex tex="2l+1" />) and a harmonic oscillator. Real hydrogen at low temperature differs:
+its two protons are identical, so the allowed rotational levels depend on the nuclear spins (ortho-
+and para-hydrogen), a subtlety the model leaves out. For every diatomic gas, vibration stays frozen
+at room temperature.
+
+## Solids: Einstein and Debye
+
+Dulong and Petit found in 1819 that most solids hold about <Tex tex="3R" /> of heat per mole per
+kelvin: three oscillators per atom, each with two quadratic terms. Diamond was the stubborn
+exception. In 1907 Einstein treated each atom as three quantum oscillators at one frequency, a
+model already seen in 2.8:
+
+<Equation client:visible id="einstein-heat-capacity" />
+
+It explained diamond, but at the lowest temperatures it falls too fast, exponentially, while
+measured heat capacities fall as <Tex tex="T^3" />. Debye (1912) saw why: the atoms do not vibrate
+independently. They carry sound waves of every wavelength down to the atomic spacing, and long
+waves have low frequencies that never freeze out. Far below the Debye temperature:
+
+<Equation client:visible id="debye-t3-law" />
+
+<div class="wide">
+  <SolidCurves client:visible />
+</div>
+
+The Debye temperatures are measured values. Choose **diamond**: at room temperature it is far
+below the Dulong–Petit value, as the measurements that puzzled the nineteenth century showed. On
+the log–log plot the Debye curve settles onto the <Tex tex="T^3" /> line, while Einstein's
+falls away exponentially.
+
+## Practice
+
+<Exercise client:visible id="diamond-heat-capacity" />
+
+<Exercise client:visible id="copper-t3" />

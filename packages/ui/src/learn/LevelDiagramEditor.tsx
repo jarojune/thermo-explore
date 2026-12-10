@@ -310,7 +310,11 @@ export function LevelDiagramEditor({
       </button>
       <div className="param-controls">
         <RangeControl
-          label={<Tex tex="k_BT" />}
+          label={
+            <>
+              Temperature <Tex tex="k_BT" />
+            </>
+          }
           value={kT}
           min={KT_MIN}
           max={KT_MAX}

@@ -34,8 +34,10 @@ export function logScale(
   s.range = range;
   s.ticks = () => {
     const out: number[] = [];
+    // 1, 2, 5 in each decade; past three decades the labels would collide, so decades only.
+    const mantissas = d1 - d0 > 3 ? [1] : [1, 2, 5];
     for (let e = Math.floor(d0); e <= Math.ceil(d1); e++) {
-      for (const m of [1, 2, 5]) {
+      for (const m of mantissas) {
         const v = m * 10 ** e;
         if (v >= domain[0] * (1 - 1e-9) && v <= domain[1] * (1 + 1e-9)) out.push(v);
       }

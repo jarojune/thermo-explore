@@ -111,7 +111,7 @@ export function ParamagnetExplorer({ N: N0 = 100, Nup: up0 = 70 }: ParamagnetExp
             hi={[T_CLIP, T_CLIP]}
             className="paramagnet-negative"
           />
-          <HLine y={0} />
+          <HLine y={0} className="cv-classical" />
           <Curve
             f={(x) => {
               const k = ((1 - x) * N) / 2;
@@ -172,7 +172,11 @@ function CurieLaw() {
       </Plot>
       <div className="param-controls">
         <RangeControl
-          label={<Tex tex="\mu B/k_BT" />}
+          label={
+            <>
+              Field over temperature <Tex tex="\mu B/k_BT" />
+            </>
+          }
           value={x}
           min={0.01}
           max={3}

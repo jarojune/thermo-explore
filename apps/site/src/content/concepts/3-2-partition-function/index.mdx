@@ -1,0 +1,101 @@
+---
+id: partition-function
+number: '3.2'
+title: 'The partition function'
+unit: 3
+summary: "Summing the Boltzmann factors of every state gives the partition function Z. Everything thermodynamic follows from it by differentiation — the mean energy, the heat capacity, the free energy and the entropy."
+status: published
+prerequisites: [boltzmann-distribution]
+equations: [two-level-partition-function, helmholtz-free-energy, oscillator-mean-energy]
+objectives:
+  - Build Z = Σ g e^{−E/k_BT} for a set of levels and use it to normalize the Boltzmann distribution
+  - Obtain ⟨E⟩ = −∂ln Z/∂β, F = −k_BT ln Z and S = −∂F/∂T from Z
+  - Explain the Schottky peak in the heat capacity of a system with few levels
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Equation, Exercise, LevelDiagramEditor } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'In contact with a reservoir at T, how does the probability of a state depend on its energy?',
+      a: 'In proportion to the Boltzmann factor e^{−E/k_BT}; an energy shared by g states is g times as likely.',
+      from: 'boltzmann-distribution',
+    },
+    {
+      q: 'Why does the heat capacity of an Einstein solid vanish as T → 0?',
+      a: 'Below θ_E = ε/k_B almost no oscillator can afford a quantum, so adding a little energy hardly changes anything: the quanta freeze out.',
+      from: 'third-law',
+    },
+  ]}
+/>
+
+## One sum to rule them all
+
+The probabilities of the Boltzmann distribution need a normalizing constant, the sum of the
+Boltzmann factors of every state:
+
+<Tex display tex="Z = \sum_{\text{states}} e^{-E_s/k_BT} = \sum_{\text{levels}} g_i\, e^{-E_i/k_BT}, \qquad p_i = \frac{g_i\, e^{-E_i/k_BT}}{Z}" />
+
+<Tex tex="Z" /> is called the **partition function** (in German, _Zustandssumme_: the sum over
+states). It counts, roughly, how many states are thermally accessible: at low temperature only the
+ground state contributes and <Tex tex="Z \to g_0" />; at high temperature every state contributes
+nearly 1.
+
+## Draw your own levels
+
+Drag the levels, use the arrow keys on a focused level, or type energies and degeneracies in the
+table. The bars show each level's population at the chosen temperature.
+
+<div class="wide">
+  <LevelDiagramEditor client:visible />
+</div>
+
+**Try:** with two levels, slide <Tex tex="k_BT" /> from far below the gap to far above. The upper
+level fills up towards one half, never beyond. Then give the upper level degeneracy 3: at high
+temperature it holds three quarters of the population.
+
+## Everything from Z
+
+With <Tex tex="\beta = 1/k_BT" />, the mean energy is a derivative of <Tex tex="\ln Z" />:
+
+<Tex display tex="\langle E \rangle = \sum_i E_i\, p_i = \frac{1}{Z}\sum_i g_i E_i\, e^{-\beta E_i} = -\frac{\partial \ln Z}{\partial \beta}" />
+
+The editor's readout computes <Tex tex="\langle E\rangle" /> both ways: directly from the
+populations, and by differentiating <Tex tex="\ln Z" /> numerically. They agree to every digit
+shown. The free energy and entropy follow in the same way:
+
+<Equation client:visible id="helmholtz-free-energy" />
+
+<Tex display tex="S = -\frac{\partial F}{\partial T} = \frac{\langle E\rangle - F}{T}, \qquad C = \frac{\partial \langle E\rangle}{\partial T} = \frac{\langle E^2\rangle - \langle E\rangle^2}{k_BT^2}" />
+
+The last form is worth a second look: the heat capacity measures the size of the energy
+**fluctuations**. A system that cannot fluctuate cannot absorb heat.
+
+## Two closed forms
+
+For two levels, 0 and <Tex tex="\varepsilon" />:
+
+<Equation client:visible id="two-level-partition-function" />
+
+Its heat capacity rises from zero, peaks when <Tex tex="k_BT \approx 0.42\,\varepsilon" />, and falls
+back to zero once both levels are equally filled. This **Schottky anomaly** is seen in real
+crystals containing ions with a few low-lying levels. Any system with a finite number of levels
+shows such a peak; its heat capacity vanishes at both ends.
+
+For an infinite ladder of evenly spaced levels (the quantum harmonic oscillator of 2.8), the
+geometric series sums to <Tex tex="Z = 1/(1 - e^{-\varepsilon/k_BT})" /> and
+
+<Equation client:visible id="oscillator-mean-energy" />
+
+Choose the **oscillator ladder** in the editor. The dashed curves are these closed forms. The ladder
+in the editor has only 12 rungs, so at high temperature it runs out of levels and parts company with
+the infinite ladder: its energy levels off and its heat capacity falls, as for any finite set.
+
+## Practice
+
+<Exercise client:visible id="two-level-upper" />
+
+<Exercise client:visible id="vibration-energy" />

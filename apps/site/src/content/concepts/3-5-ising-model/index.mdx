@@ -1,0 +1,143 @@
+---
+id: ising-model
+number: '3.5'
+title: 'The Ising model and phase transitions'
+unit: 3
+summary: "Let neighbouring spins prefer to agree, and below a critical temperature they line up on their own, with no field at all. The Ising model is the simplest system with a phase transition, and Monte Carlo sampling reproduces Onsager's exact solution."
+status: published
+prerequisites: [paramagnet-and-negative-temperature]
+equations: [ising-critical-temperature, ising-spontaneous-magnetization]
+engines: [monte-carlo]
+objectives:
+  - Write the Ising energy and explain the competition between energy and entropy that sets T_c
+  - Explain how the Metropolis algorithm samples the Boltzmann distribution through detailed balance
+  - Recognize the signatures of a continuous phase transition in m, C and χ
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise, IsingScan } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'Do independent spins in zero field have any magnetization?',
+      a: 'No: M = Nμ tanh(μB/k_BT) vanishes at B = 0 at every temperature.',
+      from: 'paramagnet-and-negative-temperature',
+    },
+    {
+      q: 'What does the heat capacity measure, in terms of fluctuations?',
+      a: 'C = (⟨E²⟩ − ⟨E⟩²)/(k_BT²): the size of the energy fluctuations.',
+      from: 'partition-function',
+    },
+  ]}
+/>
+
+## Spins that talk to each other
+
+Give each spin <Tex tex="s_i = \pm 1" /> an energy that depends on its four neighbours:
+
+<Tex display tex="E = -J \sum_{\langle ij \rangle} s_i s_j - h \sum_i s_i" />
+
+The first sum runs over neighbouring pairs: each pair that agrees lowers the energy by
+<Tex tex="J" />, each pair that disagrees raises it by <Tex tex="J" />. Iron's magnetism comes from an
+interaction of this kind between electron spins (Ising's version is the simplest caricature of it).
+
+**Predict:** with no field (<Tex tex="h = 0" />), will the spins line up at any temperature?
+
+<div class="wide">
+<Sim
+  client:visible
+  id="ising"
+  engine="monte-carlo"
+  stepsPerFrame={2}
+  params={{ model: 1, L: 64, kT: 2, h: 0, start: 0 }}
+  controls={['kT', 'h', 'L', 'start']}
+  actions={[
+    { name: 'randomize', label: 'Randomize' },
+    { name: 'allUp', label: 'All up' },
+    { name: 'flipAll', label: 'Flip every spin' },
+  ]}
+  presets={[
+    { label: 'Cold: k_BT = 1.5 J', values: { kT: 1.5, h: 0 } },
+    { label: 'Critical: k_BT = 2.27 J', values: { kT: 2.27, h: 0 } },
+    { label: 'Hot: k_BT = 3.5 J', values: { kT: 3.5, h: 0 } },
+    { label: 'Small field, cold', values: { kT: 1.5, h: 0.1 } },
+  ]}
+  caption="A 64 × 64 Ising lattice with periodic edges. The readouts compare running averages with Onsager's and Yang's exact results for an infinite lattice."
+/>
+</div>
+
+<TimeSeries
+  client:visible
+  bind="ising"
+  series={[{ key: 'm', label: 'magnetization per spin m' }]}
+  unit="1"
+  yLabel="m"
+  title="Magnetization per spin"
+  timeUnit="s"
+  timeLabel="sweeps"
+/>
+
+Starting from a random state at <Tex tex="k_BT = 2J" />, domains of each colour grow and merge
+until one wins: the lattice **magnetizes spontaneously**, with no field to tell it which way. Which
+way it goes is chance. At <Tex tex="k_BT = 3.5J" /> the domains stay small and come and go, and the
+magnetization hovers around zero.
+
+## Energy against entropy
+
+The free energy <Tex tex="F = U - TS" /> decides. Lined-up spins have the lowest energy; disordered
+spins have by far the most arrangements. At low temperature the energy term wins and the spins
+order; at high temperature the entropy term wins. In two dimensions the crossover is sharp, at a
+critical temperature found exactly by Kramers and Wannier (1941):
+
+<Equation client:visible id="ising-critical-temperature" />
+
+Below it, Onsager's 1944 solution and Yang's 1952 calculation give the spontaneous magnetization of
+an infinite lattice:
+
+<Equation client:visible id="ising-spontaneous-magnetization" />
+
+It falls to zero at <Tex tex="T_c" /> as <Tex tex="(T_c - T)^{1/8}" />, so steeply that it looks
+like a cliff.
+
+## How the simulation works
+
+Visiting <Tex tex="2^{4096}" /> states of a 64 × 64 lattice is impossible, so the simulation
+**samples** them with the Metropolis algorithm (1953). Pick a spin at random and work out the
+energy change <Tex tex="\Delta E" /> if it flips:
+
+- if <Tex tex="\Delta E \le 0" />, flip it;
+- otherwise, flip it with probability <Tex tex="e^{-\Delta E/k_BT}" />.
+
+The rule satisfies **detailed balance**: in the Boltzmann distribution, the flow of probability
+from any state A to any state B equals the flow back,
+<Tex tex="P_A\, w(A\to B) = P_B\, w(B\to A)" />. Run long enough, the lattice visits each state in
+proportion to its Boltzmann factor, without the partition function ever being computed. The tests
+check detailed balance for randomly drawn configurations, fields and temperatures, and check a 4 × 4
+lattice against an exact sum over all 65 536 of its states.
+
+## A temperature scan
+
+Heat one lattice from <Tex tex="k_BT = J" /> to <Tex tex="4J" />, measuring at each step:
+
+<div class="wide">
+  <IsingScan client:visible />
+</div>
+
+The magnetization follows Yang's curve until close to <Tex tex="T_c" />, then collapses. The heat
+capacity, measured from energy fluctuations, peaks at <Tex tex="T_c" />, where the exact
+infinite-lattice result diverges logarithmically. A finite lattice smooths both: domains cannot grow
+larger than the lattice, so the magnetization keeps a tail above <Tex tex="T_c" />, and the peak is
+finite. Larger lattices sharpen the transition. The automated tests run a 32 × 32 scan and require
+the magnetization and energy to match Onsager and Yang, and the peaks of <Tex tex="C" /> and the
+susceptibility <Tex tex="\chi" /> to fall within <Tex tex="0.2J" /> of <Tex tex="T_c" />.
+
+The same mathematics describes a liquid and its vapour near their critical point, and alloys
+ordering on cooling. Unit 4 returns to phase transitions.
+
+## Practice
+
+<Exercise client:visible id="ising-tc" />
+
+<Exercise client:visible id="ising-order" />

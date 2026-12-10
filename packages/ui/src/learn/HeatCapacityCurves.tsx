@@ -130,7 +130,11 @@ export function DiatomicCurves({ gas: gas0 = 'H2', T: T0 = 300 }: DiatomicCurves
       </p>
       <div className="param-controls">
         <RangeControl
-          label={<Tex tex="T" />}
+          label={
+            <>
+              Temperature <Tex tex="T" />
+            </>
+          }
           value={T}
           min={domain[0]}
           max={domain[1]}
@@ -140,7 +144,11 @@ export function DiatomicCurves({ gas: gas0 = 'H2', T: T0 = 300 }: DiatomicCurves
           testId="cv-T"
         />
         <RangeControl
-          label={<Tex tex="\theta_\text{rot}" />}
+          label={
+            <>
+              Rotation <Tex tex="\theta_\text{rot}" />
+            </>
+          }
           value={thetaRot}
           min={1}
           max={200}
@@ -152,7 +160,11 @@ export function DiatomicCurves({ gas: gas0 = 'H2', T: T0 = 300 }: DiatomicCurves
           }}
         />
         <RangeControl
-          label={<Tex tex="\theta_\text{vib}" />}
+          label={
+            <>
+              Vibration <Tex tex="\theta_\text{vib}" />
+            </>
+          }
           value={thetaVib}
           min={200}
           max={10000}

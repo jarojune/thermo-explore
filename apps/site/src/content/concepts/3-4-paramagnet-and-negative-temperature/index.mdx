@@ -1,0 +1,122 @@
+---
+id: paramagnet-and-negative-temperature
+number: '3.4'
+title: 'The two-state paramagnet and negative temperature'
+unit: 3
+summary: "Spins in a magnetic field are the simplest system with a ceiling on its energy. Their magnetization follows tanh(μB/k_BT) and Curie's 1/T law; and because the entropy falls when the energy nears the ceiling, temperatures there are negative — hotter than infinite."
+status: published
+prerequisites: [partition-function, entropy-as-counting]
+equations: [spin-population-ratio, paramagnet-magnetization, curie-law]
+engines: [monte-carlo]
+objectives:
+  - Derive M = Nμ tanh(μB/k_BT) from the Boltzmann factor of a single spin
+  - Recover Curie's law M ∝ B/T when μB ≪ k_BT
+  - Use 1/T = ∂S/∂U with exact counting to explain negative temperature
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, Equation, Exercise, ParamagnetExplorer } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'How is temperature defined from entropy?',
+      a: '1/T = ∂S/∂U: the rate at which entropy grows as energy is added (at fixed volume and particle number).',
+      from: 'entropy-as-counting',
+    },
+    {
+      q: 'What is the partition function of a system with two non-degenerate levels 0 and ε?',
+      a: 'Z = 1 + e^{−ε/k_BT}.',
+      from: 'partition-function',
+    },
+  ]}
+/>
+
+## Watch first
+
+Each square is a magnetic moment <Tex tex="\mu" /> that can point along a field <Tex tex="B" />
+(dark) or against it (light), with energies <Tex tex="\mp\mu B" />. The spins ignore each other;
+each is flipped by the heat bath with the Metropolis rule of 3.5. Energies are in an arbitrary unit
+<Tex tex="J" />, with <Tex tex="h = \mu B/J" />.
+
+**Predict:** if you double the temperature, does the magnetization halve?
+
+<div class="wide">
+<Sim
+  client:visible
+  id="spins"
+  engine="monte-carlo"
+  stepsPerFrame={2}
+  params={{ model: 0, L: 64, kT: 2, h: 1, start: 0 }}
+  controls={['kT', 'h', 'L']}
+  actions={[
+    { name: 'flipAll', label: 'Flip every spin' },
+    { name: 'randomize', label: 'Randomize' },
+  ]}
+  presets={[
+    { label: 'Weak field: h/k_BT = 0.25', values: { kT: 4, h: 1 } },
+    { label: 'Moderate: h/k_BT = 0.5', values: { kT: 2, h: 1 } },
+    { label: 'Strong: h/k_BT = 2', values: { kT: 0.5, h: 1 } },
+  ]}
+  caption="Independent spins in a field at temperature T. The gauge marks the exact answer, tanh(h/k_BT)."
+/>
+</div>
+
+## One spin at a time
+
+A single spin has two states, so its Boltzmann factors give the odds of pointing along the field
+rather than against it:
+
+<Equation client:visible id="spin-population-ratio" />
+
+Averaging <Tex tex="\pm\mu" /> with those odds, for <Tex tex="N" /> independent spins:
+
+<Equation client:visible id="paramagnet-magnetization" />
+
+When the field is weak or the temperature high, <Tex tex="\tanh x \approx x" />, and the
+magnetization is proportional to <Tex tex="B/T" />:
+
+<Equation client:visible id="curie-law" />
+
+That is **Curie's law** (Pierre Curie, 1895), obeyed by many paramagnetic salts at room temperature.
+At low temperature or in strong fields every spin lines up, the magnetization saturates at
+<Tex tex="N\mu" />, and Curie's law fails. The last plot in the explorer below shows both.
+
+## Counting the states exactly
+
+Now count. With <Tex tex="N_\uparrow" /> spins along the field, the energy is
+<Tex tex="U = -\mu B (N_\uparrow - N_\downarrow)" /> and the multiplicity is
+<Tex tex="\Omega = \binom{N}{N_\uparrow}" />. The temperature is the slope of the entropy,
+<Tex tex="1/T = \partial S/\partial U" />.
+
+<div class="wide">
+  <ParamagnetExplorer client:visible />
+</div>
+
+Start with most spins along the field (low energy). Adding energy flips a spin against the field,
+which opens up more arrangements: the slope is positive and so is <Tex tex="T" />. At
+<Tex tex="N_\uparrow = N/2" /> the entropy reaches its peak and the slope is zero, so
+<Tex tex="T" /> is infinite. Past the peak, adding energy **reduces** the number of arrangements: the
+slope is negative, and so is the temperature.
+
+## Hotter than infinity
+
+Negative temperature is not colder than zero. Put a negative-temperature spin system in contact with
+anything at a positive temperature: energy flows out of the spins, because that raises the entropy of
+both. Energy always flows from negative to positive temperatures, so negative temperatures are the
+hottest of all. On the scale of <Tex tex="-1/T" />, temperatures run in order from
+<Tex tex="+0" /> (coldest) through <Tex tex="\pm\infty" /> to <Tex tex="-0" /> (hottest).
+
+It needs a system whose energy has a **ceiling**. A gas has none, since its molecules can always
+move faster, so a gas can never have a negative temperature. Nuclear spins in a crystal can: Purcell
+and Pound created the first negative-temperature state in 1951 by reversing a magnetic field faster
+than the spins could follow. Press **Flip every spin** in the simulation above for the same trick:
+the lattice is briefly at a negative temperature, then gives its energy to the heat bath and relaxes
+back.
+
+## Practice
+
+<Exercise client:visible id="spin-alignment" />
+
+<Exercise client:visible id="spin-temperature" />

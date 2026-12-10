@@ -23,6 +23,11 @@ const PAGES = [
   '/concepts/entropy-as-counting/',
   '/concepts/heat-engines/',
   '/concepts/third-law/',
+  '/concepts/boltzmann-distribution/',
+  '/concepts/partition-function/',
+  '/concepts/equipartition-and-freeze-out/',
+  '/concepts/paramagnet-and-negative-temperature/',
+  '/concepts/ising-model/',
 ];
 
 for (const path of PAGES) {

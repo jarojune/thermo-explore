@@ -18,9 +18,9 @@ engines and instruments, so the site grows as one connected whole.
 
 ## Status
 
-Phases 0, 1 and 2 are complete: Unit 0 (the toolkit), Unit 1 (matter in motion) and Unit 2
-(the laws of thermodynamics) are published, seventeen concept pages from "what is a system?"
-to the third law.
+Phases 0 to 3 are complete: Unit 0 (the toolkit), Unit 1 (matter in motion), Unit 2 (the
+laws of thermodynamics) and Unit 3 (statistical mechanics) are published, twenty-two concept
+pages from "what is a system?" to the Ising model.
 
 - **Particle Lab v1.** A 2D molecular-dynamics gas runs in a Web Worker: reflecting, thermal
   or periodic walls; adjustable mass and size (helium to xenon); actions that disturb the gas;
@@ -32,6 +32,11 @@ to the third law.
   an entropy meter, a Quanta Exchange of Einstein solids and the Ehrenfest urn, a Process
   Explorer on P–V and T–S diagrams, and a Cycle Builder with Sankey diagrams and the Carnot
   bound.
+- **Statistical mechanics.** A Monte Carlo spin lattice (Ising model and paramagnet) checked
+  against Onsager's exact solution, the Boltzmann distribution emerging from a reservoir and in
+  an atmosphere under gravity, a level-diagram editor for the partition function, heat-capacity
+  curves (diatomic gases, Einstein and Debye solids) and a paramagnet explorer that reaches
+  negative temperatures.
 - **Theory against measurement.** Live equations compare their prediction with the
   simulation's measurement: pressure from ⟨v_x²⟩, equipartition against the wall temperature,
   the ideal gas law with its excluded-area correction.
@@ -40,11 +45,12 @@ to the third law.
   registry; parametrized exercises with unit-aware answer checking.
 - **Learning aids.** Recall questions, Verified panels listing the CI tests behind each page's
   claims, and a concept map that tracks what you have marked as understood.
-- **Tests.** About 650 unit, property, statistical and component tests, including a property
-  test for each law, plus Playwright and axe checks on every page.
+- **Tests.** About 830 unit, property, statistical and component tests, including a property
+  test for each law, χ² and Onsager checks on the simulations, plus Playwright and axe checks
+  on every page.
 
 Measurements and decisions are in [`docs/spikes/phase0.md`](docs/spikes/phase0.md) and
-[`docs/spikes/phase1.md`](docs/spikes/phase1.md). Next is Phase 3, Unit 3: statistical mechanics. See
+[`docs/spikes/phase1.md`](docs/spikes/phase1.md). Next is Phase 4, Unit 4: potentials and phases. See
 [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Quick start

@@ -1,0 +1,146 @@
+---
+id: boltzmann-distribution
+number: '3.1'
+title: 'The Boltzmann distribution'
+unit: 3
+summary: "A small system in contact with a large one at temperature T is found in a state of energy E with probability proportional to e^{−E/k_BT}. The exponential is not assumed; it comes out of counting the big system's microstates."
+status: published
+prerequisites: [entropy-as-counting, maxwell-boltzmann]
+toolkit: [probability-and-distributions]
+equations: [boltzmann-factor, boltzmann-probability, barometric-formula]
+engines: [quanta-exchange, particle-lab]
+objectives:
+  - Derive the Boltzmann factor from the multiplicity of a large reservoir
+  - Explain the role of the degeneracy g(E) in P(E) ∝ g(E) e^{−E/k_BT}
+  - Use the barometric formula to relate density, height and temperature
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, Equation, Exercise, DensityProfile } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What is the temperature of an Einstein solid in terms of its multiplicity?',
+      a: '1/T = ∂S/∂U = k_B ∂ln Ω/∂U: how fast the number of microstates grows as energy is added.',
+      from: 'entropy-as-counting',
+    },
+    {
+      q: 'Which speeds are most common in a 2D gas at temperature T?',
+      a: 'The Maxwell–Boltzmann distribution peaks at v_mp = √(k_BT/m); its tail falls off as e^{−mv²/2k_BT}.',
+      from: 'maxwell-boltzmann',
+    },
+  ]}
+/>
+
+## Watch first
+
+Solid A is a single oscillator. Solid B, the reservoir, has 1000 oscillators sharing 1000 quanta.
+Quanta hop at random, every microstate of the whole equally likely, exactly as in 2.6. The histogram
+counts how often A has been seen holding 0, 1, 2, … quanta.
+
+**Predict:** is A most often found with its fair share, one quantum, or with none?
+
+<div class="wide">
+<Sim
+  client:visible
+  id="reservoir"
+  engine="quanta-exchange"
+  stepsPerFrame={500}
+  params={{ mode: 0, NA: 1, NB: 1000, q: 1000, startA: 0, contact: 1 }}
+  controls={['NA', 'NB', 'q']}
+  presets={[
+    { label: 'One oscillator', values: { NA: 1, NB: 1000, q: 1000 } },
+    { label: 'Three oscillators', values: { NA: 3, NB: 1000, q: 1000 } },
+    { label: 'Colder reservoir', values: { NA: 1, NB: 1000, q: 300 } },
+  ]}
+  view={{ boltzmann: true, log: true }}
+  caption="A small solid A against a big reservoir B. The probability axis is logarithmic, so an exponential is a straight line."
+/>
+</div>
+
+The histogram falls by the same factor at every step: on a log scale it is a straight line. Zero
+quanta is the most likely state of A, even though A's fair share is one.
+
+## Where the exponential comes from
+
+When A takes energy <Tex tex="E" /> from the reservoir, the reservoir is left with
+<Tex tex="U_R - E" />. Every microstate of the whole is equally likely, so the probability of one
+particular state of A is proportional to the number of states the reservoir can be in:
+
+<Tex display tex="P(\text{state of A}) \propto \Omega_R(U_R - E) = e^{S_R(U_R - E)/k_B}" />
+
+The reservoir is huge, so <Tex tex="E" /> is a tiny change to it and the entropy can be expanded to
+first order, with <Tex tex="\partial S_R/\partial U = 1/T" />:
+
+<Tex display tex="S_R(U_R - E) \approx S_R(U_R) - \frac{E}{T}" />
+
+so each state of A carries a factor <Tex tex="e^{-E/k_BT}" />, and two states of A whose energies
+differ by <Tex tex="\Delta E" /> differ in probability by the **Boltzmann factor**
+
+<Equation client:visible id="boltzmann-factor" />
+
+Nothing about A went into this: A could be an oscillator, an atom, a molecule, or a whole
+subsystem. All that matters is that it is small next to the reservoir, which fixes its temperature.
+
+## Counting the states at each energy
+
+A state with energy <Tex tex="E" /> has probability proportional to <Tex tex="e^{-E/k_BT}" />. If
+<Tex tex="g(E)" /> different states share that energy, the probability of finding the energy
+<Tex tex="E" /> is <Tex tex="g(E)" /> times larger. Dividing by <Tex tex="Z" />, the sum of
+<Tex tex="g\,e^{-E/k_BT}" /> over all energies, makes the probabilities add up to 1 (3.2 is about
+<Tex tex="Z" />):
+
+<Equation client:visible id="boltzmann-probability" />
+
+Choose **Three oscillators** above. Three oscillators can hold <Tex tex="q" /> quanta in
+<Tex tex="g(q) = \binom{q+2}{2}" /> ways, which grows with <Tex tex="q" /> while the Boltzmann
+factor shrinks. The product now peaks away from zero, and the histogram is no longer a straight
+line. The dashed curve is <Tex tex="g(q)\,e^{-q\varepsilon/k_BT}" />, normalized. The solid
+curve is exact counting for this finite reservoir; the two are nearly indistinguishable.
+
+The automated tests run this simulation, sample A's quanta 20 000 times, and apply a
+<Tex tex="\chi^2" /> test: the counts fit the Boltzmann distribution, and a reservoir 10% colder is
+rejected outright.
+
+## An atmosphere in a box
+
+The same factor governs where molecules are found in a gravitational field. A molecule at height
+<Tex tex="h" /> has extra energy <Tex tex="mgh" />, so the number density, and with it the pressure of
+an isothermal atmosphere, falls off as
+
+<Equation client:visible id="barometric-formula" />
+
+The scale height <Tex tex="k_BT/mg" /> is about 8 km for air at room temperature. The Particle Lab
+box is only 24 nm tall, so below gravity is turned up by about <Tex tex="10^{12}" /> to make
+the box two scale heights tall. The walls are kept at 300 K so the gas stays at one temperature.
+
+<div class="wide">
+<Sim
+  client:visible
+  id="atmosphere"
+  engine="particle-lab"
+  params={{ N: 100, T: 300, walls: 1, Tw: 300, g: 5.2e12 }}
+  controls={['g', 'Tw', 'm', 'N']}
+  presets={[
+    { label: 'No gravity', values: { g: 0 } },
+    { label: 'Two scale heights', values: { g: 5.2e12, Tw: 300 } },
+    { label: 'Colder: 100 K', values: { g: 5.2e12, Tw: 100 } },
+    { label: 'Heavier: xenon', values: { g: 5.2e12, m: 131.29 } },
+  ]}
+  caption="Particle Lab with gravity pulling down and thermal walls at T_w. The density profile below pools many snapshots."
+/>
+</div>
+
+<DensityProfile client:visible bind="atmosphere" />
+
+A colder gas or heavier atoms crowd to the floor; a hotter gas spreads up. Only the combination
+<Tex tex="mgh/k_BT" /> matters. The Maxwell–Boltzmann speed distribution of 1.5 is the same factor
+again, with kinetic energy in place of potential energy.
+
+## Practice
+
+<Exercise client:visible id="boltzmann-odds" />
+
+<Exercise client:visible id="mountain-pressure" />

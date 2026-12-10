@@ -158,7 +158,11 @@ export function QuantaExchangeView({ id, options = {} }: ViewProps) {
   const half = (W - 3 * pad) / 2;
   const NA = s.NA,
     NB = s.NB;
-  const wA = urn ? half : ((W - 3 * pad) * NA) / (NA + NB);
+  // In proportion to the number of oscillators, but never too thin to see (a lone oscillator
+  // against a big reservoir).
+  const wA = urn
+    ? half
+    : Math.max(70, Math.min(W - 3 * pad - 70, ((W - 3 * pad) * NA) / (NA + NB)));
   const wB = urn ? half : W - 3 * pad - wA;
 
   return (
@@ -175,7 +179,7 @@ export function QuantaExchangeView({ id, options = {} }: ViewProps) {
         ) : (
           <>
             <text x={pad} y={16} className="quanta__label">
-              A: {s.qA} quanta in {NA} oscillators
+              A: {s.qA} quanta in {NA} oscillator{NA === 1 ? '' : 's'}
             </text>
             <text x={W - pad} y={16} className="quanta__label" textAnchor="end">
               B: {s.q - s.qA} quanta in {NB}
