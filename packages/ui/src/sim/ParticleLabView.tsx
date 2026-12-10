@@ -43,7 +43,9 @@ export function ParticleLabView({ sim, id, options = {} }: ViewProps) {
   const Z = P && theory ? { mean: P.mean / theory.ideal, stderr: P.stderr / theory.ideal } : null;
   const pUnit = autoUnit(theory?.ideal ?? P?.mean ?? 1e-3, 'P2');
   const p = (x: number) => fromSI(x, pUnit);
-  const pMax = theory ? p(theory.corrected) * 1.6 : P ? p(P.mean) * 1.6 : 1;
+  // A cold, clustering gas can make the second-virial prediction small or even negative: scale
+  // the gauge to whichever of the ideal, corrected and measured pressures is largest.
+  const pMax = p(Math.max(theory?.ideal ?? 0, theory?.corrected ?? 0, P?.mean ?? 0)) * 1.6 || 1;
 
   const label =
     `Particle Lab: ${N} particles at about ${
@@ -115,11 +117,15 @@ export function ParticleLabView({ sim, id, options = {} }: ViewProps) {
             theory
               ? [
                   { value: p(theory.ideal), label: 'NkT/A', className: 'mark-ideal' },
-                  {
-                    value: p(theory.corrected),
-                    label: attraction ? '+B₂ (LJ)' : '+disk size',
-                    className: 'mark-corrected',
-                  },
+                  ...(theory.corrected > 0
+                    ? [
+                        {
+                          value: p(theory.corrected),
+                          label: attraction ? '+B₂ (LJ)' : '+disk size',
+                          className: 'mark-corrected',
+                        },
+                      ]
+                    : []),
                 ]
               : []
           }

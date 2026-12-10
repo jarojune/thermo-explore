@@ -41,7 +41,7 @@ export function LegendreExplorer({ T: T0 = 298.15 }: LegendreExplorerProps) {
       >
         <Curve f={(s) => kJ(U(s))} className="theory" />
         <Curve f={tangent} className="theory-alt" />
-        <HLine y={0} />
+        <HLine y={0} className="zero" />
         <VLine x={0} label="S = 0" row={0} />
         <Points
           data={[
@@ -72,9 +72,9 @@ export function LegendreExplorer({ T: T0 = 298.15 }: LegendreExplorerProps) {
         />
       </div>
       <p className="readout" data-testid="legendre-readout">
-        At <Tex tex="T" /> = {formatNumber(T, 4)} K the tangent touches at S = {formatNumber(S, 4)}{' '}
-        J/K, where U = {formatNumber(kJ(Ustar), 4)} kJ. Intercept: <Tex tex="F = U - TS" /> ={' '}
-        <strong>{formatNumber(kJ(F), 4)} kJ</strong>
+        At <Tex tex="T" /> = {formatNumber(T, 4)} K the tangent touches at S ={' '}
+        {formatNumber(Math.abs(S) < 1e-6 ? 0 : S, 4)} J/K, where U = {formatNumber(kJ(Ustar), 4)}{' '}
+        kJ. Intercept: <Tex tex="F = U - TS" /> = <strong>{formatNumber(kJ(F), 4)} kJ</strong>
         {F < 0 ? ' (negative: TS exceeds U).' : '.'}
       </p>
     </section>

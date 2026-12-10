@@ -187,11 +187,27 @@ freeze-out and the low-q Quanta Exchange.
 Z gives every thermodynamic quantity; the Ising model's phase transition is reproduced by
 sampling and checked against Onsager. ✅
 
-## Phase 4: Unit 4, potentials and phases
+## Phase 4: Unit 4, potentials and phases ✅ done
 
-- Lennard-Jones attraction in the Particle Lab (condensation).
-- van der Waals model with Maxwell construction; phase diagram component.
-- Concepts 4.1–4.5.
+- **Lennard-Jones attraction in the Particle Lab** (4.3, 4.4) ✅: parameter `attraction`
+  switches WCA for the full Lennard-Jones potential truncated and shifted at 2.5 d. Tests:
+  energy conservation; the measured Z = PA/(Nk_BT) below 1 under the Boyle temperature of the
+  truncated potential (≈ 170 K for argon in 2D) and above 1 over it, matching 1 + B₂N/A within
+  2 %; cold thermal walls condense the gas into clusters, which repulsion alone never does.
+- **van der Waals model** (`models/real-gas.ts`) ✅: reduced isotherms, spinodal, Maxwell's
+  equal-area construction checked against a 40-digit solution and against equal Gibbs free
+  energies, latent heat two ways, the exponent β = ½, Clausius–Clapeyron against the slope of
+  the coexistence curve; SI constants for six gases; the Lennard-Jones B₂ in 2D and 3D against
+  mpmath; a van der Waals fluid with all four potentials and numerical Maxwell relations
+  (property-tested); a numerical Legendre transform.
+- **Widgets** ✅: `LegendreExplorer` and `PotentialChooser` (4.1), `MaxwellRelations` with the
+  thermodynamic square (4.2), `VdwExplorer` with the equal-area slider (4.3, 4.4),
+  `PhaseDiagram` with the P–T curve, the Clausius–Clapeyron tangent and crossing G(T) (4.5).
+- Concepts 4.1–4.5 published, with 12 registry equations and 10 exercises for Unit 4.
+
+**Exit:** the potentials are reached by Legendre transforms and the Maxwell relations checked
+numerically; a simulated gas with attraction deviates from ideal with the sign B₂ predicts and
+condenses when cooled; the liquid–vapour transition follows from equal Gibbs free energies. ✅
 
 ## Phase 5: Unit 5, heat transfer and radiation
 

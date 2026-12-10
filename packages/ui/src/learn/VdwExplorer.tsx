@@ -62,7 +62,7 @@ export function VdwExplorer({ t: t0 = 0.9, substance: sub0 = 'CO2' }: VdwExplore
   // Trial pressure range: where the line cuts the loop three times.
   const lo = sp ? Math.max(sp.pMin, 0) + 1e-6 : 0;
   const hi = sp ? sp.pMax - 1e-6 : 0;
-  const pLine = co ? Math.min(hi, Math.max(lo, trial ?? co.p * 1.15)) : null;
+  const pLine = co ? Math.min(hi, Math.max(lo, trial ?? co.p + 0.5 * (hi - co.p))) : null;
   const roots = pLine !== null ? realGas.reducedVolumes(pLine, t) : [];
   const three = roots.length === 3;
   const [v1, v2, v3] = three ? (roots as [number, number, number]) : [0, 0, 0];
@@ -98,7 +98,7 @@ export function VdwExplorer({ t: t0 = 0.9, substance: sub0 = 'CO2' }: VdwExplore
         )}
         <Curve f={(x) => (8 * t) / (3 * x)} className="ideal-dashed" />
         <Curve f={(x) => realGas.reducedPressure(x, t)} samples={300} className="theory" />
-        <HLine y={0} />
+        <HLine y={0} className="zero" />
         {co && (
           <HLine y={co.p} label="saturation" className="vdw-sat" labelPosition="below-start" />
         )}

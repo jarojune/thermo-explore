@@ -415,6 +415,29 @@ T0_C]`; decode with `decodeNetworkSnapshot`.
 - **Statistics:** `chiSquaredTest` (Pearson, merging sparse bins) with the regularized
   incomplete gamma function `gammaQ` for its p-value.
 
+### 4.5 Unit 4 models and widgets (Phase 4)
+
+- **Particle Lab attraction.** Parameter `attraction` (0 or 1, default 0 so Unit 1 is
+  unchanged) replaces the WCA pair potential with Lennard-Jones truncated at `LJ_CUTOFF` = 2.5 d
+  and shifted to zero there. The cell list is sized from the cutoff, so each step stays O(N).
+  Switching it mid-run keeps the velocities and recomputes forces. It is carried in the
+  observables and as the tenth snapshot header entry (`SNAPSHOT_HEADER = 10`).
+  `particleLabPressureTheory({ …, attraction: true })` uses the truncated-LJ B₂, and the view's
+  `compressibility` option shows Z = PA/(Nk_BT) beside that prediction.
+- **Real-gas models** (`models/real-gas.ts`, exported as `realGas`). Reduced van der Waals:
+  `reducedPressure`, `reducedVolumes` (the three roots are bracketed between the spinodal
+  points, because the cubic is badly conditioned at low pressure), `spinodal`, `coexistence`
+  (Brent on the equal-area condition, cached), `saturationTemperature`, `reducedGibbs`,
+  `reducedEntropy`, `isobarPhases`. SI: `SUBSTANCES` (CRC a and b, NIST critical points),
+  `vdwPressure`, `vdwCritical`, `vdwMolarVolumes`, `vdwSecondVirial`. Lennard-Jones:
+  `ljPotential`, `ljSecondVirial` (2D or 3D, optionally truncated), `ljBoyleTemperature`. A
+  one-mole fluid model `{ a, b, c_V }` with `potentials` (U, H, F, G) and `maxwellRelations`
+  (each side by independent finite differences), and `legendre` (golden-section minimization
+  of f(x) − px). `numerics/roots` gained `cubicRealRoots`.
+- **Widgets:** `LegendreExplorer`, `PotentialChooser`, `MaxwellRelations` (with
+  `ThermodynamicSquare`), `VdwExplorer`, `PhaseDiagram`. All evaluate the models in the
+  browser; component tests check their readouts against the models.
+
 ## 5. Concept page anatomy
 
 Each concept lives in a folder:

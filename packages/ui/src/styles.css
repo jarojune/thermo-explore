@@ -1339,3 +1339,7 @@ fieldset.choice-row legend {
   font-size: 15px;
   font-style: italic;
 }
+.plot-ref.zero line {
+  stroke: var(--muted);
+  stroke-width: 1;
+}

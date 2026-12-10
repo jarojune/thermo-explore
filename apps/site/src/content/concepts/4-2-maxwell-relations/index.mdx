@@ -1,0 +1,84 @@
+---
+id: maxwell-relations
+number: '4.2'
+title: 'Maxwell relations'
+unit: 4
+summary: "Mixed second derivatives do not depend on the order of differentiation. Applied to the four potentials, this links quantities that are hard to measure, like how entropy changes with volume, to ones that are easy, like how pressure changes with temperature."
+status: published
+prerequisites: [legendre-transforms-and-potentials]
+equations: [helmholtz-definition]
+objectives:
+  - Derive a Maxwell relation from the equality of mixed partial derivatives of a potential
+  - Use the thermodynamic square to write all four relations and their signs
+  - Use (∂S/∂V)_T = (∂P/∂T)_V to find an entropy change from an equation of state
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Exercise, MaxwellRelations } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What is the differential of the Helmholtz free energy?',
+      a: 'dF = −S dT − P dV, so S = −(∂F/∂T)_V and P = −(∂F/∂V)_T.',
+      from: 'legendre-transforms-and-potentials',
+    },
+    {
+      q: 'How did the entropy of an ideal gas change in an isothermal expansion?',
+      a: 'ΔS = nR ln(V₂/V₁).',
+      from: 'entropy-and-irreversibility',
+    },
+  ]}
+/>
+
+## Order does not matter
+
+From <Tex tex="dF = -S\,dT - P\,dV" />, the entropy and the pressure are both first derivatives of
+one function:
+
+<Tex display tex="S = -\Big(\frac{\partial F}{\partial T}\Big)_V, \qquad P = -\Big(\frac{\partial F}{\partial V}\Big)_T." />
+
+Differentiate the first by <Tex tex="V" /> and the second by <Tex tex="T" />. Both give the mixed
+second derivative <Tex tex="\partial^2 F/\partial T\,\partial V" />, which does not depend on the order
+(for any smooth function). So
+
+<Tex display tex="\Big(\frac{\partial S}{\partial V}\Big)_T = \Big(\frac{\partial P}{\partial T}\Big)_V." />
+
+The left side is hard to measure: nobody has an entropy meter. The right side is easy: heat a sealed
+container and watch the pressure gauge. This is a **Maxwell relation**. Each of the four potentials
+gives one.
+
+## The thermodynamic square
+
+The relations are easy to get wrong, so they come with a mnemonic. Each potential sits on an edge
+between its natural variables: <Tex tex="U(S, V)" />, <Tex tex="F(T, V)" />, <Tex tex="G(T, P)" />,
+<Tex tex="H(S, P)" />. The diagonal arrows give the signs. Below the square, the widget computes both
+sides of every relation for a model fluid by separate finite differences of its own <Tex tex="S" />,
+<Tex tex="P" />, <Tex tex="T" /> and <Tex tex="V" />. They agree.
+
+**Predict:** for the van der Waals fluid (Unit 4.3), does the attraction <Tex tex="a" /> change
+<Tex tex="(\partial S/\partial V)_T" />?
+
+<div class="wide">
+  <MaxwellRelations client:visible />
+</div>
+
+For the van der Waals equation <Tex tex="P = RT/(V_m - b) - a/V_m^2" />, the attraction term does
+not depend on temperature, so <Tex tex="(\partial P/\partial T)_V = R/(V_m - b)" />. The entropy
+grows with volume exactly as for an ideal gas whose free volume is <Tex tex="V_m - b" />: attraction
+changes the energy, not the count of arrangements.
+
+The automated tests run the same check on randomly drawn states of the ideal gas and of argon,
+and compare each side with the exact derivative where one exists.
+
+## A use
+
+Integrating <Tex tex="(\partial S/\partial V)_T = R/(V_m - b)" /> gives the entropy change of a real
+gas in an isothermal expansion without ever measuring heat:
+
+<Tex display tex="\Delta S = nR \ln\frac{V_2 - nb}{V_1 - nb}." />
+
+## Practice
+
+<Exercise client:visible id="vdw-expansion-entropy" />

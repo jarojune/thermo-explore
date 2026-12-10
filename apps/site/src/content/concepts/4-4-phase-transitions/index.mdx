@@ -1,0 +1,106 @@
+---
+id: phase-transitions
+number: '4.4'
+title: 'Liquid and vapour: phase transitions'
+unit: 4
+summary: "Below the critical temperature a van der Waals isotherm loops, and the fluid instead splits into liquid and vapour at one pressure. Maxwell's equal-area rule finds that pressure: it is where the two phases have the same Gibbs free energy. Cooling attracting atoms in the Particle Lab makes them condense."
+status: published
+prerequisites: [real-gases, ising-model]
+equations: [gibbs-free-energy]
+engines: [particle-lab]
+objectives:
+  - Explain why part of a van der Waals loop is unstable and what replaces it
+  - Apply Maxwell's equal-area construction and relate it to equal Gibbs free energies
+  - Connect the latent heat to the entropy jump, L = TΔS
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, Exercise, VdwExplorer } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What happens to a van der Waals isotherm below the critical temperature?',
+      a: 'It develops a loop: over part of it the pressure rises as the volume grows.',
+      from: 'real-gases',
+    },
+    {
+      q: 'Which potential is a minimum at fixed temperature and pressure?',
+      a: 'The Gibbs free energy G = H − TS.',
+      from: 'legendre-transforms-and-potentials',
+    },
+  ]}
+/>
+
+## Condensation in the Particle Lab
+
+Start with an attracting gas at room temperature, then cool the walls.
+
+**Predict:** at 40 K, what will the atoms do?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="condense"
+    engine="particle-lab"
+    params={{ N: 150, T: 300, L: 10.2, walls: 1, Tw: 300, attraction: 1 }}
+    controls={['Tw', 'attraction', 'N']}
+    view={{ toggles: false }}
+    presets={[
+      { label: 'Cool the walls: 40 K', values: { Tw: 40, attraction: 1 } },
+      { label: 'Warm them: 200 K', values: { Tw: 200, attraction: 1 } },
+      { label: 'Attraction off, 40 K', values: { Tw: 40, attraction: 0 } },
+    ]}
+    caption="Thermal walls at T_w remove heat from the gas. With attraction on, the atoms gather into droplets as they cool; the walls must also carry away the latent heat they release."
+  />
+</div>
+
+Cold atoms stick: droplets nucleate, grow and merge, surrounded by a thin vapour. The thermometer
+lags the walls while this happens, because condensing atoms release energy as they fall into each
+other's wells, the **latent heat**. Without attraction, cold atoms just slow down and stay a gas. The
+tests check both: with attraction, cold walls give many close neighbours per atom and a potential
+energy below <Tex tex="-0.5\varepsilon" /> per atom; without it, neither.
+
+## What the loop means
+
+On a van der Waals isotherm below <Tex tex="T_c" />, the middle of the loop has
+<Tex tex="(\partial P/\partial V)_T > 0" />: squeeze the fluid and its pressure drops, so it squeezes
+further. No equilibrium state can be like that. Instead the fluid separates into a dense liquid and a
+thin vapour, both at the same temperature and pressure, and the isotherm is a flat line across the
+two-phase region: compressing turns vapour into liquid at constant pressure.
+
+At what pressure? The two phases can coexist only if neither gains by turning into the other: their
+molar Gibbs free energies must be equal. Along the isotherm <Tex tex="dG = V\,dP" />, so going from
+liquid to vapour along the loop,
+<Tex display tex="G_\text{gas} - G_\text{liquid} = \int_\text{liquid}^\text{gas} V\,dP = 0." />
+
+Rewritten as an integral over <Tex tex="V" />, this says the horizontal line must cut the loop into
+**two equal areas**: Maxwell's construction (1875).
+
+<div class="wide">
+  <VdwExplorer client:visible t={0.9} />
+</div>
+
+Move the trial pressure. Above the saturation pressure the lower area wins; below it the upper one.
+They balance at one pressure only. The core library finds it by solving for equal areas, and the
+tests check it against an independent 40-digit calculation, and check separately that the liquid
+and vapour there have equal Gibbs free energies, as they must.
+
+## Latent heat
+
+Boiling at constant <Tex tex="T" /> and <Tex tex="P" /> takes in heat <Tex tex="L" /> per mole while
+<Tex tex="G" /> stays the same. With <Tex tex="\Delta G = \Delta H - T\Delta S = 0" />:
+
+<Tex display tex="L = \Delta H = T\,\Delta S." />
+
+For the van der Waals fluid <Tex tex="L = RT\ln\frac{3v_g - 1}{3v_l - 1}" />, the widget's latent heat.
+It shrinks to zero at the critical point, where liquid and vapour become the same. Near
+<Tex tex="T_c" /> the density difference vanishes as <Tex tex="(T_c - T)^{1/2}" /> in this model (the
+tests check the exponent). Real fluids, and the 2D Ising model of Unit 3, have smaller exponents
+(about 0.33 and exactly 1/8): mean-field models like van der Waals get the shape of the transition
+right but its sharpness wrong.
+
+## Practice
+
+<Exercise client:visible id="boiling-entropy" />

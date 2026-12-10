@@ -28,6 +28,11 @@ const PAGES = [
   '/concepts/equipartition-and-freeze-out/',
   '/concepts/paramagnet-and-negative-temperature/',
   '/concepts/ising-model/',
+  '/concepts/legendre-transforms-and-potentials/',
+  '/concepts/maxwell-relations/',
+  '/concepts/real-gases/',
+  '/concepts/phase-transitions/',
+  '/concepts/chemical-potential-and-phase-equilibrium/',
 ];
 
 for (const path of PAGES) {

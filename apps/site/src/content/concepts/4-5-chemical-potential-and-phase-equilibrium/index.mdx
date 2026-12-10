@@ -1,0 +1,104 @@
+---
+id: chemical-potential-and-phase-equilibrium
+number: '4.5'
+title: 'Chemical potential and phase equilibrium'
+unit: 4
+summary: "Matter flows from high chemical potential to low, as heat flows from high temperature to low. Phases coexist where their chemical potentials are equal, which traces curves on the pressure–temperature diagram whose slope the Clausius–Clapeyron equation gives."
+status: published
+prerequisites: [phase-transitions]
+equations: [chemical-potential-ideal-gas, clausius-clapeyron, clausius-clapeyron-integrated, gibbs-phase-rule]
+objectives:
+  - Define the chemical potential and state the condition for phases to coexist
+  - Derive and use the Clausius–Clapeyron equation and its integrated form
+  - Apply the Gibbs phase rule to count the degrees of freedom of coexisting phases
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Equation, Exercise, PhaseDiagram } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What condition fixes the saturation pressure on a van der Waals isotherm?',
+      a: 'Equal Gibbs free energy per mole for liquid and vapour, which is the same as equal areas in the loop.',
+      from: 'phase-transitions',
+    },
+    {
+      q: 'Which way does heat flow between two bodies in contact?',
+      a: 'From the higher temperature to the lower, until the temperatures are equal.',
+      from: 'zeroth-law',
+    },
+  ]}
+/>
+
+## The chemical potential
+
+Let particles move between two parts of a system, say liquid and vapour, at fixed
+<Tex tex="T" /> and <Tex tex="P" />. Moving <Tex tex="dN" /> from A to B changes the total Gibbs free
+energy by <Tex tex="(\mu_B - \mu_A)\,dN" />, where
+
+<Tex display tex="\mu = \Big(\frac{\partial G}{\partial N}\Big)_{T,P}" />
+
+is the **chemical potential**. <Tex tex="G" /> can only fall, so particles flow from high
+<Tex tex="\mu" /> to low, until the chemical potentials are equal. Temperature is what equalizes when
+energy is exchanged; chemical potential is what equalizes when particles are. For a pure substance
+<Tex tex="\mu" /> is just the Gibbs free energy per particle (or per mole). For an ideal gas it grows
+with the logarithm of the pressure:
+
+<Equation client:visible id="chemical-potential-ideal-gas" />
+
+## Coexistence curves
+
+Liquid and vapour coexist where <Tex tex="\mu_\text{liquid}(T, P) = \mu_\text{gas}(T, P)" />. That is
+one equation in two unknowns, so it picks out a **curve** in the P–T plane: the vapour-pressure curve.
+It ends at the critical point, beyond which there is only one fluid.
+
+**Predict:** on the right-hand plot, which phase has the lower Gibbs free energy at low temperature?
+
+<div class="wide">
+  <PhaseDiagram client:visible />
+</div>
+
+On the isobar, each phase's <Tex tex="g(T)" /> falls with slope <Tex tex="-s" />. The vapour's
+entropy is larger, so its curve falls faster and overtakes the liquid's at the boiling point. Each
+curve continues a little past the crossing, as a superheated liquid or supercooled vapour, which can
+survive for a while but is never the stable phase.
+
+## The slope of the curve
+
+Move along the coexistence curve. Both chemical potentials change, by
+<Tex tex="d\mu = -s\,dT + v\,dP" /> each, and they must stay equal, so
+<Tex tex="-s_l\,dT + v_l\,dP = -s_g\,dT + v_g\,dP" />. With <Tex tex="\Delta s = L/T" />:
+
+<Equation client:visible id="clausius-clapeyron" />
+
+The widget computes this slope from the latent heat and the volume jump alone, and compares it with
+the slope of the vapour-pressure curve found by Maxwell's construction at neighbouring temperatures.
+They agree to every digit shown. If the vapour is ideal and the liquid's volume negligible,
+<Tex tex="\Delta V_m \approx RT/P" />, and integrating gives
+
+<Equation client:visible id="clausius-clapeyron-integrated" />
+
+which is why water boils near 90 °C on a 3 km mountain, and why a pressure cooker at 2 atm reaches
+about 120 °C.
+
+## How many phases at once?
+
+With <Tex tex="C" /> components in <Tex tex="\Pi" /> phases, each phase has <Tex tex="T" />,
+<Tex tex="P" /> and <Tex tex="C - 1" /> composition variables, and equal chemical potentials impose
+<Tex tex="C(\Pi - 1)" /> conditions. What is left:
+
+<Equation client:visible id="gibbs-phase-rule" />
+
+For water alone (<Tex tex="C = 1" />): one phase fills an area of the P–T diagram (two degrees of
+freedom); two phases coexist along a line (one); three meet only at the triple point (none), which
+is why the triple point of water once defined the kelvin.
+
+## Practice
+
+<Exercise client:visible id="altitude-boiling" />
+
+<Exercise client:visible id="vapour-pressure-slope" />
+
+<Exercise client:visible id="compression-chemical-potential" />

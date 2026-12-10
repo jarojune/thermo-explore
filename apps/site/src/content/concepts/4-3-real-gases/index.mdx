@@ -1,0 +1,120 @@
+---
+id: real-gases
+number: '4.3'
+title: 'Real gases'
+unit: 4
+summary: "Molecules take up room and attract one another. The van der Waals equation adds both effects to the ideal gas law with two constants, a and b, and predicts a critical temperature above which no pressure can liquefy the gas."
+status: published
+prerequisites: [ideal-gas-law, maxwell-relations]
+equations: [van-der-waals, compressibility-factor, vdw-second-virial, vdw-critical-temperature, vdw-critical-pressure]
+engines: [particle-lab]
+objectives:
+  - Explain the physical origin of the a and b terms in the van der Waals equation
+  - Use the compressibility factor Z and the second virial coefficient to describe deviations from ideal behaviour
+  - Compute the critical point and the Boyle temperature from a and b
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, Equation, Exercise, VdwExplorer } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'Why did the Particle Lab pressure come out slightly above Nk_BT/A?',
+      a: 'The disks have a size: each excludes an area around itself, which the second virial coefficient B₂ = πd²/2 (for hard disks) accounts for.',
+      from: 'ideal-gas-law',
+    },
+    {
+      q: 'What does a positive (∂S/∂V)_T say about a gas?',
+      a: 'Its entropy rises as it expands at constant temperature; by a Maxwell relation it equals (∂P/∂T)_V.',
+      from: 'maxwell-relations',
+    },
+  ]}
+/>
+
+## Switching on attraction
+
+The Particle Lab atoms have so far only repelled each other. Real atoms also attract, weakly, at a
+distance: argon atoms one diameter and a bit apart lower their energy by about
+<Tex tex="\varepsilon \approx k_B \times 120\ \text{K}" />. The **Lennard-Jones** potential
+<Tex tex="u(r) = 4\varepsilon[(\sigma/r)^{12} - (\sigma/r)^6]" /> describes both, and the lab can use
+it (cut off at <Tex tex="2.5\sigma" />, where it has almost vanished).
+
+**Predict:** with attraction on, will the pressure on the walls be higher or lower than
+<Tex tex="Nk_BT/A" />? Does the answer depend on temperature?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="attract"
+    engine="particle-lab"
+    params={{ N: 150, T: 100, L: 20.4, walls: 2, attraction: 1 }}
+    controls={['T', 'attraction', 'N', 'L']}
+    view={{ compressibility: true, toggles: false }}
+    presets={[
+      { label: 'Cool: 100 K', values: { T: 100, attraction: 1 } },
+      { label: 'Warm: 400 K', values: { T: 400, attraction: 1 } },
+      { label: 'Attraction off, 100 K', values: { T: 100, attraction: 0 } },
+    ]}
+    caption="Particle Lab without walls (periodic edges), so the pressure comes from the virial theorem. Z = PA/(Nk_BT) compares it with the ideal gas."
+  />
+</div>
+
+At 100 K the compressibility <Tex tex="Z" /> falls below 1: atoms near the edge of a region are pulled
+back by their neighbours, so they push less. At 400 K, collisions are too fast for the gentle
+attraction to matter, and the size of the atoms wins: <Tex tex="Z > 1" />. With the attraction off,
+<Tex tex="Z" /> stays above 1 at every temperature.
+
+<Equation client:visible id="compressibility-factor" />
+
+## The van der Waals equation
+
+Van der Waals (1873) caught both effects with two constants per gas. Each mole excludes a volume
+<Tex tex="b" /> from the others, and attraction lowers the pressure by an amount proportional to the
+number of pairs, that is to <Tex tex="(n/V)^2" />:
+
+<Equation client:visible id="van-der-waals" />
+
+At low density, <Tex tex="Z \approx 1 + B_2/V_m" />, and the van der Waals second virial coefficient
+shows the competition directly:
+
+<Equation client:visible id="vdw-second-virial" />
+
+Repulsion (<Tex tex="b" />) wins above the **Boyle temperature** <Tex tex="T_B = a/(Rb)" />,
+attraction below it. The Particle Lab tests check the same sign change for the simulated gas, at the
+Boyle temperature computed from the exact second virial coefficient of the truncated Lennard-Jones
+potential (about 170 K for argon in two dimensions), and require the measured <Tex tex="Z" /> to
+match <Tex tex="1 + B_2 N/A" /> to within 2 %.
+
+## Isotherms and the critical point
+
+Plot the van der Waals isotherms in **reduced** units, dividing by the critical values. Every van der
+Waals gas then has the same curves:
+<Tex display tex="p = \frac{8t}{3v - 1} - \frac{3}{v^2}." />
+
+<div class="wide">
+  <VdwExplorer client:visible t={1.2} />
+</div>
+
+Above <Tex tex="t = 1" /> the pressure falls steadily as the volume grows. Lower the temperature and
+the curve develops a flat inflection at <Tex tex="t = 1" />, the **critical point**, then a loop. A
+loop where the pressure rises as the gas expands is unstable: the fluid splits into liquid and
+vapour. That is the subject of the next page. The critical point follows from setting the first and
+second derivatives of <Tex tex="P(V)" /> to zero:
+
+<Equation client:visible id="vdw-critical-temperature" />
+
+<Equation client:visible id="vdw-critical-pressure" />
+
+These are good to a few per cent for most gases (compare the model and measured <Tex tex="T_c" /> in
+the widget). The model's critical compressibility, <Tex tex="Z_c = 3/8" />, is less good: real gases
+have about 0.29. Van der Waals is a caricature, but one with all the right features.
+
+## Practice
+
+<Exercise client:visible id="co2-pressure" />
+
+<Exercise client:visible id="critical-temperature-from-ab" />
+
+<Exercise client:visible id="boyle-temperature" />

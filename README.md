@@ -18,9 +18,9 @@ engines and instruments, so the site grows as one connected whole.
 
 ## Status
 
-Phases 0 to 3 are complete: Unit 0 (the toolkit), Unit 1 (matter in motion), Unit 2 (the
-laws of thermodynamics) and Unit 3 (statistical mechanics) are published, twenty-two concept
-pages from "what is a system?" to the Ising model.
+Phases 0 to 4 are complete: Unit 0 (the toolkit), Unit 1 (matter in motion), Unit 2 (the
+laws of thermodynamics), Unit 3 (statistical mechanics) and Unit 4 (potentials and phases) are
+published, twenty-seven concept pages from "what is a system?" to phase diagrams.
 
 - **Particle Lab v1.** A 2D molecular-dynamics gas runs in a Web Worker: reflecting, thermal
   or periodic walls; adjustable mass and size (helium to xenon); actions that disturb the gas;
@@ -37,6 +37,10 @@ pages from "what is a system?" to the Ising model.
   an atmosphere under gravity, a level-diagram editor for the partition function, heat-capacity
   curves (diatomic gases, Einstein and Debye solids) and a paramagnet explorer that reaches
   negative temperatures.
+- **Potentials and phases.** A tangent-line Legendre transform from U to F, the four Maxwell
+  relations checked numerically, Lennard-Jones attraction in the Particle Lab (the gas falls
+  below the ideal gas law when cool and condenses at cold walls), van der Waals isotherms with
+  Maxwell's equal-area construction, and a phase diagram with the Clausius–Clapeyron slope.
 - **Theory against measurement.** Live equations compare their prediction with the
   simulation's measurement: pressure from ⟨v_x²⟩, equipartition against the wall temperature,
   the ideal gas law with its excluded-area correction.
@@ -45,7 +49,7 @@ pages from "what is a system?" to the Ising model.
   registry; parametrized exercises with unit-aware answer checking.
 - **Learning aids.** Recall questions, Verified panels listing the CI tests behind each page's
   claims, and a concept map that tracks what you have marked as understood.
-- **Tests.** About 830 unit, property, statistical and component tests, including a property
+- **Tests.** About 980 unit, property, statistical and component tests, including a property
   test for each law, χ² and Onsager checks on the simulations, plus Playwright and axe checks
   on every page.
 

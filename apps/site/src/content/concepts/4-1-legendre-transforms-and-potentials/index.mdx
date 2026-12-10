@@ -1,0 +1,103 @@
+---
+id: legendre-transforms-and-potentials
+number: '4.1'
+title: 'Thermodynamic potentials and Legendre transforms'
+unit: 4
+summary: "Internal energy is natural when entropy and volume are held fixed, but experiments hold temperature or pressure fixed. A Legendre transform swaps a variable for its slope and gives three more potentials, H, F and G, each a minimum in its own setting."
+status: published
+prerequisites: [first-law, entropy-and-irreversibility, partition-function]
+equations: [enthalpy, helmholtz-definition, gibbs-free-energy]
+objectives:
+  - Define H, F and G and name the natural variables of each potential
+  - Explain a Legendre transform as trading a variable for the slope, using the tangent construction
+  - Choose the potential that is a minimum for given constraints, and read off its differential
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Equation, Exercise, LegendreExplorer, PotentialChooser } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'Write the first law for a slow (reversible) change of a gas.',
+      a: 'dU = T dS − P dV: the heat is T dS and the work done on the gas is −P dV.',
+      from: 'entropy-and-irreversibility',
+    },
+    {
+      q: 'What did the partition function give as F?',
+      a: 'F = −k_BT ln Z, the Helmholtz free energy of a system held at fixed temperature.',
+      from: 'partition-function',
+    },
+  ]}
+/>
+
+## The wrong variables
+
+For a slow change of a simple system the first law reads
+
+<Tex display tex="dU = T\,dS - P\,dV." />
+
+So <Tex tex="U" /> is naturally a function of <Tex tex="S" /> and <Tex tex="V" />: hold both fixed
+and <Tex tex="U" /> cannot change. Its slopes are the temperature and (minus) the pressure,
+<Tex tex="T = (\partial U/\partial S)_V" /> and <Tex tex="P = -(\partial U/\partial V)_S" />.
+
+That is awkward. Nobody holds entropy fixed with a dial. A beaker on the bench is held at fixed
+**temperature** (by the room) and fixed **pressure** (by the atmosphere). We want a function of
+<Tex tex="T" /> and <Tex tex="P" /> that carries all the information <Tex tex="U(S, V)" /> does.
+
+## Trading a variable for its slope
+
+Simply writing <Tex tex="U" /> as a function of <Tex tex="T" /> loses information: many curves
+<Tex tex="U(S)" /> have the same set of slopes. The fix is to record each **tangent** line by its
+slope and where it crosses the axis. A convex curve is the envelope of its tangents, so nothing is
+lost. That is a Legendre transform.
+
+**Predict:** as the slope <Tex tex="T" /> increases, does the intercept go up or down?
+
+<div class="wide">
+  <LegendreExplorer client:visible />
+</div>
+
+The tangent of slope <Tex tex="T" /> touches where <Tex tex="\partial U/\partial S = T" />, and meets
+<Tex tex="S = 0" /> at <Tex tex="U - TS" />. That intercept is the Helmholtz free energy:
+
+<Equation client:visible id="helmholtz-definition" />
+
+The widget does not use that formula: it finds the intercept by minimizing <Tex tex="U - TS" />
+numerically over all <Tex tex="S" />, and the result agrees with the touching point. The
+minimization is the physics. The tests check that the transform undoes itself and reproduces
+<Tex tex="F = U - TS" /> for this gas.
+
+Differentiating, <Tex tex="dF = dU - T\,dS - S\,dT = -S\,dT - P\,dV" />: <Tex tex="F" /> is the
+natural function of <Tex tex="T" /> and <Tex tex="V" />. It is the same <Tex tex="F" /> that Unit 3
+found from the partition function, now reached from the other direction.
+
+## Four potentials
+
+Transforming away <Tex tex="V" /> instead (slope <Tex tex="-P" />) gives the enthalpy, and doing
+both gives the Gibbs free energy:
+
+<Equation client:visible id="enthalpy" />
+
+<Equation client:visible id="gibbs-free-energy" />
+
+Each is a minimum in equilibrium when its own natural variables are held fixed. A system in a heat
+bath at fixed volume lowers <Tex tex="F" />: it can lower its energy by giving heat to the bath, or
+raise its entropy, and <Tex tex="F = U - TS" /> weighs the two. Choose a setting:
+
+<PotentialChooser client:visible />
+
+The enthalpy is the heat at constant pressure: <Tex tex="dH = T\,dS + V\,dP" />, so at fixed
+<Tex tex="P" /> the heat taken in, <Tex tex="T\,dS" />, equals <Tex tex="dH" />. That is why
+chemists tabulate enthalpies of reaction and of vaporization.
+
+The free energies also measure **available work**. At constant temperature, the most work a system
+can deliver is the fall in <Tex tex="F" />, not the fall in <Tex tex="U" />: some energy must go to
+the bath as heat to keep the entropy books balanced.
+
+## Practice
+
+<Exercise client:visible id="gas-enthalpy" />
+
+<Exercise client:visible id="isothermal-free-energy" />
