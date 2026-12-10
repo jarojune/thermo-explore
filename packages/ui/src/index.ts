@@ -21,6 +21,7 @@ export * from './sim/QuantaExchangeView';
 export * from './sim/MonteCarloView';
 export * from './sim/PressureOverlay';
 export * from './sim/SpeedHistogram';
+export * from './sim/DensityProfile';
 export * from './sim/TimeSeries';
 export * from './learn/IsothermExplorer';
 export * from './learn/Calculator';

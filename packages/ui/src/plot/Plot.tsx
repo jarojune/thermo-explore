@@ -280,7 +280,8 @@ export function Bars({
   className?: string;
 }) {
   const { x, y } = usePlot();
-  const base = y(Math.max(y.domain[0], 0));
+  // On a log axis the bars stand on the bottom of the plot (there is no zero).
+  const base = y(y.log ? y.domain[0] : Math.max(y.domain[0], 0));
   let d = '';
   for (let i = 0; i < heights.length; i++) {
     const h = heights[i]!;

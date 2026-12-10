@@ -430,6 +430,10 @@ select {
 .plot-line.theory {
   stroke: var(--color-theory);
 }
+.plot-line.theory-alt {
+  stroke: var(--color-theory-alt);
+  stroke-dasharray: 6 4;
+}
 .plot-line.series-0 {
   stroke: var(--color-measured);
 }

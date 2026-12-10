@@ -4,7 +4,13 @@
  * the macrostates visited so far against the exact counting prediction, and the entropy
  * bookkeeping S = k_B ln Ω.
  *
- * Options (from <Sim view={…}>): histogram (default true), entropy (default true).
+ * Reservoir use (curriculum 3.1): with a small solid A against a big solid B, the histogram of
+ * q_A is the canonical distribution, and option `boltzmann` overlays the Boltzmann prediction
+ * P(q_A) = g(q_A) e^{−q_A ε/k_BT} / Z at the reservoir's temperature; option `log` plots the
+ * probabilities on a log scale, where the Boltzmann factor is a straight line.
+ *
+ * Options (from <Sim view={…}>): histogram (default true), entropy (default true),
+ * boltzmann (default false), log (default false).
  */
 
 import { useRef } from 'react';
@@ -13,6 +19,7 @@ import {
   decodeQuantaSnapshot,
   einsteinSolid,
   lnBinomial,
+  statMech,
   type QuantaSnapshot,
 } from '@thermo/core';
 import { simChannel } from '@thermo/runtime';
@@ -135,6 +142,10 @@ export function QuantaExchangeView({ id, options = {} }: ViewProps) {
     tally.current.total++;
   }
   const { counts, total, exact } = tally.current;
+  // The Boltzmann factor x = e^{−ε/k_BT} at the temperature of the whole (A and B together).
+  const x = statMech.reservoirBoltzmannFactor(s.NA + s.NB, s.q);
+  const boltzmann =
+    options.boltzmann === true && !urn ? statMech.boltzmannQuanta(s.NA, x, s.q) : undefined;
 
   const obs = readout?.obs ?? {};
   const lnOmega = obs.lnOmega ?? 0;
@@ -221,7 +232,25 @@ export function QuantaExchangeView({ id, options = {} }: ViewProps) {
             exact={exact}
             now={macro}
             label={urn ? 'balls on the left, N_L' : 'quanta in A, q_A'}
+            boltzmann={boltzmann}
+            log={options.log === true}
           />
+        )}
+        {boltzmann && (
+          <p className="instrument-note" data-testid="quanta-boltzmann">
+            Reservoir: {s.NA + s.NB} oscillators sharing {s.q} quanta, so each Boltzmann step down
+            costs a factor e<sup>−ε/k_BT</sup> = {formatNumber(x, 3)} (k<sub>B</sub>T ={' '}
+            {formatNumber(-1 / Math.log(x), 3)} ε). With{' '}
+            {s.NA === 1 ? 'one oscillator' : `${s.NA} oscillators`} in A, q<sub>A</sub> quanta can
+            be shared {s.NA === 1 ? 'in one way' : `in g(q_A) = C(q_A + ${s.NA - 1}, q_A) ways`}, so
+            P(q
+            <sub>A</sub>) ∝ {s.NA === 1 ? '' : 'g(q_A) × '}
+            {formatNumber(x, 3)}
+            <sup>
+              q<sub>A</sub>
+            </sup>
+            .
+          </p>
         )}
       </div>
     </div>
@@ -269,12 +298,18 @@ function MacroHistogram({
   exact,
   now,
   label,
+  boltzmann,
+  log = false,
 }: {
   counts: number[];
   total: number;
   exact: number[];
   now: number;
   label: string;
+  /** Canonical (Boltzmann) prediction to overlay, index = macrostate. */
+  boltzmann?: number[] | undefined;
+  /** Probabilities on a log axis. */
+  log?: boolean;
 }) {
   // Show the range where anything happens: the exact distribution's bulk plus every visit.
   let lo = exact.length - 1,
@@ -290,13 +325,14 @@ function MacroHistogram({
   hi = Math.min(exact.length - 1, hi + 1);
   const ks = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
   const freq = ks.map((k) => (total > 0 ? counts[k]! / total : 0));
-  const yMax = Math.max(peak, ...freq) * 1.1 || 1;
+  const yMax = log ? 1 : Math.max(peak, ...freq) * 1.1 || 1;
+  const yMin = log ? Math.max(1e-12, Math.min(peak * 1e-4, total > 0 ? 0.5 / total : 1)) : 0;
   return (
     <div data-testid="quanta-histogram">
       <Plot
-        title={`How often each macrostate has been seen (bars, ${total} frames) against exact counting (line). Now at ${now}.`}
+        title={`How often each macrostate has been seen (bars, ${total} frames) against exact counting (line)${boltzmann ? ' and the Boltzmann distribution (dashed)' : ''}. Now at ${now}.`}
         x={{ domain: [lo - 0.5, hi + 0.5], label }}
-        y={{ domain: [0, yMax], label: 'probability' }}
+        y={{ domain: [yMin, yMax], label: 'probability', log }}
         height={220}
       >
         <Bars
@@ -305,11 +341,14 @@ function MacroHistogram({
           className="histogram-observed"
         />
         <Line xs={ks} ys={ks.map((k) => exact[k]!)} className="theory" />
-        <Line xs={[now, now]} ys={[0, yMax]} className="quanta-now" />
+        {boltzmann && <Line xs={ks} ys={ks.map((k) => boltzmann[k] ?? 0)} className="theory-alt" />}
+        <Line xs={[now, now]} ys={[yMin || 0, yMax]} className="quanta-now" />
       </Plot>
       <p className="muted">
         Bars: the share of frames spent at each macrostate in this run. Line: Ω of that macrostate
         divided by the total number of microstates, from exact counting.
+        {boltzmann &&
+          ' Dashed: the Boltzmann distribution, which treats B as an infinite reservoir at the same temperature.'}
       </p>
     </div>
   );
