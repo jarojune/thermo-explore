@@ -35,11 +35,31 @@ Don't also connect the repository through Cloudflare's own Git integration. That
 the site a second time, without the tests or the test report. Projects created by direct
 upload, as this one is, cannot be switched to Git integration anyway.
 
+## Site address
+
+`site` in `apps/site/astro.config.mjs` is the production address,
+`https://thermo-explore.pages.dev`. Canonical links, Open Graph tags, `sitemap.xml` and
+`robots.txt` are built from it. Preview builds use the same address on purpose: their
+canonical links point at production, and Cloudflare sends `X-Robots-Tag: noindex` on
+preview deployments, so previews stay out of search results.
+
 ## Custom domain (optional)
 
-Add it in the Pages project under _Custom domains_. Cloudflare provisions the certificate. The
-site uses relative, base-aware links (`href()` in `apps/site/src/lib.ts`), so nothing in the
-build changes.
+1. Add it in the Pages project under _Custom domains_. Cloudflare provisions the certificate.
+2. Change `site` in `apps/site/astro.config.mjs` to the new address (or set `SITE_URL` in the
+   build environment), so canonical links and the sitemap use it.
+
+Internal links are relative and base-aware (`href()` in `apps/site/src/lib.ts`), so nothing
+else changes.
+
+## Not-found page, icons and social card
+
+- `apps/site/src/pages/404.astro` builds `404.html`, which Pages serves, with status 404, for
+  any path it has no file for. It is marked `noindex` and left out of the sitemap.
+- The favicons (`favicon.svg`, `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png`) and
+  the 1200 × 630 social card `og.png` live in `apps/site/public/`. They are rendered by
+  `apps/site/scripts/brand.ts`: edit the SVG or HTML there, then run
+  `node scripts/brand.ts` from `apps/site` and commit the results.
 
 ## Headers
 

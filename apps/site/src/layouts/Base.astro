@@ -7,8 +7,20 @@ import { href } from '../lib';
 interface Props {
   title: string;
   description?: string;
+  /** Keep the page out of search results and the sitemap (the 404 page). */
+  noindex?: boolean;
 }
-const { title, description = 'Explore and simulate thermodynamics from the ground up.' } = Astro.props;
+const {
+  title,
+  description = 'Explore and simulate thermodynamics from the ground up.',
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title === 'Thermo Explore' ? title : `${title} · Thermo Explore`;
+// Absolute URLs from the configured `site` (astro.config.mjs), so previews point at production.
+const abs = (path: string) => new URL(path, Astro.site).href;
+const canonical = abs(Astro.url.pathname);
+const ogImage = abs(href('/og.png'));
 ---
 
 <!doctype html>
@@ -17,7 +29,25 @@ const { title, description = 'Explore and simulate thermodynamics from the groun
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <title>{title === 'Thermo Explore' ? title : `${title} · Thermo Explore`}</title>
+    <title>{fullTitle}</title>
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={href('/favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
+    <link rel="sitemap" href={href('/sitemap.xml')} />
+    <meta name="theme-color" content="#fcfcfa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15171a" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Thermo Explore" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Thermo Explore: thermodynamics from the ground up, with live simulations." />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <header class="site-header">

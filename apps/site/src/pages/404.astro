@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { UNIT_TITLES, concepts, href } from '../lib';
+
+// Cloudflare Pages serves this (as 404.html, with status 404) for any path it has no file for.
+const all = await concepts();
+const firsts = Object.entries(UNIT_TITLES)
+  .map(([u, title]) => ({ unit: u, title, first: all.find((c) => c.data.unit === Number(u)) }))
+  .filter((u) => u.first);
+---
+
+<Base title="Page not found" description="There is no page at this address." noindex>
+  <h1>Page not found</h1>
+  <p>
+    There is nothing at this address. The link may be mistyped, or the page may have moved.
+    Try the <a href={href('/')}>list of concepts</a>, the <a href={href('/map/')}>concept map</a>,
+    the <a href={href('/equations/')}>equations</a> or the <a href={href('/glossary/')}>glossary</a>.
+  </p>
+  <h2>Start a unit</h2>
+  <ul class="unit-list">
+    {
+      firsts.map(({ unit, title, first }) => (
+        <li>
+          Unit {unit}, {title}: <a href={href(`/concepts/${first!.id}/`)}>
+            {first!.data.number} {first!.data.title}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
