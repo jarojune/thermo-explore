@@ -18,9 +18,10 @@ engines and instruments, so the site grows as one connected whole.
 
 ## Status
 
-Phases 0 to 4 are complete: Unit 0 (the toolkit), Unit 1 (matter in motion), Unit 2 (the
-laws of thermodynamics), Unit 3 (statistical mechanics) and Unit 4 (potentials and phases) are
-published, twenty-seven concept pages from "what is a system?" to phase diagrams.
+Phases 0 to 5 are complete: Unit 0 (the toolkit), Unit 1 (matter in motion), Unit 2 (the
+laws of thermodynamics), Unit 3 (statistical mechanics), Unit 4 (potentials and phases) and
+Unit 5 (heat transfer and radiation) are published, thirty-one concept pages from "what is a
+system?" to Brownian motion.
 
 - **Particle Lab v1.** A 2D molecular-dynamics gas runs in a Web Worker: reflecting, thermal
   or periodic walls; adjustable mass and size (helium to xenon); actions that disturb the gas;
@@ -41,6 +42,12 @@ published, twenty-seven concept pages from "what is a system?" to phase diagrams
   relations checked numerically, Lennard-Jones attraction in the Particle Lab (the gas falls
   below the ideal gas law when cool and condenses at cold walls), van der Waals isotherms with
   Maxwell's equal-area construction, and a phase diagram with the Clausius–Clapeyron slope.
+- **Heat transfer and radiation.** A Heat Grid to paint heaters, coolers and materials on,
+  converging at second order and matching series and parallel thermal resistances; exact slab
+  cooling against Newton's lumped model and the Biot number; a Planck spectrum explorer with
+  blackbody colours and σT⁴ checked by integration; radiative exchange between grey plates;
+  and diffusion three ways: a tracer in the Particle Lab, a random-walk ensemble and Langevin
+  particles checked against Einstein's D = k_BT/ζ.
 - **Theory against measurement.** Live equations compare their prediction with the
   simulation's measurement: pressure from ⟨v_x²⟩, equipartition against the wall temperature,
   the ideal gas law with its excluded-area correction.
@@ -49,12 +56,12 @@ published, twenty-seven concept pages from "what is a system?" to phase diagrams
   registry; parametrized exercises with unit-aware answer checking.
 - **Learning aids.** Recall questions, Verified panels listing the CI tests behind each page's
   claims, and a concept map that tracks what you have marked as understood.
-- **Tests.** About 980 unit, property, statistical and component tests, including a property
+- **Tests.** About 1,140 unit, property, statistical and component tests, including a property
   test for each law, χ² and Onsager checks on the simulations, plus Playwright and axe checks
   on every page.
 
 Measurements and decisions are in [`docs/spikes/phase0.md`](docs/spikes/phase0.md) and
-[`docs/spikes/phase1.md`](docs/spikes/phase1.md). Next is Phase 4, Unit 4: potentials and phases. See
+[`docs/spikes/phase1.md`](docs/spikes/phase1.md). Next is Phase 6: frontiers and the Sandbox. See
 [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Quick start

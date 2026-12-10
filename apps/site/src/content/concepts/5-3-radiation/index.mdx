@@ -1,0 +1,107 @@
+---
+id: radiation
+number: '5.3'
+title: 'Radiation'
+unit: 5
+summary: 'Every warm surface glows. Planck’s law gives the spectrum of a perfect emitter, a black body: integrate it and you get σT⁴, find its peak and you get Wien’s law. Radiation needs no medium, and because it grows as T⁴ it dominates heat transfer at high temperatures.'
+status: published
+prerequisites: [conduction, equipartition-and-freeze-out]
+equations: [planck-law, stefan-boltzmann, wien-displacement, radiative-exchange]
+objectives:
+  - Read a Planck spectrum and relate its peak and area to temperature
+  - Explain how quantization removes the ultraviolet catastrophe
+  - Compute the net radiative exchange between gray surfaces, with and without a shield
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Equation, Exercise, PlanckExplorer, RadiativeExchange } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What happens to an oscillator’s share of energy when k_BT is much smaller than its quantum hν?',
+      a: 'It freezes out: the mode is almost never excited, and holds far less than k_BT.',
+      from: 'equipartition-and-freeze-out',
+    },
+    {
+      q: 'How does the steady heat flow through a layer depend on the temperature difference?',
+      a: 'Linearly: Q̇ = ΔT/R.',
+      from: 'conduction',
+    },
+  ]}
+/>
+
+## The colour of hot things
+
+A stove ring glows dull red, a filament orange-white, the Sun white. Every surface radiates, and a
+perfect absorber, a **black body**, radiates a spectrum that depends only on its temperature.
+
+**Predict:** heat a body from 3000 K to 6000 K. Does the peak of its spectrum move to longer or
+shorter wavelengths? By how much does the total power grow?
+
+<div class="wide">
+  <PlanckExplorer client:visible T={5772} />
+</div>
+
+<Equation client:visible id="planck-law" />
+
+Classical physics gave each mode of the electromagnetic field the equipartition energy
+<Tex tex="k_BT" />. There are ever more modes at shorter wavelengths, so the classical
+Rayleigh–Jeans spectrum (dashed) grows without limit in the ultraviolet: infinite power, the
+**ultraviolet catastrophe**. Planck’s fix (1900) was that light of frequency <Tex tex="\nu" /> comes
+in quanta of energy <Tex tex="h\nu" />. Short-wavelength modes then freeze out exactly as the
+vibrations of a molecule do in Unit 3, and the spectrum turns over. At long wavelengths, where
+<Tex tex="h\nu \ll k_BT" />, the two curves agree.
+
+## Peak and area
+
+The peak moves to shorter wavelengths as the temperature rises: **Wien’s displacement law**.
+
+<Equation client:visible id="wien-displacement" />
+
+The total power per unit area, the area under the curve, grows as the fourth power of
+temperature: the **Stefan–Boltzmann law**. Double the temperature and the power rises sixteenfold.
+
+<Equation client:visible id="stefan-boltzmann" />
+
+Both follow from Planck’s law, and both are checked that way. The widget integrates the spectrum
+numerically each time you move the slider and shows the result beside <Tex tex="\sigma T^4" />.
+The tests do the same at several temperatures (agreement to better than one part in 10⁸), confirm
+that the curve peaks at <Tex tex="b/T" />, and check the fractions of the power in wavelength bands
+against an independent 40-digit calculation. The Sun puts about 44 % of its output into visible
+light; a 2800 K filament bulb only about 8 %, the rest leaving as infrared heat.
+
+The swatch shows the hue of the glow, found by weighting the spectrum with the eye’s three
+colour-matching functions. The tests check it against the standard tables for the colour of
+black bodies at 2856 K and 6500 K.
+
+<Exercise client:visible id="star-peak" />
+
+<Exercise client:visible id="surface-temperature" />
+
+## Exchange between surfaces
+
+Real surfaces emit a fraction <Tex tex="\varepsilon" /> (the **emissivity**) of the black-body
+power, and absorb the same fraction of what falls on them. A small body in large surroundings
+emits <Tex tex="\varepsilon\sigma A T^4" /> and absorbs <Tex tex="\varepsilon\sigma A T_\text{sur}^4" />.
+The net loss is:
+
+<Equation client:visible id="radiative-exchange" />
+
+Two large parallel plates bounce radiation back and forth. Summing the reflections gives a net
+flux of <Tex tex="\sigma(T_1^4 - T_2^4)/(1/\varepsilon_1 + 1/\varepsilon_2 - 1)" />. The
+denominator acts as a resistance, so a thin shield between the plates adds a second gap in
+series. A shiny shield (low <Tex tex="\varepsilon" />) is a very effective one, which is how vacuum
+flasks and spacecraft blankets work.
+
+<div class="wide">
+  <RadiativeExchange client:visible T1={600} T2={300} />
+</div>
+
+Because the flux grows as <Tex tex="T^4" />, the equivalent heat transfer coefficient
+<Tex tex="h_r = q/(T_1 - T_2)" /> grows steeply with temperature. Near room temperature it is a few
+W/(m²·K), comparable with still-air convection; at furnace temperatures radiation dominates
+everything else.
+
+<Exercise client:visible id="body-radiation" />

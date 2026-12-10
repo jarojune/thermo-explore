@@ -438,6 +438,36 @@ T0_C]`; decode with `decodeNetworkSnapshot`.
   `ThermodynamicSquare`), `VdwExplorer`, `PhaseDiagram`. All evaluate the models in the
   browser; component tests check their readouts against the models.
 
+### 4.6 Unit 5 engines and widgets (Phase 5)
+
+- **Heat Grid** (`engines/heat-grid.ts`). A finite-volume grid of nx × ny cells (ny = 5nx/8)
+  across a plate `size` wide, per metre of depth. Each cell has a material (`HEAT_MATERIALS`:
+  air, foam, wood, water, brick, glass, steel, aluminium, copper) and a kind (free, held hot,
+  held cold). Faces conduct with the harmonic mean of the two cells' conductivities; edges are
+  insulated, held at T₀ or cooled by convection with `hconv`. A step is explicit in flux form,
+  subcycled so each substep stays below the stability limit; the nominal timestep is
+  0.15 h²/α_max of the scene's materials, so `timeScale` speeds up the slower scenes. Scenes:
+  pulse, slab, series, parallel, block, blank. Observables include the heat flows through
+  heaters, coolers and edges, their running totals and an energy balance that closes to
+  rounding, plus the spread ⟨r²⟩ of the excess temperature. Actions: `paint` and `equalize`.
+  The snapshot carries an eight-number header, the temperatures and a code per cell
+  (`decodeHeatGridSnapshot`). `HeatGridView` draws the heat map, brushes, a probe, the energy
+  ledger and the middle-row profile against the steady resistance-network profile.
+- **Action arguments.** Engine actions take an optional `args: readonly number[]`; the worker
+  protocol, `SimHost`, stores and the driver pass them through. Painting sends
+  `[i, j, radius, tool, value]`.
+- **Particle Lab tracer.** Each particle keeps an unwrapped displacement (periodic jumps are
+  undone), giving the observables `msd` and `tMsd`; the action `markOrigin` (also run on
+  reconfigure) restarts the measurement.
+- **Heat-transfer models** (`models/heat-transfer.ts`, exported as `heatTransfer`): conduction
+  resistances and the heat kernel; `slabSolution` (Brent on ζ sin ζ − Bi cos ζ) for exact slab
+  cooling beside `newtonCooling`; `planckExitance`, `bandFraction` (series for large x, Gauss–
+  Legendre otherwise), `peakWavelength`, `smallBodyExchange`, `parallelPlatesFlux`,
+  `blackbodyColor` (CIE fit to sRGB); `einsteinD`, `stokesDrag`, `ornsteinFurthMsd`,
+  `langevinMsd` (BAOAB).
+- **Widgets:** `CoolingExplorer`, `PlanckExplorer`, `RadiativeExchange`, `RandomWalk`,
+  `BrownianMsd`. Component tests check their readouts against the models.
+
 ## 5. Concept page anatomy
 
 Each concept lives in a folder:

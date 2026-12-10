@@ -209,11 +209,32 @@ sampling and checked against Onsager. ✅
 numerically; a simulated gas with attraction deviates from ideal with the sign B₂ predicts and
 condenses when cooled; the liquid–vapour transition follows from equal Gibbs free energies. ✅
 
-## Phase 5: Unit 5, heat transfer and radiation
+## Phase 5: Unit 5, heat transfer and radiation ✅ done
 
-- Heat Grid engine (finite differences with convergence tests); radiation
-  models.
-- Concepts 5.1–5.4.
+- **Heat Grid engine** (5.1, 5.2) ✅: a 2D finite-volume conduction grid with nine materials
+  (air to copper), harmonic-mean face conductances, held heaters and coolers, insulated, held or
+  convective edges, and painting by pointer (heaters, coolers, hot spots, materials). Explicit
+  steps subcycle to stay stable. Tests: energy closes to rounding; second-order convergence
+  under grid refinement; a point pulse spreads with ⟨r²⟩ = 4αt; steady slab, series and
+  parallel walls match the thermal-resistance formulas; a copper plate in air cools as the
+  lumped model predicts.
+- **Heat-transfer models** (`models/heat-transfer.ts`) ✅: thermal resistances, the heat kernel,
+  the exact cooling of a slab with convection (eigenvalues ζ tan ζ = Bi) against the lumped
+  model, Planck's law with band fractions, Stefan–Boltzmann and Wien checked by integrating
+  Planck, grey-plate exchange with a shield, blackbody colour, and the random-walk, Einstein,
+  Stokes–Einstein and Langevin (Ornstein–Fürth) results, all against mpmath.
+- **Diffusion** (5.4) ✅: the Particle Lab tracks unwrapped displacements for a mean squared
+  displacement (ballistic, then linear in t); a lattice random-walk ensemble and a Langevin
+  ensemble checked against D = k_BT/ζ.
+- **Widgets** ✅: `CoolingExplorer` (5.2), `PlanckExplorer` and `RadiativeExchange` (5.3),
+  `RandomWalk` and `BrownianMsd` (5.4). Engine actions can now carry numeric arguments (used by
+  painting).
+- Concepts 5.1–5.4 published, with 14 registry equations and 12 exercises for Unit 5.
+
+**Exit:** conduction is simulated on a grid that converges at the expected order and reproduces
+the resistance network; lumped cooling holds when Bi is small and visibly fails when it is not;
+Planck's law integrates to σT⁴ and peaks at Wien's λ; a simulated tracer's mean squared
+displacement grows linearly with the slope Einstein predicts. ✅
 
 ## Phase 6: Frontiers and Sandbox
 

@@ -10,7 +10,7 @@ import {
 } from '@thermo/core';
 import { formatDuration, heatColor, steadyRowProfile } from './sim/HeatGridView';
 
-describe('Heat Grid view helpers @concept:5-1-conduction', () => {
+describe('Heat Grid view helpers @concept:conduction', () => {
   it('predicts the steady profile of a layered row from its resistances', () => {
     const p = {
       ...defaultParams(heatGrid.params),

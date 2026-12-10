@@ -1,0 +1,130 @@
+---
+id: convection-and-lumped-cooling
+number: '5.2'
+title: 'Convection and lumped cooling'
+summary: 'A hot body in a cooler fluid loses heat in proportion to the temperature difference, so the difference decays exponentially with time constant τ = C/(hA): Newton’s law of cooling. It holds when the body’s inside keeps up with its surface, which the Biot number decides.'
+unit: 5
+status: published
+prerequisites: [conduction, processes-and-heat-capacities]
+equations: [newton-cooling, lumped-time-constant, biot-number]
+engines: [heat-grid]
+objectives:
+  - Model a cooling body with Newton’s law and find its time constant
+  - Use the Biot number to decide whether a body can be treated as having one temperature
+  - Explain why the lumped model cools too fast when the Biot number is large
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise, CoolingExplorer } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What is the thermal resistance of a slab of thickness L, conductivity k and area A?',
+      a: 'R = L/(kA). Resistances in series add.',
+      from: 'conduction',
+    },
+    {
+      q: 'How much heat does a body of heat capacity C give out when it cools by ΔT?',
+      a: 'Q = C ΔT.',
+      from: 'processes-and-heat-capacities',
+    },
+  ]}
+/>
+
+## Coffee cooling
+
+A cup of coffee loses heat from its surface to the air. Moving air carries heat away from a surface
+at a rate described by a **heat transfer coefficient** <Tex tex="h" />: about 10 W/(m²·K) in still
+air, 100 in a breeze, thousands in flowing water. The heat lost per second is
+<Tex tex="hA(T - T_\infty)" />. If the coffee has one temperature throughout (it is well stirred),
+energy conservation gives
+
+<Tex display tex="C\,\frac{dT}{dt} = -hA\,(T - T_\infty)." />
+
+The excess temperature decays exponentially:
+
+<Equation client:visible id="newton-cooling" />
+
+<Equation client:visible id="lumped-time-constant" />
+
+After one time constant the excess has fallen to <Tex tex="1/e" />, 37 %; after three, to 5 %.
+Halve the excess and the cooling rate halves too, which is why the last few degrees take so long.
+
+<Exercise client:visible id="coffee-cooling" />
+
+<Exercise client:visible id="cooling-wait" />
+
+## When is a body “lumped”?
+
+Newton’s law treats the body as having **one** temperature. That is fine for stirred coffee or a
+small copper part, but a thick block of wood cools from the outside in: its centre stays hot long
+after its surface has cooled. Which happens depends on a competition between two resistances in
+series. Conduction inside, over a distance <Tex tex="L_c" />, has resistance
+<Tex tex="L_c/(kA)" />. Convection at the surface has resistance <Tex tex="1/(hA)" />. Their ratio
+is the **Biot number**:
+
+<Equation client:visible id="biot-number" />
+
+When <Tex tex="\mathrm{Bi} < 0.1" /> the surface is the bottleneck: heat crosses the inside easily,
+so the inside stays nearly uniform and the lumped model is accurate. When
+<Tex tex="\mathrm{Bi}" /> is large, the inside is the bottleneck: the surface cools almost to
+<Tex tex="T_\infty" /> at once while the centre lags.
+
+Below, a plate cools from 90 °C in a 20 °C fluid. The solid line is the exact solution of the heat
+equation, an infinite series the core library sums. The dashed line is Newton’s exponential.
+Raise <Tex tex="h" /> or thicken a poor conductor until <Tex tex="\mathrm{Bi}" /> passes 0.1, and
+watch them part.
+
+<div class="wide">
+  <CoolingExplorer client:visible material="steel" L={0.02} h={50} />
+</div>
+
+At large <Tex tex="\mathrm{Bi}" /> the lumped model cools too fast: it assumes the whole body is as
+cool as its surface, but the heat in the middle still has to conduct out. The tests check the series
+against an independent 40-digit calculation. They also check that the exact mean matches
+<Tex tex="e^{-\mathrm{Bi}\,\mathrm{Fo}}" /> (with <Tex tex="\mathrm{Fo} = \alpha t/L^2" />) when
+<Tex tex="\mathrm{Bi} = 0.01" />, and misses it badly when <Tex tex="\mathrm{Bi} = 10" />.
+
+<Exercise client:visible id="steel-ball-biot" />
+
+## The same thing on the Heat Grid
+
+Here a hot aluminium block sits in still air inside a box whose walls are cooled by air at
+<Tex tex="T_0" />. Aluminium conducts thousands of times better than air, so the block stays one
+colour while the air around it carries a gradient: the block is lumped, and the air is the
+resistance.
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="block"
+    engine="heat-grid"
+    params={{ scene: 4, Thot: 373.15, T0: 293.15, size: 10, nx: 32, boundary: 2, hconv: 25 }}
+    controls={['Thot', 'T0', 'size', 'boundary', 'hconv']}
+    stepsPerFrame={100}
+    view={{ profile: true }}
+    caption="A hot aluminium block in still air. With cooled edges the whole box slowly settles to T₀; with insulated edges the block and air settle to a common temperature."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="block"
+  series={[
+    { key: 'Tmax', label: 'hottest cell' },
+    { key: 'Tmean', label: 'mean' },
+  ]}
+  unit="K"
+  yLabel="temperature"
+  title="Hottest and mean temperatures of the plate against time"
+  timeUnit="min"
+/>
+
+The tests run the same check on a copper plate cooled at its edges
+(<Tex tex="\mathrm{Bi} \approx 0.002" />): its mean temperature follows Newton’s law with
+<Tex tex="\tau = C/(hA)" /> to within half a per cent of the starting excess, and its inside stays
+uniform to 1 %.
+
+<Exercise client:visible id="sphere-time-constant" />

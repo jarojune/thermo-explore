@@ -46,6 +46,10 @@ export * from './learn/LegendreExplorer';
 export * from './learn/MaxwellRelations';
 export * from './learn/VdwExplorer';
 export * from './learn/PhaseDiagram';
+export * from './learn/CoolingExplorer';
+export * from './learn/PlanckExplorer';
+export * from './learn/RadiativeExchange';
+export * from './learn/RandomWalk';
 export * from './viz/EnergySankey';
 
 /** Site-wide visual grammar (architecture §6.1): one meaning, one encoding, everywhere. */

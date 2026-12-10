@@ -1,0 +1,131 @@
+---
+id: diffusion-and-brownian-motion
+number: '5.4'
+title: 'Diffusion and Brownian motion'
+unit: 5
+summary: 'A molecule knocked about at random wanders: its mean squared distance from the start grows in proportion to time, ⟨r²⟩ = 2dDt. Diffusion obeys the same equation as heat, and Einstein’s relation D = k_BT/ζ ties the wandering to the drag the same molecular kicks produce.'
+status: published
+prerequisites: [conduction, maxwell-boltzmann, probability-and-distributions]
+equations: [mean-squared-displacement, einstein-relation, stokes-einstein]
+engines: [particle-lab]
+objectives:
+  - Explain why a random walker’s distance grows as √t, and measure D from the mean squared displacement
+  - Connect Fick’s law and the diffusion equation to the heat equation
+  - Use the Einstein and Stokes–Einstein relations to predict diffusion coefficients
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise, RandomWalk, BrownianMsd } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'How does a hot spot spread under the heat equation?',
+      a: 'As a Gaussian whose variance along each axis grows as 2αt.',
+      from: 'conduction',
+    },
+    {
+      q: 'In two dimensions, what is the mean kinetic energy of a gas particle at temperature T?',
+      a: 'k_BT (½k_BT for each direction it can move in), so ⟨v²⟩ = 2k_BT/m.',
+      from: 'temperature-kinetic-energy',
+    },
+  ]}
+/>
+
+## Follow one atom
+
+Follow one atom of a gas: its path is traced. It flies straight until it hits another atom, then
+off in a new direction, again and again. The box has no walls: an atom leaving one side comes back
+on the other, and the tracker counts the distance it really travelled.
+
+**Predict:** how does the average squared distance from the starting point grow with time?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="tracer"
+    engine="particle-lab"
+    params={{ N: 150, T: 300, L: 12, walls: 2 }}
+    controls={['T', 'N', 'L']}
+    view={{ track: true, toggles: false }}
+    actions={[{ name: 'markOrigin', label: 'Start measuring from here' }]}
+    caption="Argon-like atoms in a periodic box. The plot below is the mean squared displacement of all of them since the start (or since you pressed the button)."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="tracer"
+  series={[{ key: 'msd', label: '⟨r²⟩' }]}
+  unit="nm²"
+  yLabel="mean squared displacement"
+  title="Mean squared displacement of the atoms against time"
+  timeUnit="ps"
+  zero
+/>
+
+At first the curve bends upward: between collisions each atom coasts, so its distance grows in
+proportion to time and its square as <Tex tex="t^2" /> (the tests check
+<Tex tex="\langle r^2\rangle = \langle v^2\rangle t^2" /> there). After many collisions the direction
+is forgotten and the curve becomes a straight line:
+
+<Equation client:visible id="mean-squared-displacement" />
+
+The **diffusion coefficient** <Tex tex="D" /> is a quarter of the slope in two dimensions. Raise the
+density and collisions come sooner, so the atoms diffuse more slowly. Raise the temperature and
+they move faster between collisions. Distance grows only as <Tex tex="\sqrt{t}" />: to wander
+twice as far takes four times as long.
+
+## Random walks
+
+Strip the physics down to coin flips: walkers on a grid that step one unit up, down, left or right
+each tick, at random.
+
+<div class="wide">
+  <RandomWalk client:visible walkers={600} />
+</div>
+
+The walkers spread as a cloud whose mean squared radius grows exactly as the number of steps, so
+<Tex tex="D = \ell^2/(2d\tau) = 1/4" /> in these units. Their positions along <Tex tex="x" /> pile up
+into a Gaussian of variance <Tex tex="n/2" />: the central limit theorem at work. The tests run large
+ensembles in one, two and three dimensions and check the slope.
+
+That Gaussian is the same one the hot spot made on the Heat Grid. Many molecules each doing a
+random walk produce a net flow from crowded to sparse regions, **Fick’s law**
+<Tex tex="\vec J = -D\,\nabla n" />, the twin of Fourier’s law. Combined with conservation it gives
+the **diffusion equation** <Tex tex="\partial n/\partial t = D\nabla^2 n" />, the heat equation with
+<Tex tex="D" /> in place of <Tex tex="\alpha" />. Heat in a solid spreads like a diffusing dye
+because, underneath, it is carried by random microscopic motion too.
+
+<Exercise client:visible id="wander-time" />
+
+## Brownian motion and Einstein’s relation
+
+A pollen grain or a micrometre bead in water is kicked from all sides by water molecules. In 1905
+Einstein saw that the same collisions do two things. They make the grain wander, and they produce
+the drag <Tex tex="-\zeta v" /> it feels when pushed through the water. Balancing them gives:
+
+<Equation client:visible id="einstein-relation" />
+
+The model below is the Langevin equation: Newton’s law with drag and random kicks of a strength
+set by the temperature. For times shorter than <Tex tex="\tau_p = m/\zeta" /> the particle coasts;
+later it diffuses with exactly <Tex tex="D = k_BT/\zeta" />. Ornstein and Fürth solved this model
+exactly, and the simulation (points) follows their curve.
+
+<div class="wide">
+  <BrownianMsd client:visible />
+</div>
+
+For a sphere of radius <Tex tex="r" /> in a fluid of viscosity <Tex tex="\eta" />, Stokes’s drag is
+<Tex tex="\zeta = 6\pi\eta r" />:
+
+<Equation client:visible id="stokes-einstein" />
+
+Jean Perrin tracked beads like these under a microscope in 1908, measured <Tex tex="D" />, and used
+this relation to find Boltzmann’s constant, and from it Avogadro’s number. It was some of the most
+convincing early evidence that atoms are real. The tests check the Langevin integrator against
+Ornstein–Fürth at all times, and its long-time diffusion coefficient against
+<Tex tex="k_BT/\zeta" />.
+
+<Exercise client:visible id="bead-diffusion" />

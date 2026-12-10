@@ -95,6 +95,11 @@ import { Sim, Equation, PressureOverlay, Calculator, Exercise } from '@thermo/ui
 | `<MaxwellRelations>`   | The thermodynamic square and the four Maxwell relations, both sides by finite differences, for an ideal or van der Waals fluid. Props: `model` (`ideal`, `Ar`, `CO2`), `T`, `V` (L/mol).                                                                                                                                                                         |
 | `<VdwExplorer>`        | Reduced van der Waals isotherms against the ideal gas, with the equal-area trial-pressure slider, Z at a state point and SI values for six gases. Props: `t`, `substance`.                                                                                                                                                                                       |
 | `<PhaseDiagram>`       | The van der Waals P–T coexistence curve with the Clausius–Clapeyron tangent, and liquid and gas G(T) crossing on an isobar. Prop: `p`.                                                                                                                                                                                                                           |
+| `<CoolingExplorer>`    | Exact slab cooling (centre and mean) against the lumped model, with the Biot number. Props: `material` (Heat Grid id), `L` (half-thickness, m), `h` (W/(m²·K)).                                                                                                                                                                                                  |
+| `<PlanckExplorer>`     | Planck spectrum on a log wavelength axis with Rayleigh–Jeans, the visible band, Wien's peak, the blackbody colour and the integral against σT⁴. Prop: `T`.                                                                                                                                                                                                       |
+| `<RadiativeExchange>`  | Net flux between two grey plates, with an optional shield, against black plates. Props: `T1`, `T2`.                                                                                                                                                                                                                                                              |
+| `<RandomWalk>`         | A lattice random-walk ensemble with ⟨r²⟩ against 4Dn and the spread against a Gaussian. Props: `walkers`, `speed`, `maxSteps`, `seed`.                                                                                                                                                                                                                           |
+| `<BrownianMsd>`        | Langevin particles: ballistic then diffusive ⟨r²⟩ on log–log axes, D against k_BT/ζ. Prop: `seed`.                                                                                                                                                                                                                                                               |
 | `<EnergySankey>`       | A Sankey diagram of energy in and out of a device: `inputs`/`outputs` as `{ label, value, kind }` (`kind`: heat, cold, work), `device`, `title`.                                                                                                                                                                                                                 |
 | `<EnergyLedger>`       | Bars for Q, W and ΔU with the first-law check (W is work done on the system): `Q`, `W`, `dU` in J, optional `unit`, `title`, `scale`.                                                                                                                                                                                                                            |
 | `<MarkUnderstood>`     | Already on every concept page; `<ConceptMap>` on `/map/` shows the result.                                                                                                                                                                                                                                                                                       |
@@ -116,11 +121,14 @@ More `<Sim>` props:
   (macrostate histogram against exact counting, default on), `boltzmann` (overlay the
   canonical distribution for a small solid against a big reservoir), `log` (log probability
   axis). Monte Carlo: `exact` (exact answers on the gauge and readout, default on),
-  `fluctuations` (C and χ from fluctuations, default on).
-- Engines: `particle-lab`, `piston-lab` (actions `removePartition`), `thermal-network`
-  (`moveThermometer`), `quanta-exchange` (`gather`) and `monte-carlo` (`allUp`, `randomize`,
-  `flipAll`; one step is one sweep of the lattice). `stepsPerFrame` slows or speeds a
-  stepped engine such as the Quanta Exchange, where one step is one exchange.
+  `fluctuations` (C and χ from fluctuations, default on). Heat Grid: `profile` (the
+  middle-row profile against the steady resistance-network line, default on), `brushes` (the
+  painting tools, default on).
+- Engines: `particle-lab` (`markOrigin` restarts the tracer's ⟨r²⟩), `piston-lab` (actions
+  `removePartition`), `thermal-network` (`moveThermometer`), `quanta-exchange` (`gather`),
+  `monte-carlo` (`allUp`, `randomize`, `flipAll`; one step is one sweep of the lattice) and
+  `heat-grid` (`equalize`; `paint` is driven by the view's brushes). `stepsPerFrame` slows or
+  speeds a stepped engine such as the Quanta Exchange, where one step is one exchange.
 
 `<Equation bind>` matches each symbol to the sim by quantity id (running averages first, then
 observables, then parameters). Override a match with `bindings`, e.g.

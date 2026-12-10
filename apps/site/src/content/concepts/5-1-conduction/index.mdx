@@ -1,0 +1,146 @@
+---
+id: conduction
+number: '5.1'
+title: 'Conduction'
+unit: 5
+summary: 'Heat flows down a temperature gradient at a rate set by the conductivity: Fourier’s law. Layers add their thermal resistances like resistors in series, and a temperature disturbance spreads by diffusion, reaching a distance of about √(αt). Paint materials, heaters and coolers on the Heat Grid and watch it happen.'
+status: published
+prerequisites: [zeroth-law, heat-and-work]
+equations: [fourier-law, conduction-resistance, resistance-heat-flow, thermal-diffusivity]
+engines: [heat-grid]
+objectives:
+  - Use Fourier’s law and thermal resistances to find steady heat flows through walls
+  - Combine resistances in series and in parallel
+  - Explain how the heat equation makes temperature spread, and why it takes a time of order L²/α
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'Which way does heat flow between two bodies in contact, and when does it stop?',
+      a: 'From the hotter to the colder, until their temperatures are equal (thermal equilibrium).',
+      from: 'zeroth-law',
+    },
+    {
+      q: 'How fast does heat flow through a contact of conductance G?',
+      a: 'Q̇ = G(T₁ − T₂): proportional to the temperature difference.',
+      from: 'zeroth-law',
+    },
+  ]}
+/>
+
+## Heat through a slab
+
+In Unit 2 a contact simply had a conductance. Now look inside it. The **Heat Grid** is a plate
+divided into small cells. Each cell holds heat, and passes it to its neighbours in proportion to
+their temperature difference. White dots are heaters held at a fixed hot temperature, blue dots
+coolers held cold. Every heat flow is per metre of depth: think of the plate as a slice through a
+long wall.
+
+**Predict:** a steel slab has a heater along its left edge and a cooler along its right. Once things
+settle, what does the temperature look like across it?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="grid"
+    engine="heat-grid"
+    params={{ scene: 1, material: 6, Thot: 373.15, Tcold: 273.15, T0: 293.15, size: 20, nx: 64 }}
+    controls={['scene', 'material', 'Thot', 'Tcold', 'size', 'nx', 'boundary', 'hconv']}
+    stepsPerFrame={200}
+    presets={[
+      { label: 'Steel slab', values: { scene: 1, material: 6 } },
+      { label: 'Brick and foam', values: { scene: 2 } },
+      { label: 'Aluminium beside steel', values: { scene: 3 } },
+      { label: 'A hot spot', values: { scene: 0, material: 7 } },
+      { label: 'Blank plate', values: { scene: 5, material: 4 } },
+    ]}
+    caption="The heat map runs from the coldest cell (dark) to the hottest (bright). Brushes paint heaters, coolers, hot spots or materials; Look reads the temperature under the pointer."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="grid"
+  series={[
+    { key: 'flowHot', label: 'out of the heaters' },
+    { key: 'flowCold', label: 'into the coolers' },
+  ]}
+  unit="W/m"
+  yLabel="heat flow per metre of depth"
+  title="Heat flowing out of the heaters and into the coolers against time"
+  timeUnit="min"
+/>
+
+At first the heaters pour heat into the cold slab and little reaches the coolers. Then the two
+flows meet: the slab has stopped warming, and every watt that enters leaves. In this **steady
+state** the temperature falls in a straight line from the hot face to the cold one, and the profile
+plot sits on the dashed prediction.
+
+## Fourier’s law
+
+The heat flux (power per unit area) is proportional to how steeply the temperature falls:
+<Tex tex="\vec q = -k\,\nabla T" />. The constant <Tex tex="k" /> is the **thermal conductivity**:
+about 0.03 W/(m·K) for still air or foam, 1 for brick or glass, 45 for steel, 400 for copper. For a
+slab of thickness <Tex tex="L" /> with <Tex tex="\Delta T" /> across it:
+
+<Equation client:visible id="fourier-law" />
+
+It is the same idea as Ohm’s law. A layer of area <Tex tex="A" /> has a **thermal resistance**, and
+the heat flow is the temperature difference divided by it:
+
+<Equation client:visible id="conduction-resistance" />
+
+<Equation client:visible id="resistance-heat-flow" />
+
+Layers in **series** (brick, then foam) carry the same heat flow, so their resistances add. Paths
+side by side (aluminium beside steel) share the same temperature difference, so their
+conductances <Tex tex="1/R" /> add. Try the presets: with brick and foam, almost the whole
+temperature drop is across the thin foam, the big resistance; with aluminium beside steel the
+aluminium carries five times the heat of the steel. The ledger reports the measured
+<Tex tex="\Delta T/\dot Q" />, and the tests check that it equals the resistances added in series or
+in parallel to eight digits.
+
+<Exercise client:visible id="wall-heat-loss" />
+
+<Exercise client:visible id="insulated-wall" />
+
+## The heat equation
+
+What happens before the steady state? A small piece of material warms if more heat flows in than
+out. Combining that energy balance with Fourier’s law gives the **heat equation**:
+
+<Tex display tex="\frac{\partial T}{\partial t} = \alpha\,\nabla^2 T, \qquad \alpha = \frac{k}{\rho c}." />
+
+<Equation client:visible id="thermal-diffusivity" />
+
+The **thermal diffusivity** <Tex tex="\alpha" /> measures how quickly temperature changes spread. It
+is conductivity divided by heat capacity per volume: copper spreads heat fast, and water, which
+stores a lot of heat, spreads it slowly.
+
+Choose **A hot spot**. The bright spot spreads and fades, keeping its total heat. Its width grows
+like a diffusing cloud: its variance along each axis grows as <Tex tex="\sigma^2 = \sigma_0^2 + 2\alpha t" />.
+So a disturbance travels a distance of order <Tex tex="\sqrt{\alpha t}" /> in time
+<Tex tex="t" />. The time to settle across a thickness <Tex tex="L" /> is of order
+<Tex tex="L^2/\alpha" />: about an hour for 20 cm of steel, a few minutes for 2 cm, and days for a
+brick wall. The same <Tex tex="\sqrt{t}" /> law governs diffusing molecules (5.4).
+
+<Exercise client:visible id="material-diffusivity" />
+
+## How the grid is checked
+
+The Heat Grid is a numerical model, so the tests hold it to the exact answers:
+
+- **Energy.** Every exchange moves heat from one cell to another, so the total is conserved to
+  rounding error. The ledger’s energy check stays at zero even while you paint.
+- **Steady states.** The straight-line profile, and the heat flows through the series and parallel
+  walls, match the resistance formulas to eight digits.
+- **Spreading.** A Gaussian hot spot’s variance grows by exactly <Tex tex="2\alpha t" />, and its
+  peak falls as <Tex tex="\sigma_0^2/(\sigma_0^2 + 2\alpha t)" />.
+- **Convergence.** Halving the cell size cuts the error by four, the second-order accuracy the
+  method promises. (Painting a fast conductor such as copper into a slow one makes the grid take
+  smaller substeps, so it slows down but never goes unstable.)

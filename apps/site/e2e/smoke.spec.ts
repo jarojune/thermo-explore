@@ -33,6 +33,10 @@ const PAGES = [
   '/concepts/real-gases/',
   '/concepts/phase-transitions/',
   '/concepts/chemical-potential-and-phase-equilibrium/',
+  '/concepts/conduction/',
+  '/concepts/convection-and-lumped-cooling/',
+  '/concepts/radiation/',
+  '/concepts/diffusion-and-brownian-motion/',
 ];
 
 for (const path of PAGES) {

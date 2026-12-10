@@ -1453,3 +1453,68 @@ fieldset.choice-row legend {
 .heat-grid__legend {
   margin-bottom: 0;
 }
+
+/* --- Unit 5 widgets -------------------------------------------------------------------- */
+.plot-area.visible-band {
+  fill: color-mix(in srgb, #f59f00 22%, transparent);
+  stroke: none;
+}
+.planck-presets button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.planck-glow {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.planck-swatch {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: none;
+  box-shadow:
+    0 0 0 0.35rem #1b1b24,
+    0 0 1.2rem rgba(255, 200, 120, 0.35);
+}
+.radiative-exchange .plates {
+  width: 100%;
+  max-width: 26rem;
+  display: block;
+  margin: 0 auto 0.5rem;
+}
+.plate--hot {
+  fill: #c92a2a;
+}
+.plate--cold {
+  fill: #1971c2;
+}
+.plate--shield {
+  fill: #adb5bd;
+}
+.plate__label {
+  font-size: 0.75rem;
+  fill: var(--ink);
+}
+.plate__arrow {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.plate__arrowhead {
+  fill: var(--ink);
+}
+.random-walk__cloud {
+  --walker: #4c6ef5;
+  width: 100%;
+  max-width: 26rem;
+  aspect-ratio: 1;
+  display: block;
+  margin: 0 auto;
+  border: 1px solid var(--rule);
+  border-radius: 0.3rem;
+}
+.random-walk__plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
