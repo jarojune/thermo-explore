@@ -38,6 +38,10 @@ export * from './learn/ProcessExplorer';
 export * from './learn/CycleBuilder';
 export * from './learn/EinsteinCurves';
 export * from './learn/IsingScan';
+export * from './learn/RangeControl';
+export * from './learn/LevelDiagramEditor';
+export * from './learn/HeatCapacityCurves';
+export * from './learn/ParamagnetExplorer';
 export * from './viz/EnergySankey';
 
 /** Site-wide visual grammar (architecture §6.1): one meaning, one encoding, everywhere. */

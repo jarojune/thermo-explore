@@ -1190,3 +1190,79 @@ fieldset.choice-row legend {
   background: var(--spin-down);
   border: 1px solid var(--rule);
 }
+
+/* --- Unit 3 learning widgets ----------------------------------------------------------- */
+.level-editor__body,
+.level-editor__plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.level-editor__diagram {
+  width: 100%;
+  max-width: 22rem;
+  touch-action: none;
+  border: 1px solid var(--rule);
+  border-radius: 0.3rem;
+}
+.level-editor__axis {
+  stroke: var(--muted);
+}
+.level-editor__axis-label,
+.level-editor__p {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.level-editor__hit {
+  fill: transparent;
+}
+.level-editor__level {
+  cursor: ns-resize;
+  outline: none;
+}
+.level-editor__level:focus-visible .level-editor__hit {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.level-editor__line {
+  stroke: var(--fg);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.level-editor__pop {
+  fill: color-mix(in srgb, var(--color-energy) 70%, transparent);
+}
+.level-editor__table input {
+  width: 5em;
+}
+.plot-band.cv-translation,
+.leg-swatch.cv-translation {
+  fill: color-mix(in srgb, var(--color-work) 22%, transparent);
+  background: color-mix(in srgb, var(--color-work) 22%, transparent);
+}
+.plot-band.cv-rotation,
+.leg-swatch.cv-rotation {
+  fill: color-mix(in srgb, var(--color-entropy) 28%, transparent);
+  background: color-mix(in srgb, var(--color-entropy) 28%, transparent);
+}
+.plot-band.cv-vibration,
+.leg-swatch.cv-vibration {
+  fill: color-mix(in srgb, var(--color-heat) 28%, transparent);
+  background: color-mix(in srgb, var(--color-heat) 28%, transparent);
+}
+.plot-ref.cv-classical line {
+  stroke: var(--muted);
+  stroke-dasharray: 6 4;
+}
+.plot-line.cv-t3 {
+  stroke: var(--muted);
+  stroke-dasharray: 2 3;
+}
+.plot-line.paramagnet-tangent {
+  stroke: var(--color-heat);
+  stroke-width: 1.5;
+}
+.plot-band.paramagnet-negative {
+  fill: color-mix(in srgb, var(--color-heat) 10%, transparent);
+}
