@@ -1,0 +1,125 @@
+---
+id: entropy-production
+number: '6.1'
+title: 'Entropy production and non-equilibrium steady states'
+unit: 6
+level: optional
+summary: 'A bar held between a hot and a cold reservoir never reaches equilibrium. It settles into a steady state instead: nothing about it changes, yet heat keeps flowing through it and entropy is made at a constant rate, Ṡ_gen = Q̇/T_c − Q̇/T_h, and carried away to the cold side.'
+status: published
+prerequisites: [entropy-and-irreversibility, conduction]
+equations: [entropy-production-rate]
+engines: [heat-grid]
+objectives:
+  - Tell a steady state from equilibrium, and explain why a steady state still produces entropy
+  - Compute the rate of entropy production of a heat flow between two temperatures
+  - Locate where entropy is produced inside a conductor, from the local rate k|∇T|²/T²
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'Heat Q leaves a reservoir at T_h and enters one at T_c. What is the total entropy change?',
+      a: 'ΔS = Q/T_c − Q/T_h, positive whenever T_h > T_c.',
+      from: 'entropy-and-irreversibility',
+    },
+    {
+      q: 'What is a steady state on the Heat Grid?',
+      a: 'Temperatures no longer change: every watt the heaters put in, the coolers take out.',
+      from: 'conduction',
+    },
+  ]}
+/>
+
+## Equilibrium and steady states
+
+Everything in Units 1–4 was about **equilibrium**: an isolated system left alone until nothing
+changes and nothing flows. Much of the world is not like that. A wall between a warm room and a cold
+night, a CPU and its heat sink, a living cell: their temperatures can be perfectly constant while
+energy streams through them. That is a **non-equilibrium steady state**. The state is steady, but
+the system is not at rest.
+
+**Predict:** in a steady state the slab's temperatures do not change, so its own entropy is
+constant. Is entropy still being made?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="bar"
+    engine="heat-grid"
+    params={{ scene: 1, material: 6, Thot: 373.15, Tcold: 273.15, T0: 293.15, size: 20, nx: 64 }}
+    controls={['scene', 'material', 'Thot', 'Tcold', 'size', 'boundary', 'hconv']}
+    stepsPerFrame={200}
+    view={{ entropy: 'map', brushes: false }}
+    presets={[
+      { label: 'Steel bar', values: { scene: 1, material: 6 } },
+      { label: 'Brick and foam', values: { scene: 2 } },
+      { label: 'A hot spot', values: { scene: 0, material: 7 } },
+    ]}
+    caption="A steel slab between a heater (left) and a cooler (right). The map shows where entropy is produced; switch it to temperature to compare. The ledger below the map reads the rates."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="bar"
+  series={[
+    { key: 'Sgen', label: 'produced inside the slab' },
+    { key: 'Sexport', label: 'carried out (net)' },
+  ]}
+  unit="W/(K·m)"
+  yLabel="entropy per second, per metre of depth"
+  title="Entropy produced inside the slab and entropy carried out of it, per second, against time"
+  timeUnit="min"
+  zero
+/>
+
+At first the slab is warming: entropy is produced inside it and some of it stays there, raising the
+slab's own entropy. As the steady state sets in, the two curves meet. From then on every joule per
+kelvin the slab makes is carried out to the cooler, and the slab's own entropy stays put.
+
+## The rate of entropy production
+
+The heater gives up entropy <Tex tex="\dot Q/T_h" /> per second. The cooler takes in
+<Tex tex="\dot Q/T_c" />, more, because the same heat arrives at a lower temperature. The
+difference has been created inside the slab:
+
+<Equation client:visible id="entropy-production-rate" />
+
+For the steel slab above, <Tex tex="\dot Q" /> is about 2.9 kW per metre of depth between 100 °C
+and 0 °C, so about 2.8 W/K of entropy is made each second, per metre, for as long as the reservoirs
+are kept up. The tests check the Heat Grid's tally against this formula to eight significant figures
+in the steady state, and check the full entropy ledger (change in the plate = produced − exported)
+while things are changing.
+
+<Exercise client:visible id="window-entropy" />
+
+## Where the entropy is made
+
+Switch the map to temperature and back. Entropy is produced wherever heat flows down a gradient. Per
+unit volume the rate is
+
+<Tex display tex="\sigma = \frac{k\,|\nabla T|^2}{T^2}" />
+
+always positive, and largest where the gradient is steep and the temperature low. Try **Brick and
+foam**: almost all the entropy is made in the foam, where nearly all the temperature drop is. Try
+**A hot spot** in an isolated plate: entropy is made as the spot spreads, and none is carried out,
+so the plate's entropy rises until the map goes dark at equilibrium.
+
+<Exercise client:visible id="heater-entropy" />
+
+## Why this matters
+
+Every real process runs at a finite rate, and so produces entropy. The second law for an open
+system becomes a balance:
+
+<Tex display tex="\frac{dS}{dt} = \sum \frac{\dot Q_i}{T_i} + \dot S_{\mathrm{gen}}, \qquad \dot S_{\mathrm{gen}} \ge 0" />
+
+Engineers use it to find where a machine loses its potential to do work. Each watt per kelvin
+produced costs <Tex tex="T_0\,\dot S_{\mathrm{gen}}" /> watts of work that could have been
+extracted with the environment at <Tex tex="T_0" /> (the Gouy–Stodola theorem). Biologists use it to
+describe how cells hold themselves far from equilibrium. Near equilibrium, Onsager and Prigogine
+showed that steady states are the ones that produce entropy as slowly as the constraints allow.

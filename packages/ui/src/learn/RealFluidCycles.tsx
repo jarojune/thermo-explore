@@ -15,7 +15,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { realFluids } from '@thermo/core';
+import * as realFluids from '@thermo/core/real-fluids';
 import { Area, Line, Plot, Points, usePlot, px } from '../plot/Plot';
 import { formatNumber } from '../format';
 import { Tex } from '../Tex';
@@ -32,7 +32,7 @@ function PointLabels({
   dx = 6,
   dy = -6,
 }: {
-  points: readonly { x: number; y: number; label: string }[];
+  points: readonly { x: number; y: number; label: string; dx?: number; dy?: number }[];
   dx?: number;
   dy?: number;
 }) {
@@ -40,7 +40,7 @@ function PointLabels({
   return (
     <g className="plot-labels" aria-hidden="true">
       {points.map((p) => (
-        <text key={p.label} x={px(x(p.x) + dx)} y={px(y(p.y) + dy)}>
+        <text key={p.label} x={px(x(p.x) + (p.dx ?? dx))} y={px(y(p.y) + (p.dy ?? dy))}>
           {p.label}
         </text>
       ))}
@@ -199,6 +199,8 @@ export function RankineCycle({
             x: kJ(st[k].s),
             y: st[k].T - C0,
             label: String(k),
+            // 1 and 2 nearly coincide: put 1 below the point.
+            ...(k === 1 ? { dy: 16 } : {}),
           }))}
         />
       </Plot>

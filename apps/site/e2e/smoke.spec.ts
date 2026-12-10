@@ -37,6 +37,11 @@ const PAGES = [
   '/concepts/convection-and-lumped-cooling/',
   '/concepts/radiation/',
   '/concepts/diffusion-and-brownian-motion/',
+  '/concepts/entropy-production/',
+  '/concepts/fluctuation-theorems/',
+  '/concepts/information-and-thermodynamics/',
+  '/concepts/engineering-cycles/',
+  '/concepts/sandbox/',
 ];
 
 for (const path of PAGES) {

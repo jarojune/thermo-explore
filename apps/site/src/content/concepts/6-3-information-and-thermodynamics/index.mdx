@@ -1,0 +1,127 @@
+---
+id: information-and-thermodynamics
+number: '6.3'
+title: 'Information and thermodynamics'
+unit: 6
+level: optional
+summary: 'Maxwell’s demon sorts fast molecules from slow ones without doing work, apparently beating the second law. The resolution is that information is physical: a measurement can be turned into at most k_BT ln 2 of work per bit (Szilard), and erasing a bit of memory costs at least k_BT ln 2 (Landauer).'
+status: published
+prerequisites: [entropy-as-counting, processes-and-heat-capacities, fluctuation-theorems]
+equations: [szilard-work, landauer-bound]
+engines: [piston-lab]
+objectives:
+  - Explain how Maxwell’s demon seems to break the second law, and where the paradox is resolved
+  - Compute the work a Szilard engine extracts from one measurement
+  - Use Landauer’s bound to find the minimum heat released by erasing information
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise, SzilardEngine, ErasureLab } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'How is entropy related to the number of microstates?',
+      a: 'S = k_B ln Ω (Boltzmann).',
+      from: 'entropy-as-counting',
+    },
+    {
+      q: 'How much work does an ideal gas do when it expands isothermally from V₁ to V₂?',
+      a: 'W = Nk_BT ln(V₂/V₁), all of it drawn as heat from the surroundings.',
+      from: 'processes-and-heat-capacities',
+    },
+  ]}
+/>
+
+## Maxwell’s demon
+
+In 1867 James Clerk Maxwell imagined a tiny being guarding a door between two chambers of gas. It
+watches each molecule that arrives: fast ones from the left it lets through to the right, slow ones
+from the right it lets through to the left, and everything else it turns back. Opening a frictionless
+door takes no work. Yet one side heats up and the other cools: heat flows from cold to hot, by
+nothing but watching.
+
+**Predict:** what happens to the two temperatures? Is anything conserved?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="demon"
+    engine="piston-lab"
+    params={{ N: 200, T: 300, T2: 300, partition: 3, Td: 300 }}
+    controls={['Td', 'N', 'T']}
+    caption="The purple door is kept by the demon. It records one bit for every particle that arrives (fast or slow), and opens only for fast ones going right and slow ones going left."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="demon"
+  series={[
+    { key: 'TL', label: 'left chamber' },
+    { key: 'TR', label: 'right chamber' },
+  ]}
+  unit="K"
+  yLabel="temperature"
+  title="Temperatures of the left and right chambers against time, sorted by the demon"
+  timeUnit="ps"
+/>
+
+The right side heats up and the left cools, and the energy ledger shows no work and no heat from
+outside: the total energy is exactly conserved. The gas’s entropy falls, as the demon’s ledger
+shows. For decades this looked like a hole in the second law.
+
+The tests run the demon for 50 000 steps and check that the chambers separate by more than 150 K
+with no work done and energy conserved, and that the gas’s entropy really falls.
+
+## Szilard’s engine: information is worth work
+
+Leo Szilard stripped the demon down in 1929 to **one molecule** in a box at temperature
+<Tex tex="T" />. Slide in a partition; look which side the molecule is on; let it push the partition
+as a piston, isothermally, to the far wall. If the partition was in the middle, the molecule doubles
+its volume and delivers <Tex tex="k_BT\ln 2" /> of work, drawn as heat from the surroundings. Then
+start again. One bit of information (left or right) has been turned into work.
+
+<div class="wide">
+  <SzilardEngine client:visible />
+</div>
+
+With the partition off centre at fraction <Tex tex="f" />, the work depends on the side, but the
+average is the information gained by the measurement, in natural units:
+
+<Equation client:visible id="szilard-work" />
+
+It is largest, <Tex tex="k_BT\ln 2" />, when both outcomes are equally likely. A measurement that
+tells you little is worth little.
+
+<Exercise client:visible id="szilard-off-centre" />
+
+## Landauer: forgetting costs heat
+
+So where does the paradox break? Not at the measurement, which can be done without dissipating
+anything (Bennett, 1982). It breaks at the **memory**. The demon must record what it saw, and to
+keep going it must eventually **erase** its records. Rolf Landauer showed in 1961 that erasing one
+bit, resetting a memory that could hold either value to a fixed one, releases at least
+<Tex tex="k_BT\ln 2" /> of heat:
+
+<Equation client:visible id="landauer-bound" />
+
+Erasing halves the number of states the memory could be in, so its entropy falls by
+<Tex tex="k_B\ln 2" />; the second law demands that at least as much entropy go to the surroundings.
+Compare the demon’s ledger: the erasure cost of its bits exceeds the gas’s entropy loss, every time.
+
+A bit can be a particle in a **double well**: left is 0, right is 1. To reset it to 1 whatever it
+held, lower the barrier, tilt the well to the right, raise the barrier, untilt.
+
+<div class="wide">
+  <ErasureLab client:visible />
+</div>
+
+Fast protocols cost several <Tex tex="k_BT" />: the particle is dragged before it can follow. Slow
+ones approach <Tex tex="k_BT\ln 2 \approx 0.69\,k_BT" />, but never go below it on average. This is
+what Bérut and colleagues measured in 2012 with a silica bead in a laser double well. At room
+temperature, <Tex tex="k_BT\ln 2" /> is about 3 zeptojoules. Today’s chips spend roughly a million
+times that per logic operation, so Landauer’s bound is a distant floor for now, but a real one.
+
+<Exercise client:visible id="erase-gigabyte" />

@@ -18,10 +18,10 @@ engines and instruments, so the site grows as one connected whole.
 
 ## Status
 
-Phases 0 to 5 are complete: Unit 0 (the toolkit), Unit 1 (matter in motion), Unit 2 (the
-laws of thermodynamics), Unit 3 (statistical mechanics), Unit 4 (potentials and phases) and
-Unit 5 (heat transfer and radiation) are published, thirty-one concept pages from "what is a
-system?" to Brownian motion.
+Phases 0 to 6 are complete: Unit 0 (the toolkit), Unit 1 (matter in motion), Unit 2 (the
+laws of thermodynamics), Unit 3 (statistical mechanics), Unit 4 (potentials and phases),
+Unit 5 (heat transfer and radiation) and Unit 6 (frontiers) are published, thirty-six concept
+pages from "what is a system?" to Maxwell's demon, steam plants and a free-form Sandbox.
 
 - **Particle Lab v1.** A 2D molecular-dynamics gas runs in a Web Worker: reflecting, thermal
   or periodic walls; adjustable mass and size (helium to xenon); actions that disturb the gas;
@@ -48,6 +48,12 @@ system?" to Brownian motion.
   blackbody colours and σT⁴ checked by integration; radiative exchange between grey plates;
   and diffusion three ways: a tracer in the Particle Lab, a random-walk ensemble and Langevin
   particles checked against Einstein's D = k_BT/ζ.
+- **Frontiers.** Entropy production mapped on the Heat Grid, a few-molecule second law,
+  Jarzynski's equality and Crooks's theorem with a bead in an optical trap, Maxwell's demon in
+  the Piston Lab, a Szilard engine and bit erasure against Landauer's k_BT ln 2, and Rankine and
+  refrigeration cycles from CoolProp-derived tables of water and R-134a.
+- **Sandbox.** Every engine with every control, view option and action, any observable
+  plotted against time, and the whole setup in a shareable link.
 - **Theory against measurement.** Live equations compare their prediction with the
   simulation's measurement: pressure from ⟨v_x²⟩, equipartition against the wall temperature,
   the ideal gas law with its excluded-area correction.
@@ -56,7 +62,7 @@ system?" to Brownian motion.
   registry; parametrized exercises with unit-aware answer checking.
 - **Learning aids.** Recall questions, Verified panels listing the CI tests behind each page's
   claims, and a concept map that tracks what you have marked as understood.
-- **Tests.** About 1,140 unit, property, statistical and component tests, including a property
+- **Tests.** About 1,290 unit, property, statistical and component tests, including a property
   test for each law, χ² and Onsager checks on the simulations, plus Playwright and axe checks
   on every page.
 

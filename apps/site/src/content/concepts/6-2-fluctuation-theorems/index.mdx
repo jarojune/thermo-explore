@@ -1,0 +1,128 @@
+---
+id: fluctuation-theorems
+number: '6.2'
+title: 'Fluctuations and fluctuation theorems'
+unit: 6
+level: optional
+summary: 'For a handful of molecules, or a bead in an optical trap, the second law holds only on average: now and then heat flows from cold to hot, or a process takes less work than the free-energy change. Jarzynski’s equality and Crooks’s theorem say exactly how often, and turn those fluctuations into a way to measure free energies.'
+status: published
+prerequisites: [entropy-and-irreversibility, partition-function, diffusion-and-brownian-motion]
+equations: [jarzynski-equality, crooks-theorem]
+engines: [piston-lab]
+objectives:
+  - Explain why the second law is a statement about averages, and why violations vanish for large systems
+  - Use Jarzynski’s equality to obtain a free-energy difference from irreversible work measurements
+  - Use Crooks’s theorem to relate forward and reverse work distributions
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Sim, TimeSeries, Equation, Exercise, JarzynskiLab } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What is the most work you can extract from a system at constant temperature?',
+      a: 'The decrease in its Helmholtz free energy, −ΔF; equivalently, W ≥ ΔF for the work done on it.',
+      from: 'partition-function',
+    },
+    {
+      q: 'What does Einstein’s relation say about a Brownian bead?',
+      a: 'The kicks that make it wander and the drag that slows it come from the same collisions: D = k_BT/ζ.',
+      from: 'diffusion-and-brownian-motion',
+    },
+  ]}
+/>
+
+## The second law for eight molecules
+
+Two chambers share a conducting wall. The left starts hot, the right cold. With hundreds of
+molecules, heat flows from hot to cold, steadily, until the temperatures meet: the second law. Now
+try **eight molecules**.
+
+**Predict:** will the temperatures still approach each other smoothly?
+
+<div class="wide">
+  <Sim
+    client:visible
+    id="few"
+    engine="piston-lab"
+    params={{ N: 8, T: 600, T2: 150, partition: 2 }}
+    controls={['N', 'T', 'T2']}
+    view={{ ledger: false }}
+    presets={[
+      { label: 'Eight molecules', values: { N: 8 } },
+      { label: 'Forty', values: { N: 40 } },
+      { label: 'Two hundred', values: { N: 200 } },
+    ]}
+    caption="A conducting partition divides the cylinder. The thermometers read the kinetic temperature of each side; with only a few molecules they swing wildly."
+  />
+</div>
+
+<TimeSeries
+  client:visible
+  bind="few"
+  series={[
+    { key: 'TL', label: 'left chamber' },
+    { key: 'TR', label: 'right chamber' },
+  ]}
+  unit="K"
+  yLabel="temperature"
+  title="Temperatures of the left and right chambers against time"
+  timeUnit="ps"
+/>
+
+With eight molecules the curves cross again and again: for a while the "cold" side is hotter, and
+heat flows from it to the "hot" side. Nothing is wrong. The second law is a statement about the
+overwhelmingly likely, and its violations shrink as the system grows: relative fluctuations scale as
+<Tex tex="1/\sqrt{N}" />, and for a mole they are never seen. At the scale of single molecules,
+motor proteins and colloidal beads, they are part of daily life.
+
+## Work done on a bead in a trap
+
+An **optical trap** holds a micrometre bead with a laser; it acts as a spring of stiffness
+<Tex tex="k" />. Suppose we stiffen the trap from <Tex tex="k" /> to <Tex tex="4k" /> in a time
+<Tex tex="\tau" />. The free energy of the bead rises by
+<Tex tex="\Delta F = \tfrac12 k_BT \ln 4" />. Done slowly, the work equals <Tex tex="\Delta F" />.
+Done quickly, it depends on where the jiggling bead happens to be: every run gives a different
+<Tex tex="W" />.
+
+<div class="wide">
+  <JarzynskiLab client:visible />
+</div>
+
+The mean work is always above <Tex tex="\Delta F" />: on average, the second law holds. But a
+sizeable share of runs needs **less** than <Tex tex="\Delta F" />. Shorten the protocol and the
+distribution widens and moves right; lengthen it and it narrows onto <Tex tex="\Delta F" />.
+
+## Jarzynski’s equality
+
+In 1997 Christopher Jarzynski found that an exponential average of the work recovers the free
+energy exactly, however fast the process:
+
+<Equation client:visible id="jarzynski-equality" />
+
+The rare runs with small <Tex tex="W" /> carry large weight <Tex tex="e^{-W/k_BT}" /> and make up
+for the many dissipative ones. Because <Tex tex="e^{x}" /> is convex, Jensen’s inequality turns it
+into <Tex tex="\langle W\rangle \ge \Delta F" />: the second law follows from it. Watch the
+running estimate in the lab: with too few runs it errs high, because the rare low-work runs it needs
+have not yet turned up. The tests check the estimate against <Tex tex="\Delta F" /> for both
+protocols, and check the exact Gaussian work statistics of the dragged trap.
+
+<Exercise client:visible id="jarzynski-free-energy" />
+
+## Crooks’s theorem
+
+Run the protocol backwards (weaken the trap from <Tex tex="4k" /> to <Tex tex="k" />) and record the
+work. Gavin Crooks showed in 1999 that the forward and reverse distributions are tied together
+run by run:
+
+<Equation client:visible id="crooks-theorem" />
+
+So the two histograms in the lab, forward <Tex tex="P_F(W)" /> and mirrored reverse
+<Tex tex="P_R(-W)" />, **cross at** <Tex tex="W = \Delta F" />. Experimenters use this crossing to
+measure the free energy of folding a single RNA molecule, pulling it open and letting it close with
+optical tweezers (Collin et al., 2005). Integrating Crooks over <Tex tex="W" /> gives back
+Jarzynski.
+
+<Exercise client:visible id="crooks-odds" />

@@ -297,6 +297,7 @@ export function PistonLabView({ sim, id, options = {} }: ViewProps) {
             Q={obs.Q + 0}
             W={obs.W}
             dU={obs.dE}
+            reference={obs.E}
             dULabel="ΔE"
             title="Energy ledger (since the start)"
           />

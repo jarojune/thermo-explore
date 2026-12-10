@@ -236,11 +236,32 @@ the resistance network; lumped cooling holds when Bi is small and visibly fails 
 Planck's law integrates to σT⁴ and peaks at Wien's λ; a simulated tracer's mean squared
 displacement grows linearly with the slope Einstein predicts. ✅
 
-## Phase 6: Frontiers and Sandbox
+## Phase 6: Frontiers and Sandbox ✅ done
 
-- Concepts 6.1–6.4 as interest dictates.
-- **Sandbox**: a free-form lab that combines every component unlocked along the
-  way.
+- **Entropy production** (6.1) ✅: the Heat Grid tallies the entropy produced inside the plate
+  and exported to heaters, coolers and edges, with a ledger ΔS = S_gen − S_export (exact in a
+  steady slab; first-order in the substep while temperatures change) and a local
+  `entropyProductionMap`. `HeatGridView` gains an entropy map and ledger (`entropy` option).
+- **Fluctuation theorems** (6.2) ✅: `models/fluctuations.ts` drives a bead in a harmonic trap
+  (stiffened or dragged) with exact Ornstein–Uhlenbeck relaxation between protocol jumps.
+  Tests: Jarzynski recovers ΔF, Crooks's crossing, the exact Gaussian drag statistics, the
+  quench work density. The Piston Lab now runs with as few as four particles.
+- **Information** (6.3) ✅: Maxwell's demon as a Piston Lab partition (one bit per particle at
+  the door; the gas's entropy falls by less than the bits' Landauer cost); Szilard engine and
+  double-well erasure (`models/information.ts`) with the work approaching k_BT ln 2 from above.
+- **Real fluids** (6.4) ✅: water and R-134a tables generated with CoolProp
+  (`tools/fluid-tables`), interpolated with cubic Hermite in √(1 − T/T_c), 1/T and
+  a superheat coordinate (`models/real-fluids.ts`); Rankine and vapour-compression cycles
+  checked against CoolProp's own cycle states.
+- **Widgets** ✅: `RankineCycle` (T–s), `RefrigerationCycle` (log P–h), `JarzynskiLab`,
+  `SzilardEngine`, `ErasureLab`; the demon's ledger in `PistonLabView`.
+- **Sandbox** (6.5) ✅: every engine with every parameter, view option and action, any
+  observable plotted against time, and the whole setup in the URL.
+- Concepts 6.1–6.5 published, with 9 registry equations and 10 exercises for Unit 6.
+
+**Exit:** a steady slab produces entropy at exactly Q̇(1/T_c − 1/T_h); irreversible work
+measurements recover ΔF through Jarzynski; erasing a simulated bit never costs less than
+k_BT ln 2 on average; cycle states from the interpolated tables match CoolProp. ✅
 
 ## Continuous (every phase)
 

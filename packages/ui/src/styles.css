@@ -1551,7 +1551,6 @@ fieldset.choice-row legend {
 }
 .fluct-plots {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: 0.75rem;
 }
 .szilard__top {
@@ -1609,4 +1608,31 @@ fieldset.choice-row legend {
 .demon-ledger dd.is-negative {
   color: var(--color-work);
   font-weight: 600;
+}
+.sandbox {
+  display: grid;
+  gap: 0.75rem;
+}
+.sandbox__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+.sandbox__views,
+.sandbox__observables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.3rem;
+  padding: 0.25rem 0.75rem 0.4rem;
+  margin: 0;
+}
+.sandbox__observables label {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9em;
+}
+.sandbox__blurb {
+  margin: 0;
 }

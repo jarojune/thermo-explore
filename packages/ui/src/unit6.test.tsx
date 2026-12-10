@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { PARTITION, constants, createRng, fluctuations, realFluids } from '@thermo/core';
+import { PARTITION, constants, createRng, fluctuations } from '@thermo/core';
+import * as realFluids from '@thermo/core/real-fluids';
 import { type Readout, resetChannels, simChannel } from '@thermo/runtime';
 import { RankineCycle, RefrigerationCycle } from './learn/RealFluidCycles';
 import { JarzynskiLab } from './learn/JarzynskiLab';
 import { ErasureLab, SzilardEngine } from './learn/InformationLabs';
 import { PistonLabView } from './sim/PistonLabView';
 import { HeatGridView } from './sim/HeatGridView';
+import { SANDBOX_LABS, decodeSandbox, encodeSandbox } from './sim/Sandbox';
 import { formatNumber } from './format';
 
 afterEach(() => {
@@ -136,7 +138,8 @@ describe('PistonLabView demon @concept:information-and-thermodynamics', () => {
         A: 1e-15,
         Q: 0,
         W: 0,
-        dE: 0,
+        dE: 1e-23,
+        E: 200 * 300 * constants.k_B.value,
         bits,
         passes: 80,
         dSgas: -40 * constants.k_B.value,
@@ -151,6 +154,8 @@ describe('PistonLabView demon @concept:information-and-thermodynamics', () => {
     expect(ledger).toContain('−40.0');
     expect(ledger).toContain(`+${Math.round(bits * Math.LN2)}`);
     expect(ledger).toContain(`+${Math.round(bits * Math.LN2 - 40)}`);
+    // Nothing flows in or out: rounding drift is judged against the gas's total energy.
+    expect(screen.getByTestId('energy-ledger').textContent).toMatch(/the first law holds/);
   });
 });
 
@@ -172,5 +177,30 @@ describe('HeatGridView entropy @concept:entropy-production', () => {
     readout(obs, { Thot: 373.15, Tcold: 273.15 }, 'grid2');
     render(<HeatGridView sim={null} id="grid2" />);
     expect(screen.queryByTestId('heat-entropy')).toBeNull();
+  });
+});
+
+describe('Sandbox URL @concept:sandbox', () => {
+  it('round-trips the lab, view options and plotted observables', () => {
+    const s = decodeSandbox(
+      '?lab=heat-grid&view=entropy&hide=brushes&plot=Sgen,Tmean',
+      'piston-lab',
+    );
+    expect(s).toEqual({
+      lab: 'heat-grid',
+      view: { profile: true, brushes: false, entropy: true },
+      plot: ['Sgen', 'Tmean'],
+    });
+    const q = encodeSandbox(s, new URLSearchParams('heat-grid.Thot=400'));
+    expect(q.get('heat-grid.Thot')).toBe('400');
+    expect(decodeSandbox(`?${q.toString()}`, 'piston-lab')).toEqual(s);
+  });
+
+  it('falls back to defaults for unknown labs and strips odd observable names', () => {
+    const s = decodeSandbox('?lab=nonsense&plot=<script>', 'piston-lab');
+    expect(s.lab).toBe('piston-lab');
+    expect(s.plot).toEqual(SANDBOX_LABS['piston-lab']!.plot);
+    const q = encodeSandbox(s, new URLSearchParams());
+    expect(q.toString()).toBe('lab=piston-lab');
   });
 });

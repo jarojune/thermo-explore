@@ -1,0 +1,66 @@
+---
+id: sandbox
+number: '6.5'
+title: 'Sandbox'
+unit: 6
+level: optional
+summary: 'A free-form lab with every component you have met: gases in boxes and cylinders, pistons, insulating and conducting partitions, Maxwell’s demon, two species, reservoirs, Einstein solids, spins, and plates of real materials. Set it up as you like, plot anything it measures, and share the exact setup as a link.'
+status: published
+prerequisites: [entropy-production, information-and-thermodynamics]
+engines: [particle-lab, piston-lab, thermal-network, quanta-exchange, monte-carlo, heat-grid]
+objectives:
+  - Design an experiment that tests a prediction from any earlier page
+  - Choose what to measure, and judge when a measurement has settled
+  - Share a reproducible setup with a link
+---
+
+import Recall from '../../../components/Recall.astro';
+import { Sandbox } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What is the least heat released by erasing one bit of memory at temperature T?',
+      a: 'k_BT ln 2 (Landauer).',
+      from: 'information-and-thermodynamics',
+    },
+    {
+      q: 'How can you tell a steady state from equilibrium?',
+      a: 'In both nothing changes, but in a steady state energy still flows through and entropy is still produced.',
+      from: 'entropy-production',
+    },
+  ]}
+/>
+
+Every simulation on this site is built from six engines. Here they are with every control
+unlocked. Choose a lab, set its parameters, tick what you want to see, and pick any quantities it
+measures to plot against time. The address bar always holds the whole setup, so **Copy a link** and
+send it to someone: they will see the same experiment, run for run.
+
+<div class="wide">
+  <Sandbox client:only="react" />
+</div>
+
+## Things to try
+
+- **Piston Lab, two gases.** Turn on the second species with an insulating partition, then remove
+  the partition. Do the gases mix? Does the temperature change? (Unit 2.6 predicts the entropy of
+  mixing.)
+- **Piston Lab, a demon at a different threshold.** Set the demon’s threshold temperature well above
+  the gas temperature. Which side heats, and how fast do the bits pile up?
+- **Piston Lab, few molecules.** With N = 4 and a conducting partition, how often is the "cold"
+  chamber hotter than the "hot" one?
+- **Particle Lab, attraction on.** Cool a gas with attraction against cold walls and watch droplets
+  form. Plot the pressure and the temperature together.
+- **Thermal Network.** Three bodies in a triangle: does the middle temperature ever overshoot?
+  Tick the entropy meter and check that the total never falls.
+- **Quanta Exchange.** Give A few oscillators and B many. Where does the energy settle, and how
+  close to the Boltzmann distribution are A’s oscillators?
+- **Monte Carlo.** Hold the Ising model just below its critical temperature and watch the
+  magnetisation flip sign from time to time on a small lattice.
+- **Heat Grid.** Paint a copper fin onto an insulating plate between a heater and a cooler, and
+  switch the map to entropy production. Where is the entropy made now?
+
+Every engine is tested against the theory its pages teach (the green "Verified" marks). If the
+sandbox shows you something that disagrees with a page, either you have found a regime the theory
+does not cover, which is worth understanding, or a bug, which is worth reporting.

@@ -20,6 +20,11 @@ export interface EnergyLedgerProps {
   scale?: number;
   /** Label for ΔU (e.g. "ΔE of the gas"). */
   dULabel?: string;
+  /**
+   * The system's total energy, J. With nothing flowing in or out (Q = W = 0) the entries are
+   * all rounding-sized; this sets the scale they are judged and drawn against.
+   */
+  reference?: number;
 }
 
 const EV = 1.602_176_634e-19;
@@ -32,6 +37,7 @@ export function EnergyLedger({
   title = 'Energy ledger',
   scale,
   dULabel = 'ΔU',
+  reference,
 }: EnergyLedgerProps) {
   const v = (x: number) => x / unit.joules;
   const rows = [
@@ -39,12 +45,13 @@ export function EnergyLedger({
     { key: 'W', label: 'W, work on', value: v(W), cls: 'ledger__work' },
     { key: 'dU', label: dULabel, value: v(dU), cls: 'ledger__energy' },
   ];
-  const max = scale ?? Math.max(1e-30, ...rows.map((r) => Math.abs(r.value)));
+  const ref = reference !== undefined && Number.isFinite(reference) ? Math.abs(v(reference)) : 0;
+  const max = scale ?? Math.max(1e-30, 0.05 * ref, ...rows.map((r) => Math.abs(r.value)));
   const BW = 200;
   const mid = BW / 2;
   const residual = v(dU) - v(Q) - v(W);
   const size = Math.max(Math.abs(v(Q)), Math.abs(v(W)), Math.abs(v(dU)));
-  const closes = size === 0 || Math.abs(residual) <= 0.01 * size;
+  const closes = size === 0 || Math.abs(residual) <= Math.max(0.01 * size, 1e-3 * ref);
   return (
     <div className="ledger" data-testid="energy-ledger">
       <div className="gauge__label">{title}</div>

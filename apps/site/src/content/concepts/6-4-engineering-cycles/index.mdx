@@ -1,0 +1,112 @@
+---
+id: engineering-cycles
+number: '6.4'
+title: 'Engineering cycles with real fluids'
+unit: 6
+level: optional
+summary: 'Power stations and refrigerators run on fluids that boil and condense. Their cycles are read off property tables: the Rankine cycle turns heat into work through water and steam, the vapour-compression cycle pumps heat with a refrigerant. Enthalpy differences give every work and heat, and real turbines and compressors are rated by isentropic efficiencies.'
+status: published
+prerequisites: [heat-engines, legendre-transforms-and-potentials, chemical-potential-and-phase-equilibrium]
+equations: [vapour-quality, isentropic-efficiency, rankine-efficiency, vapor-compression-cop]
+objectives:
+  - Read saturation and superheated-vapour properties, and use the quality of a mixture
+  - Analyse a Rankine cycle and explain how boiler pressure, superheat and condenser pressure affect it
+  - Analyse a vapour-compression cycle and compare its COP with Carnot’s
+---
+
+import Tex from '../../../components/Tex.astro';
+import Recall from '../../../components/Recall.astro';
+import { Equation, Exercise, RankineCycle, RefrigerationCycle } from '@thermo/ui';
+
+<Recall
+  items={[
+    {
+      q: 'What is the Carnot efficiency of an engine between T_h and T_c?',
+      a: 'η = 1 − T_c/T_h, the most any engine between those temperatures can achieve.',
+      from: 'heat-engines',
+    },
+    {
+      q: 'What does the enthalpy H = U + PV measure in a process at constant pressure?',
+      a: 'The heat taken in: dH = T dS + V dP, so at fixed P, ΔH = Q.',
+      from: 'legendre-transforms-and-potentials',
+    },
+  ]}
+/>
+
+## Why real fluids
+
+The ideal-gas cycles of Unit 2 never change phase. Real power cycles do it on purpose: boiling and
+condensing happen at constant temperature, so heat goes in and out close to the reservoir
+temperatures, as Carnot asks, and pumping a liquid takes a tiny fraction of the work a gas would
+need. The price is that no simple formula gives <Tex tex="h" /> and <Tex tex="s" />. Engineers read
+them from **property tables**.
+
+The tables here were generated with CoolProp, an open-source library of reference equations of
+state, and are interpolated in the browser. The tests check them against CoolProp at hundreds of
+states: saturation properties to 0.02 % and vapour properties to 0.03 %.
+
+Inside the dome a state is a mix of liquid and vapour, and its **quality** <Tex tex="x" /> is the
+vapour’s share of the mass:
+
+<Equation client:visible id="vapour-quality" />
+
+<Exercise client:visible id="turbine-exit-quality" />
+
+## The Rankine cycle
+
+A steam power plant runs four devices in a loop. **1 → 2** a pump raises the condensed water to
+boiler pressure. **2 → 3** the boiler heats it, boils it and superheats the steam. **3 → 4** the
+steam expands through a turbine. **4 → 1** a condenser turns it back into water. Each step is a
+steady flow: per kilogram passing through, the heat added plus the shaft work done on the fluid
+equals its rise in enthalpy, <Tex tex="q + w = h_{\text{out}} - h_{\text{in}}" /> (the
+<Tex tex="PV" /> part of <Tex tex="h" /> is the work of pushing the fluid in and out). So each work
+or heat is an enthalpy difference.
+
+**Predict:** raise the boiler pressure with everything else fixed. What happens to the efficiency,
+and to the steam leaving the turbine?
+
+<div class="wide">
+  <RankineCycle client:visible />
+</div>
+
+Higher boiler pressure means boiling at a higher temperature: the efficiency rises. But the
+expansion ends deeper inside the dome, and wet steam erodes turbine blades. Superheating moves
+point 3 to the right and keeps the exit dry; lower condenser pressure (colder cooling water) lowers
+the bottom of the cycle. Pump work is under 1 % of the turbine’s: that is the gift of pumping a
+liquid.
+
+<Equation client:visible id="rankine-efficiency" />
+
+Real turbines lose some of the available enthalpy drop to friction and turbulence. Their
+**isentropic efficiency** compares the actual drop with the ideal, reversible one to the same
+pressure (the dashed line to 4s):
+
+<Equation client:visible id="isentropic-efficiency" />
+
+<Exercise client:visible id="real-turbine" />
+
+<Exercise client:visible id="power-plant-efficiency" />
+
+## The vapour-compression refrigerator
+
+Run the idea backwards to pump heat. **1 → 2** a compressor squeezes refrigerant vapour, heating
+it. **2 → 3** the condenser, behind your fridge, rejects that heat to the kitchen and liquefies it.
+**3 → 4** an expansion valve throttles the liquid to low pressure; some of it flashes to vapour and it
+gets very cold, with no change in enthalpy. **4 → 1** the evaporator, inside, boils it with heat
+taken from the food.
+
+On a pressure–enthalpy chart the cycle is nearly a rectangle: horizontal lines for the heat
+exchangers, a vertical line for the valve.
+
+<div class="wide">
+  <RefrigerationCycle client:visible />
+</div>
+
+<Equation client:visible id="vapor-compression-cop" />
+
+A smaller temperature lift gives a higher COP, as Carnot predicts, but the real cycle falls short:
+the throttle is irreversible, and the vapour leaves the compressor hotter than the condenser. A
+little subcooling before the valve buys extra cooling for free. Heat pumps use the same machine to
+heat a house, delivering three or four joules of heat per joule of electricity.
+
+<Exercise client:visible id="refrigerant-cop" />
