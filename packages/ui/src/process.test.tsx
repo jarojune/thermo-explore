@@ -5,6 +5,7 @@ import { ProcessExplorer, toLegSteps, totals } from './learn/ProcessExplorer';
 import { CycleBuilder, cycleFlows, CYCLES } from './learn/CycleBuilder';
 import { EnergySankey } from './viz/EnergySankey';
 import { EinsteinCurves } from './learn/EinsteinCurves';
+import { ProcessDiagrams } from './learn/ProcessDiagrams';
 
 afterEach(cleanup);
 
@@ -59,6 +60,32 @@ describe('ProcessExplorer @concept:first-law', () => {
     expect(a!.dU).toBeCloseTo(b!.dU, 6);
     expect(Math.abs(a!.W - b!.W)).toBeGreaterThan(1000);
   });
+});
+
+describe('ProcessDiagrams @concept:processes-and-heat-capacities', () => {
+  /** The x coordinates of a path's points ("M1,2L3,4…"). */
+  const pathXs = (d: string) => [...d.matchAll(/[ML]([-\d.e]+),/g)].map((m) => Number(m[1]));
+
+  it.each([300, 1200])(
+    'an adiabat is a vertical line on T–S, on an axis of sensible width (T₀ = %d K)',
+    (T0) => {
+      const s0 = igp.stateFromTVn(T0, 0.02, 1);
+      const legs = igp.buildPath(igp.DIATOMIC, s0, [{ kind: 'adiabatic', to: 0.005 }]);
+      const { container } = render(
+        <ProcessDiagrams gas={igp.DIATOMIC} paths={[{ legs, label: 'Adiabat' }]} />,
+      );
+      const ts = container.querySelectorAll('figure.plot')[1]!;
+      const xs = pathXs(ts.querySelector('path.leg')!.getAttribute('d')!);
+      expect(xs.length).toBeGreaterThan(10);
+      expect(new Set(xs).size).toBe(1);
+      // Tick labels are ordinary numbers of order n·R, not rounding noise like 1e-16.
+      const ticks = [...ts.querySelectorAll('.plot-axis text')].map((t) => t.textContent!);
+      const xTicks = ticks.slice(0, ticks.length / 2);
+      expect(xTicks.join(' ')).not.toMatch(/e[-−]|×10/);
+      const values = xTicks.map(num).filter(Number.isFinite);
+      expect(Math.max(...values) - Math.min(...values)).toBeGreaterThan(0.5);
+    },
+  );
 });
 
 describe('CycleBuilder @concept:heat-engines', () => {

@@ -4,7 +4,7 @@
  * reversible leg is the heat. Legs are coloured by the sign of their heat.
  */
 
-import { idealGasProcess as igp } from '@thermo/core';
+import { constants, idealGasProcess as igp } from '@thermo/core';
 import { Area, Band, Line, Plot, Points } from '../plot/Plot';
 
 type Leg = igp.Leg;
@@ -40,10 +40,18 @@ export function legHeatClass(leg: Leg): string {
   return leg.Q > 0 ? 'leg--in' : 'leg--out';
 }
 
-function pad([a, b]: [number, number], frac = 0.08, floor?: number): [number, number] {
-  // A span that is only rounding noise (T along an isotherm) counts as zero.
-  const real = b - a > 1e-9 * Math.max(Math.abs(a), Math.abs(b)) ? b - a : 0;
-  const span = real || Math.abs(a) * 0.2 || 1;
+function pad(
+  [a, b]: [number, number],
+  frac = 0.08,
+  floor?: number,
+  /** The quantity's natural size: spans far below it are rounding noise, and it sets the
+   * width of the axis when the range collapses to a point. */
+  scale?: number,
+): [number, number] {
+  // A span that is only rounding noise (T along an isotherm, S along an adiabat) counts as zero.
+  const size = Math.max(Math.abs(a), Math.abs(b), scale ?? 0);
+  const real = b - a > 1e-9 * size ? b - a : 0;
+  const span = real || (scale ?? Math.abs(a) * 0.2) || 1;
   if (!real) b = a;
   const lo = a - span * frac;
   return [floor !== undefined ? Math.max(floor, lo) : lo, b + span * frac];
@@ -80,7 +88,13 @@ export function ProcessDiagrams({
   const pRange = range((p) => p.P / KPA);
   const vDom = logPV ? logPad(vRange) : pad(vRange, 0.08, 0);
   const pDom: [number, number] = logPV ? logPad(pRange) : [0, pad(pRange)[1]];
-  const sDom = pad(range((p) => p.S));
+  // S is measured from the reference, so it sits near zero: judge noise against n·R instead.
+  const sDom = pad(
+    range((p) => p.S),
+    0.08,
+    undefined,
+    ref.n * constants.R.value,
+  );
   const tDom = pad(
     range((p) => p.T),
     0.08,
