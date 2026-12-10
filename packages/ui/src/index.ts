@@ -42,6 +42,10 @@ export * from './learn/RangeControl';
 export * from './learn/LevelDiagramEditor';
 export * from './learn/HeatCapacityCurves';
 export * from './learn/ParamagnetExplorer';
+export * from './learn/LegendreExplorer';
+export * from './learn/MaxwellRelations';
+export * from './learn/VdwExplorer';
+export * from './learn/PhaseDiagram';
 export * from './viz/EnergySankey';
 
 /** Site-wide visual grammar (architecture §6.1): one meaning, one encoding, everywhere. */

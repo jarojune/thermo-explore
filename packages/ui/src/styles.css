@@ -1266,3 +1266,76 @@ fieldset.choice-row legend {
 .plot-band.paramagnet-negative {
   fill: color-mix(in srgb, var(--color-heat) 10%, transparent);
 }
+
+/* Unit 4: potentials and phases */
+.plot-area.vdw-lobe-below {
+  fill: color-mix(in srgb, var(--color-work) 30%, transparent);
+  stroke: none;
+}
+.plot-area.vdw-lobe-above {
+  fill: color-mix(in srgb, var(--color-heat) 30%, transparent);
+  stroke: none;
+}
+.plot-line.ideal-dashed {
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+  stroke-width: 1.25;
+}
+.plot-ref.vdw-sat line {
+  stroke: var(--color-theory-alt);
+  stroke-dasharray: 6 4;
+}
+.plot-ref.vdw-sat text {
+  fill: var(--color-theory-alt);
+}
+.plot-ref.vdw-trial line {
+  stroke: var(--color-measured);
+}
+.plot-ref.vdw-trial text {
+  fill: var(--color-measured);
+}
+.leg-swatch.swatch-liquid {
+  background: var(--color-work);
+}
+.leg-swatch.swatch-gas {
+  background: var(--color-heat);
+}
+.phase-diagram__plots,
+.maxwell-relations__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.phase-diagram__plots > * {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.maxwell-relations__top > div {
+  flex: 1 1 16rem;
+}
+.thermo-square {
+  width: 11rem;
+  flex: 0 0 auto;
+}
+.thermo-square .tsq-box {
+  fill: none;
+  stroke: var(--muted);
+}
+.thermo-square .tsq-arrow {
+  stroke: var(--color-theory);
+  stroke-width: 1.5;
+}
+.thermo-square .tsq-head {
+  fill: var(--color-theory);
+}
+.thermo-square .tsq-var {
+  font-weight: 600;
+  fill: var(--fg);
+  font-size: 16px;
+}
+.thermo-square .tsq-pot {
+  fill: var(--color-energy);
+  font-size: 15px;
+  font-style: italic;
+}
