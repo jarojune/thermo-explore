@@ -6,3 +6,4 @@ export * from './unit2';
 export * from './unit3';
 export * from './unit4';
 export * from './unit5';
+export * from './unit6';
