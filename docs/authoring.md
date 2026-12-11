@@ -45,9 +45,11 @@ than adding a near-duplicate.
    with their symbols, validity and worked examples. To show one in the middle of the text,
    use `<EquationCard id="..." />`.
 4. Add interactive components from `@thermo/ui` (see below).
-5. Run `pnpm check:content`. It checks that prerequisites exist, come earlier in the
-   curriculum and form no cycles, that every equation and engine id resolves, and that
-   `toolkit` ids are Unit 0 concepts.
+5. Cite your sources in `references` (see [References](#references) below). A published page
+   needs at least two.
+6. Run `pnpm check:content`. It checks that prerequisites exist, come earlier in the
+   curriculum and form no cycles, that every equation and engine id resolves, that
+   `toolkit` ids are Unit 0 concepts, and that references are complete (see below).
 
 ## Interactive components
 
@@ -158,6 +160,37 @@ Published pages (`status: published`) get a **Verified** panel. It lists the tes
 `@concept:<id>` or `@eq:<equation-id>` in their names (or in an enclosing `describe`). To
 surface a test on a page, tag it. To see the panel locally, run `pnpm test && pnpm report:tests`
 before `pnpm build`.
+
+## References
+
+Every concept page ends with "References and further reading". Sources live once, in the
+bibliography `apps/site/src/references.ts`; a page cites them by key in its frontmatter, most
+approachable first (a free or introductory text), then the original and research papers:
+
+```yaml
+references:
+  - { ref: schroeder, where: '§6.4, the Maxwell speed distribution' }
+  - {
+      ref: feynman,
+      where: 'ch. 40, “The principles of statistical mechanics”',
+      url: 'https://www.feynmanlectures.caltech.edu/I_40.html',
+    }
+  - { ref: maxwell-1860, why: 'The original derivation of the speed distribution' }
+```
+
+- `where`: the chapter or section that applies (lower case; it is capitalised on the page).
+- `why`: a few words on why the source is cited, when its title doesn't make it obvious.
+- `url`: a deeper link than the entry's own, such as one chapter of a free book.
+
+To add a source, add an entry to `REFERENCES` with `kind` `article`, `book` or `web`. Give
+articles their DOI and mark free sources `free: true`. Then run
+`pnpm check:references`, which looks up every DOI on Crossref and checks the title, year,
+volume and first page against the entry. It needs network access to `api.crossref.org`
+(behind a proxy, Node also needs `NODE_USE_ENV_PROXY=1`), so it is not part of
+`pnpm verify`.
+
+The content schema rejects unknown keys, and `pnpm check:content` fails if a published page
+cites fewer than two sources, cites one twice, or if a bibliography entry is cited nowhere.
 
 ## Add an exercise
 

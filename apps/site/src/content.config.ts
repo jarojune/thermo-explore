@@ -8,6 +8,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { ENGINE_IDS, getEquation } from '@thermo/core';
+import { getReference } from './references';
 
 const concepts = defineCollection({
   loader: glob({
@@ -35,6 +36,22 @@ const concepts = defineCollection({
       .default([]),
     engines: z.array(z.enum(ENGINE_IDS)).default([]),
     objectives: z.array(z.string()).default([]),
+    /** Sources from the bibliography (src/references.ts), most approachable first. */
+    references: z
+      .array(
+        z.object({
+          ref: z
+            .string()
+            .refine((key) => getReference(key) !== undefined, { message: 'unknown reference' }),
+          /** The chapter or section that applies, e.g. '§1.2' or 'ch. 39'. */
+          where: z.string().optional(),
+          /** Why it is cited, in a few words, when the title doesn't say. */
+          why: z.string().optional(),
+          /** A deeper link than the entry's own (a single chapter of a free book). */
+          url: z.url().optional(),
+        }),
+      )
+      .default([]),
   }),
 });
 

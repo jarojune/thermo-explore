@@ -1,0 +1,47 @@
+---
+import { doiUrl, formatAuthors, formatSource, getReference } from '../references';
+
+interface Props {
+  citations: { ref: string; where?: string; why?: string; url?: string }[];
+}
+const items = Astro.props.citations.map((c) => ({ ...c, r: getReference(c.ref)! }));
+// Locations are written 'ch. 3, …' in frontmatter; they start a sentence here.
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+
+{
+  items.length > 0 && (
+    <section class="references" aria-labelledby="references">
+      <h2 id="references">References and further reading</h2>
+      <ol class="reference-list">
+        {items.map(({ r, where, why, url }) => {
+          const link = url ?? r.url;
+          const title = r.kind === 'article' ? <>“{r.title}”</> : <cite>{r.title}</cite>;
+          return (
+            <li>
+              {formatAuthors(r)}
+              {r.year !== undefined && <> ({r.year})</>}. {link ? <a href={link}>{title}</a> : title}.{' '}
+              {formatSource(r)}.{where && <> <span class="ref-where">{capitalize(where)}.</span></>}
+              {r.doi && (
+                <>
+                  {' '}
+                  <a class="ref-doi" href={doiUrl(r.doi)}>
+                    doi:{r.doi}
+                  </a>
+                </>
+              )}
+              {r.free && (
+                <>
+                  {' '}
+                  <span class="badge">free online</span>
+                </>
+              )}
+              {why && <span class="ref-why"> {why}.</span>}
+              {r.note && <span class="ref-note muted"> {r.note}</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  )
+}

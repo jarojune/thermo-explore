@@ -6,6 +6,8 @@
  *   - toolkit (soft prerequisite) links point at Unit 0 pages
  *   - every equation id exists in the registry, every engine id is a planned engine
  *   - every registry cross-reference (derivedFrom) resolves
+ *   - every published concept cites at least two sources from the bibliography, none twice,
+ *     and every bibliography entry is cited by some concept
  *   - docs/architecture.md agrees with the engines on snapshots: every `*_HEADER = n` it quotes
  *     equals the exported constant, and it names no array type but the `Float32Array` every
  *     engine's snapshot returns
@@ -26,6 +28,7 @@ import {
   getEquation,
   validateRegistry,
 } from '@thermo/core';
+import { REFERENCE_KEYS, getReference } from '../apps/site/src/references';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CONTENT = join(ROOT, 'apps/site/src/content/concepts');
@@ -39,6 +42,8 @@ interface Frontmatter {
   unit?: number;
   equations?: string[];
   engines?: string[];
+  status?: string;
+  references?: { ref: string }[];
 }
 
 function findConceptFiles(dir: string): string[] {
@@ -115,6 +120,25 @@ function visit(id: string, path: string[]): void {
 for (const id of concepts.keys()) visit(id, []);
 
 problems.push(...validateRegistry());
+
+// References: the schema rejects unknown keys at build time; this checks coverage.
+const MIN_REFERENCES = 2;
+const cited = new Set<string>();
+for (const c of concepts.values()) {
+  const refs = (c.references ?? []).map((r) => r.ref);
+  if (c.status === 'published' && refs.length < MIN_REFERENCES)
+    problems.push(`${c.file}: cites ${refs.length} reference(s), needs at least ${MIN_REFERENCES}`);
+  const seen = new Set<string>();
+  for (const r of refs) {
+    if (!getReference(r)) problems.push(`${c.file}: unknown reference "${r}"`);
+    if (seen.has(r)) problems.push(`${c.file}: cites "${r}" twice`);
+    seen.add(r);
+    cited.add(r);
+  }
+}
+for (const key of REFERENCE_KEYS)
+  if (!cited.has(key))
+    problems.push(`apps/site/src/references.ts: "${key}" is not cited by any concept`);
 
 // The architecture doc against the engines' snapshot contract.
 const ARCHITECTURE = 'docs/architecture.md';

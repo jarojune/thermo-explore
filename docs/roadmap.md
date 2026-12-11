@@ -267,7 +267,9 @@ k_BT ln 2 on average; cycle states from the interpolated tables match CoolProp. 
 
 - Accessibility (axe in CI, keyboard paths, reduced motion).
 - Performance budgets (per-page JS, per-engine bundle, Lighthouse).
-- Physics review with cited references for each concept.
+- Physics review with cited references for each concept. _References: every page cites at
+  least two sources from a shared bibliography, and every DOI is checked against Crossref
+  (`pnpm check:references`). Still open: a reviewer's sign-off on the physics._
 - Nightly random-seed statistical runs.
 
 ---

@@ -239,3 +239,22 @@ main {
     transform: translateX(-50%);
   }
 }
+
+/* References and further reading (src/components/References.astro). */
+.reference-list {
+  padding-left: 1.5rem;
+  font-size: 0.95rem;
+}
+.reference-list li {
+  margin-bottom: 0.5rem;
+}
+.reference-list .ref-doi {
+  overflow-wrap: anywhere;
+}
+.reference-list .ref-note {
+  display: block;
+  font-size: 0.875rem;
+}
+.reference-list .ref-why {
+  display: block;
+}

@@ -79,3 +79,17 @@ test.describe('Site furniture', () => {
     expect(robots).toContain(`Sitemap: ${PROD}/sitemap.xml`);
   });
 });
+
+test('concept pages list their references, with working DOI links @concept:fluctuation-theorems', async ({
+  page,
+}) => {
+  await page.goto('/concepts/fluctuation-theorems/');
+  const refs = page.locator('section.references');
+  await expect(refs.getByRole('heading', { name: 'References and further reading' })).toBeVisible();
+  expect(await refs.locator('li').count()).toBeGreaterThanOrEqual(2);
+  await expect(refs.getByRole('link', { name: 'doi:10.1103/PhysRevLett.78.2690' })).toHaveAttribute(
+    'href',
+    'https://doi.org/10.1103/PhysRevLett.78.2690',
+  );
+  await expect(refs).toContainText('Jarzynski (1997)');
+});

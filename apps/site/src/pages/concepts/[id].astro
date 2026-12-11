@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import ConceptLink from '../../components/ConceptLink.astro';
 import EquationCard from '../../components/EquationCard.astro';
 import Verified from '../../components/Verified.astro';
+import References from '../../components/References.astro';
 import { MarkUnderstood } from '@thermo/ui';
 import { UNIT_TITLES, concepts, href, type Concept } from '../../lib';
 
@@ -100,6 +101,8 @@ const leadsTo = all.filter(
       </>
     )
   }
+
+  <References citations={d.references} />
 
   {d.status === 'published' && <Verified concept={concept.id} equations={d.equations} />}
 
