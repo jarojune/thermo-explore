@@ -62,7 +62,8 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: '(node_modules|dist|\\.astro)/' },
+    // Not node_modules: excluding it would hide every npm import from core-has-no-runtime-deps.
+    exclude: { path: '^apps/[^/]+/(dist|\\.astro)/' },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.base.json' },
     enhancedResolveOptions: {
