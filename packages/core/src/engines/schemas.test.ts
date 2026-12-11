@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ParamSpec, clampParams, defaultParams } from './engine';
+import { type ParamSpec, clampParams, defaultParams } from '@simengr/kernel';
 import { ENGINES } from './index';
 
 describe('engine parameter schemas', () => {

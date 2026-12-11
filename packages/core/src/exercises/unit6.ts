@@ -11,7 +11,7 @@ import {
   turbineEfficiency,
   vaporCompressionCop,
   vapourQuality,
-} from '../equations/unit6-frontiers';
+} from '@simengr/equations';
 
 const kB = 1.380649e-23;
 const fmt = (x: number, digits = 3) => Number(x.toPrecision(digits)).toString();

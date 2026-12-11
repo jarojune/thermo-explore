@@ -6,8 +6,8 @@ import {
   gaussianPdf,
   rollDice,
 } from './dice';
-import { createRng } from '../numerics/rng';
-import { adaptiveSimpson } from '../numerics/quadrature';
+import { createRng } from '@simengr/kernel';
+import { adaptiveSimpson } from '@simengr/kernel';
 
 describe('dice sums @concept:probability-and-distributions', () => {
   it('two dice: 7 is the most likely total, with probability 6/36', () => {

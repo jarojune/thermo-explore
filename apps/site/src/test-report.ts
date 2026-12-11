@@ -10,6 +10,8 @@ export interface ReportedTest {
   file: string;
   status: 'passed' | 'failed' | 'skipped' | 'pending' | 'todo';
   durationMs: number;
+  /** Source link, for tests that ran in another repository (an installed @simengr package). */
+  url?: string;
 }
 
 export interface TestReport {

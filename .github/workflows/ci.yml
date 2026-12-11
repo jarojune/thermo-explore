@@ -33,6 +33,8 @@ jobs:
         run: pnpm typecheck
       - name: Layering rules
         run: pnpm check:deps
+      - name: One version of each @simengr package
+        run: pnpm check:simengr
       - name: Unit, property and contract tests
         run: pnpm test
       - name: Test report for the Verified panels

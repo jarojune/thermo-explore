@@ -12,8 +12,8 @@ import {
   vanDerWaals,
   vdwCriticalTemperature,
   vdwSecondVirial,
-} from '../equations/unit4-potentials';
-import { R as R_CONST } from '../constants/constants';
+} from '@simengr/equations';
+import { R as R_CONST } from '@simengr/kernel/constants';
 
 const R = R_CONST.value;
 /** van der Waals constants of CO₂ (CRC Handbook). */

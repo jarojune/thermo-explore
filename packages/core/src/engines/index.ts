@@ -5,7 +5,20 @@ import { quantaExchange } from './quanta-exchange';
 import { monteCarlo } from './monte-carlo';
 import { heatGrid } from './heat-grid';
 
-export * from './engine';
+/** Engines planned in docs/architecture.md §4. Concept frontmatter may only reference these. */
+export const ENGINE_IDS = [
+  'particle-lab',
+  'piston-lab',
+  'process-explorer',
+  'thermal-network',
+  'quanta-exchange',
+  'monte-carlo',
+  'heat-grid',
+  'radiation',
+] as const;
+
+export type EngineId = (typeof ENGINE_IDS)[number];
+
 export * from './particle-lab';
 export * from './thermal-network';
 export * from './piston-lab';

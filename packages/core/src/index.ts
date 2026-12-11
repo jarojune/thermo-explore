@@ -1,29 +1,15 @@
 /**
  * @thermo/core — pure physics and math. No DOM, no timers, no unseeded randomness.
  * See docs/architecture.md §2–§4.
+ *
+ * The shared foundation lives in the @simengr packages (simulation-engine-repository);
+ * this package re-exports it, then adds the site's engines, exercises and teaching toys.
  */
 
-export * from './units/dimension';
-export * from './units/units';
-export * from './units/unit-system';
-export * from './units/formula';
+export * from '@simengr/kernel';
+export * from '@simengr/equations';
 
-export { type Constant, type ConstantId, CONSTANTS, getConstant } from './constants/constants';
-/** Individual constants: `constants.k_B`, `constants.R`, … */
-export * as constants from './constants/constants';
-
-export {
-  type Quantity,
-  defineQuantity,
-  getQuantity,
-  requireQuantity,
-  allQuantities,
-} from './quantities/quantities';
-/** Individual quantities: `quantities.T`, `quantities.P`, … */
-export * as quantities from './quantities/quantities';
-
-export * from './numerics/index';
-export * from './equations/index';
-export * from './models/index';
+export * as dice from './models/dice';
+export * as boundary from './models/boundary';
 export * from './engines/index';
 export * from './exercises/index';

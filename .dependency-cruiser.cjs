@@ -18,10 +18,12 @@ module.exports = {
     {
       name: 'core-has-no-runtime-deps',
       comment:
-        'packages/core must not import third-party packages (keeps it portable and auditable).',
+        'packages/core must not import third-party packages other than @simengr/* (keeps it portable and auditable).',
       severity: 'error',
       from: { path: '^packages/core/src/', pathNot: '\\.test\\.ts$' },
       to: {
+        // The @simengr packages are the one exception: the shared foundation lives there.
+        pathNot: '/node_modules/@simengr/',
         dependencyTypes: [
           'npm',
           'npm-dev',
@@ -60,7 +62,8 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: '(node_modules|dist|\\.astro)/' },
+    // Not node_modules: excluding it would hide every npm import from core-has-no-runtime-deps.
+    exclude: { path: '^apps/[^/]+/(dist|\\.astro)/' },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.base.json' },
     enhancedResolveOptions: {

@@ -1,7 +1,9 @@
 /**
  * Builds the test report the site's <Verified> panels render (architecture §8.6).
  *
- * Input: Vitest JSON reports in reports/ (written by `pnpm test`).
+ * Input: Vitest JSON reports in reports/ (written by `pnpm test`), and the reports the
+ * installed @simengr packages ship in their verification/ folders. Tests from a package link
+ * to its repository at the release tag of the installed version.
  * Output: apps/site/src/data/test-report.json, grouping test results by the tags in their
  * names: `@concept:<id>` and `@eq:<id>`. Tags in a describe block apply to every test in it.
  *
@@ -9,7 +11,8 @@
  */
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
+import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -35,6 +38,8 @@ export interface ReportedTest {
   file: string;
   status: VitestAssertion['status'];
   durationMs: number;
+  /** Source link, for tests that ran in another repository (an installed @simengr package). */
+  url?: string;
 }
 
 export interface TestReport {
@@ -56,6 +61,41 @@ function commit(): string | null {
   }
 }
 
+interface PackageManifest {
+  name: string;
+  version: string;
+  repository?: { url?: string };
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+}
+
+/** The Vitest reports shipped by the @simengr packages @thermo/core depends on. */
+function simengrReports(): { data: VitestReport; repoUrl: string; tag: string }[] {
+  const corePkg = join(ROOT, 'packages/core/package.json');
+  const core = JSON.parse(readFileSync(corePkg, 'utf8')) as PackageManifest;
+  const require = createRequire(corePkg);
+  const names = Object.keys({ ...core.dependencies, ...core.devDependencies })
+    .filter((n) => n.startsWith('@simengr/'))
+    .sort();
+  return names.flatMap((name) => {
+    const manifestPath = require.resolve(`${name}/package.json`);
+    const pkg = JSON.parse(readFileSync(manifestPath, 'utf8')) as PackageManifest;
+    const repoUrl = (pkg.repository?.url ?? '').replace(/^git\+/, '').replace(/\.git$/, '');
+    const dir = join(dirname(manifestPath), 'verification');
+    if (!existsSync(dir)) {
+      console.error(`${name}@${pkg.version} ships no verification/ reports.`);
+      process.exit(1);
+    }
+    return readdirSync(dir)
+      .filter((f) => /^vitest-.*\.json$/.test(f))
+      .map((f) => ({
+        data: JSON.parse(readFileSync(join(dir, f), 'utf8')) as VitestReport,
+        repoUrl,
+        tag: `${name}@${pkg.version}`,
+      }));
+  });
+}
+
 function main() {
   if (!existsSync(REPORTS)) {
     console.error('No reports/ directory: run `pnpm test` first.');
@@ -69,10 +109,14 @@ function main() {
     concepts: {},
     equations: {},
   };
-  for (const f of files) {
-    const data = JSON.parse(readFileSync(join(REPORTS, f), 'utf8')) as VitestReport;
+  const add = (
+    data: VitestReport,
+    fileOf: (name: string) => string,
+    urlOf?: (file: string) => string,
+  ) => {
     for (const file of data.testResults) {
       report.totals.files++;
+      const path = fileOf(file.name);
       for (const a of file.assertionResults) {
         report.totals.tests++;
         if (a.status === 'passed') report.totals.passed++;
@@ -85,9 +129,10 @@ function main() {
           .trim();
         const test: ReportedTest = {
           name,
-          file: relative(ROOT, file.name),
+          file: path,
           status: a.status,
           durationMs: Math.round(a.duration ?? 0),
+          ...(urlOf ? { url: urlOf(path) } : {}),
         };
         const seen = new Set<string>();
         for (const [, kind, id] of full.matchAll(TAG)) {
@@ -99,12 +144,28 @@ function main() {
         }
       }
     }
+  };
+
+  for (const f of files) {
+    const data = JSON.parse(readFileSync(join(REPORTS, f), 'utf8')) as VitestReport;
+    add(data, (name) => relative(ROOT, name));
+  }
+
+  const packages = simengrReports();
+  for (const { data, repoUrl, tag } of packages) {
+    add(
+      data,
+      // The report holds the absolute path the tests ran at; keep the part inside the repository.
+      (name) => name.match(/(?:^|\/)(packages\/[^/]+\/src\/.+)$/)?.[1] ?? name,
+      (file) => `${repoUrl}/blob/${encodeURIComponent(tag)}/${file}`,
+    );
   }
   mkdirSync(join(OUT, '..'), { recursive: true });
   writeFileSync(OUT, JSON.stringify(report, null, 1) + '\n');
   console.log(
     `Test report: ${report.totals.passed}/${report.totals.tests} passed from ${files.length} suites; ` +
-      `${Object.keys(report.concepts).length} concepts, ${Object.keys(report.equations).length} equations tagged → ${relative(ROOT, OUT)}`,
+      `${Object.keys(report.concepts).length} concepts, ${Object.keys(report.equations).length} equations tagged → ${relative(ROOT, OUT)}` +
+      (packages.length ? ` (including ${packages.length} reports from @simengr packages)` : ''),
   );
   if (report.totals.failed > 0) process.exitCode = 1;
 }

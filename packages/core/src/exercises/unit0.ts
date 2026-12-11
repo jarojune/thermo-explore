@@ -1,7 +1,7 @@
 /** Unit 0 (toolkit) exercises. Answers go through the equation registry and the unit tables. */
 
 import { defineExercise } from './define';
-import { impulse, kineticEnergy, momentum } from '../equations/unit0-mechanics';
+import { impulse, kineticEnergy, momentum } from '@simengr/equations';
 import { diceSumDistribution, diceSumMoments } from '../models/dice';
 
 // --- 0.1 Quantities, units and dimensional analysis -------------------------------------

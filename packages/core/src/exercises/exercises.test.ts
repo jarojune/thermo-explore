@@ -2,8 +2,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { allExercises } from './registry';
-import { fromSI } from '../units/units';
-import { getEquation } from '../equations/registry';
+import { fromSI } from '@simengr/kernel';
+import { getEquation } from '@simengr/equations';
 
 for (const ex of allExercises()) {
   describe(`exercise ${ex.id} ${ex.equations.map((e) => `@eq:${e}`).join(' ')}`, () => {

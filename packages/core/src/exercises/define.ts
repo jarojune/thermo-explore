@@ -5,10 +5,10 @@
  * answer.
  */
 
-import { getQuantity, requireQuantity } from '../quantities/quantities';
-import { createRng } from '../numerics/rng';
-import { UnitError, fromSI, parseQuantity, parseUnit, toSI } from '../units/units';
-import { dimEquals } from '../units/dimension';
+import { getQuantity, requireQuantity } from '@simengr/kernel';
+import { createRng } from '@simengr/kernel';
+import { UnitError, fromSI, parseQuantity, parseUnit, toSI } from '@simengr/kernel';
+import { dimEquals } from '@simengr/kernel';
 
 export type ExerciseValues = Readonly<Record<string, number>>;
 
