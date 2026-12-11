@@ -15,9 +15,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:deps": "depcruise packages apps/site/src tools",
+    "check:simengr": "tsx tools/check-simengr.ts",
     "check:content": "tsx tools/check-content.ts",
     "check:references": "tsx tools/check-references.ts",
-    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:deps && pnpm test && pnpm report:tests && pnpm check:content && pnpm build",
+    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:deps && pnpm check:simengr && pnpm test && pnpm report:tests && pnpm check:content && pnpm build",
     "report:tests": "tsx tools/build-test-report.ts",
     "test:e2e": "pnpm --filter @thermo/site test:e2e"
   },
