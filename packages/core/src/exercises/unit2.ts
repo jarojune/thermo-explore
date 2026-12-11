@@ -18,8 +18,8 @@ import {
   ottoEfficiency,
   refrigeratorCop,
   thermalRelaxationTime,
-} from '../equations/unit2-laws';
-import { R } from '../constants/constants';
+} from '@simengr/equations';
+import { R } from '@simengr/kernel/constants';
 
 const WATER_C = 4184; // J/K for 1 kg (1 L) of water
 const IRON_c = 450; // J/(kg·K)

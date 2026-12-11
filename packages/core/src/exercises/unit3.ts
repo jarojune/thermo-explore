@@ -12,8 +12,8 @@ import {
   paramagnetMagnetization,
   spinPopulationRatio,
   twoLevelPartitionFunction,
-} from '../equations/unit3-statmech';
-import { N_A, k_B, m_u, mu_B } from '../constants/constants';
+} from '@simengr/equations';
+import { N_A, k_B, m_u, mu_B } from '@simengr/kernel/constants';
 
 const kB = k_B.value;
 /** Mean molecular mass of dry air, 28.97 u. */

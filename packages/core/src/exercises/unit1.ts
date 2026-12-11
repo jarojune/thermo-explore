@@ -9,9 +9,9 @@ import {
   mostProbableSpeed2d,
   pressureForce2d,
   rmsSpeed2d,
-} from '../equations/unit1-kinetic';
-import { elasticCollision1d } from '../models/collision';
-import { m_u } from '../constants/constants';
+} from '@simengr/equations';
+import { elasticCollision1d } from '@simengr/equations/models/collision';
+import { m_u } from '@simengr/kernel/constants';
 
 const NEON_U = 20.18;
 const HELIUM_U = 4.0026;

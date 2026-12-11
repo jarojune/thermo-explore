@@ -14,7 +14,7 @@ import {
   stokesEinstein,
   thermalDiffusivity,
   wienDisplacement,
-} from '../equations/unit5-radiation';
+} from '@simengr/equations';
 
 const C0 = 273.15;
 const fmt = (x: number, digits = 3) => Number(x.toPrecision(digits)).toString();

@@ -58,7 +58,7 @@ const src = (file: string) => `${REPO_URL}/blob/${commit ?? 'main'}/${file}`;
                 <li class={`is-${t.status}`}>
                   <span aria-hidden="true">{t.status === 'passed' ? '✓' : '✗'}</span>{' '}
                   <span class="visually-hidden">{t.status}: </span>
-                  {t.name} <a class="muted small" href={src(t.file)}>source</a>
+                  {t.name} <a class="muted small" href={t.url ?? src(t.file)}>source</a>
                 </li>
               ))}
             </ul>

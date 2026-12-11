@@ -7,16 +7,20 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./real-fluids": "./src/models/real-fluids.ts",
-    "./testing": "./src/testing/index.ts"
+    "./real-fluids": "./src/real-fluids.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json"
   },
+  "dependencies": {
+    "@simengr/equations": "^0.1.0",
+    "@simengr/kernel": "^0.1.0"
+  },
   "devDependencies": {
-    "@cortex-js/compute-engine": "^0.215.0",
+    "@simengr/verify": "^0.1.0",
     "fast-check": "^4.11.0",
     "vitest": "^5.1.2"
   }

@@ -3,7 +3,7 @@
  * events, and to see the central limit theorem turn it into a Gaussian.
  */
 
-import type { Rng } from '../numerics/rng';
+import type { Rng } from '@simengr/kernel';
 
 export interface DiscreteDistribution {
   /** Possible values, ascending. */
