@@ -51,6 +51,7 @@ export interface TestReport {
 }
 
 const TAG = /@(concept|eq):([a-z0-9-]+)/g;
+const CLAIM = /@claim:[a-z0-9-]+\/[a-z0-9-]+/g;
 
 function commit(): string | null {
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
@@ -124,6 +125,8 @@ function main() {
         const full = [...a.ancestorTitles, a.title].join(' › ');
         const name = full
           .replace(TAG, '')
+          // Engine tests also name the claims they check (@claim:<engine>/<id>); not shown here.
+          .replace(CLAIM, '')
           .replace(/\s{2,}/g, ' ')
           .replace(/ › $/, '')
           .trim();
@@ -156,7 +159,7 @@ function main() {
     add(
       data,
       // The report holds the absolute path the tests ran at; keep the part inside the repository.
-      (name) => name.match(/(?:^|\/)(packages\/[^/]+\/src\/.+)$/)?.[1] ?? name,
+      (name) => name.match(/(?:^|\/)((?:packages|engines)\/[^/]+\/src\/.+)$/)?.[1] ?? name,
       (file) => `${repoUrl}/blob/${encodeURIComponent(tag)}/${file}`,
     );
   }

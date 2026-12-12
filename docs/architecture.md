@@ -368,7 +368,8 @@ This is the backbone of the microscopic picture.
   unchanged. Snapshot: `Float32Array` header `[W, Y, n, walls, partition, hits, Tw, Hmax, T,
 target, Tp, U]` (`PISTON_SNAPSHOT_HEADER = 12`), then `(x, y, √m·vx, √m·vy, species)` per
   particle, then `(x, y, Δp)` per wall hit; decode with `decodePistonSnapshot`.
-- **Thermal Network** (`thermal-network`). Bodies A, B and an optional C with constant heat
+- **Thermal Network** (`thermal-network`, from the `@simengr/thermal-network` package since
+  phase 2 of the engine move). Bodies A, B and an optional C with constant heat
   capacities, joined by contacts of conductance `G`, in four layouts: pair, chain, thermometer
   (C touches A or B; action `moveThermometer`) and triangle. Classical RK4 moves heat between
   pairs at every stage, so Σ C_i T_i is conserved to rounding and the heat through each contact
@@ -447,7 +448,8 @@ T0_C]`; decode with `decodeNetworkSnapshot`.
 
 ### 4.6 Unit 5 engines and widgets (Phase 5)
 
-- **Heat Grid** (`engines/heat-grid.ts`). A finite-volume grid of nx × ny cells (ny = 5nx/8)
+- **Heat Grid** (`heat-grid`, from the `@simengr/heat-grid` package since phase 2 of the
+  engine move). A finite-volume grid of nx × ny cells (ny = 5nx/8)
   across a plate `size` wide, per metre of depth. Each cell has a material (`HEAT_MATERIALS`:
   air, foam, wood, water, brick, glass, steel, aluminium, copper) and a kind (free, held hot,
   held cold). Faces conduct with the harmonic mean of the two cells' conductivities; edges are
