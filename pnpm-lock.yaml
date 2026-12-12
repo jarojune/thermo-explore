@@ -94,15 +94,21 @@ importers:
   packages/core:
     dependencies:
       '@simengr/equations':
+        specifier: ^0.1.1
+        version: 0.1.1(@simengr/kernel@0.2.0)
+      '@simengr/heat-grid':
         specifier: ^0.1.0
-        version: 0.1.0(@simengr/kernel@0.1.0)
+        version: 0.1.0(@simengr/kernel@0.2.0)
       '@simengr/kernel':
+        specifier: ^0.2.0
+        version: 0.2.0
+      '@simengr/thermal-network':
         specifier: ^0.1.0
-        version: 0.1.0
+        version: 0.1.0(@simengr/kernel@0.2.0)
     devDependencies:
       '@simengr/verify':
-        specifier: ^0.1.0
-        version: 0.1.0(@simengr/kernel@0.1.0)
+        specifier: ^0.2.0
+        version: 0.2.0(@simengr/kernel@0.2.0)(vitest@5.1.2(@types/node@22.20.7)(jsdom@31.0.1)(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))
       fast-check:
         specifier: ^4.11.0
         version: 4.11.0
@@ -1117,18 +1123,29 @@ packages:
   '@shikijs/vscode-textmate@10.1.0':
     resolution: {integrity: sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ==}
 
-  '@simengr/equations@0.1.0':
-    resolution: {integrity: sha512-4C8xNL2AxZUIhZqNqX4jE7ICyi1fmu1otZ9p7NAb1J0qYmvCAtQViT3mSe2vZ2TSSFv1XoK+1avfOBa3LrYmjg==}
+  '@simengr/equations@0.1.1':
+    resolution: {integrity: sha512-iAae5UTu1Fru/MFXZ76slE4d4GEHReojMcI1MQlHMJlfda2zE/+H2gKzlYp4zVcj/dC+vGMszkPiPf/lbA0AwQ==}
     peerDependencies:
-      '@simengr/kernel': ^0.1.0
+      '@simengr/kernel': '>=0.1.0 <1.0.0'
 
-  '@simengr/kernel@0.1.0':
-    resolution: {integrity: sha512-84Kt64IbByVq+hS4sHZ/p+NkwuF3FoqcEZhj791uga0AZEPr9RWB8dfYGP3EoFbWgUxiDMo13PQRyjQDhJ4R6w==}
-
-  '@simengr/verify@0.1.0':
-    resolution: {integrity: sha512-Wzt5FAh+2EvGAzrCRm7dkU5SuC/RNXheTCFHuYCwoOcXY46zBHCZ+kW9LbHV3cmgOA56zwOcqH+ENMYlFj8Qbw==}
+  '@simengr/heat-grid@0.1.0':
+    resolution: {integrity: sha512-av8YihwSj25SiXAuZPbxKmxcsBX3GuHuQ5BRW+IYppDiahyu5C9UTkH7tV+gTQdn9BGT2pbvAnLVVZDi6aAKEA==}
     peerDependencies:
-      '@simengr/kernel': ^0.1.0
+      '@simengr/kernel': '>=0.2.0 <1.0.0'
+
+  '@simengr/kernel@0.2.0':
+    resolution: {integrity: sha512-DDRdhhp3KK9t+aN/JfwOoo3dBiPLWanajF4I9fRHbAXWiLHM8neU6/TKoNst5GicxRoGi/+AnGmGvXvBnmtr8Q==}
+
+  '@simengr/thermal-network@0.1.0':
+    resolution: {integrity: sha512-d8c7eO8TWSPoTF6/Q2YUtsAUqNeKuc4NWQSDeSuDzuXXng6+NUR67H8++400lYvCarhildKG0BF06/vKjXXpWg==}
+    peerDependencies:
+      '@simengr/kernel': '>=0.2.0 <1.0.0'
+
+  '@simengr/verify@0.2.0':
+    resolution: {integrity: sha512-ernIeJQuO4f40Kmz053bX7LJvaZKr7D/t+SyhJgGS4zNTUNl23i7a2yg9m0EP2pCwm2zNqd4G8IcQ9oOUMwzaw==}
+    peerDependencies:
+      '@simengr/kernel': '>=0.2.0 <1.0.0'
+      vitest: '>=5.0.0 <6.0.0'
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -3678,15 +3695,24 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.1.0': {}
 
-  '@simengr/equations@0.1.0(@simengr/kernel@0.1.0)':
+  '@simengr/equations@0.1.1(@simengr/kernel@0.2.0)':
     dependencies:
-      '@simengr/kernel': 0.1.0
+      '@simengr/kernel': 0.2.0
 
-  '@simengr/kernel@0.1.0': {}
-
-  '@simengr/verify@0.1.0(@simengr/kernel@0.1.0)':
+  '@simengr/heat-grid@0.1.0(@simengr/kernel@0.2.0)':
     dependencies:
-      '@simengr/kernel': 0.1.0
+      '@simengr/kernel': 0.2.0
+
+  '@simengr/kernel@0.2.0': {}
+
+  '@simengr/thermal-network@0.1.0(@simengr/kernel@0.2.0)':
+    dependencies:
+      '@simengr/kernel': 0.2.0
+
+  '@simengr/verify@0.2.0(@simengr/kernel@0.2.0)(vitest@5.1.2(@types/node@22.20.7)(jsdom@31.0.1)(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))':
+    dependencies:
+      '@simengr/kernel': 0.2.0
+      vitest: 5.1.2(@types/node@22.20.7)(jsdom@31.0.1)(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
   '@testing-library/dom@10.4.2':
     dependencies:
