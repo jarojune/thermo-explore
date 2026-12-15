@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createRng } from '@thermo/core';
-import { RingBuffer, Recorder, WeightedSamples } from './recorder';
-import { EngineDriver, type Frame } from './driver';
+import { RingBuffer, Recorder } from './recorder';
+import { EngineDriver, type Frame, getEngine } from './driver';
 
 describe('RingBuffer', () => {
   it('keeps the newest values, oldest first', () => {
@@ -11,78 +10,9 @@ describe('RingBuffer', () => {
   });
 });
 
-describe('WeightedSamples', () => {
-  it('compaction preserves the weighted mean exactly', () => {
-    const rng = createRng(1);
-    const w = new WeightedSamples(64);
-    let sw = 0;
-    let swv = 0;
-    for (let i = 0; i < 1000; i++) {
-      const v = rng.normal();
-      const wt = rng.uniform(0.5, 1.5);
-      w.push(v, wt);
-      sw += wt;
-      swv += wt * v;
-    }
-    expect(w.length).toBeLessThanOrEqual(64);
-    expect(w.estimate()!.mean).toBeCloseTo(swv / sw, 12);
-    expect(w.estimate()!.weight).toBeCloseTo(sw, 9);
-  });
-
-  it('gives σ/√n for independent samples', () => {
-    const trials = 200;
-    let covered = 0;
-    for (let t = 0; t < trials; t++) {
-      const rng = createRng(100 + t);
-      const w = new WeightedSamples();
-      for (let i = 0; i < 2000; i++) w.push(rng.normal(), 1);
-      const e = w.estimate(20)!;
-      expect(e.stderr).toBeGreaterThan(0.5 / Math.sqrt(2000));
-      expect(e.stderr).toBeLessThan(1.6 / Math.sqrt(2000));
-      if (Math.abs(e.mean) < e.stderr) covered++;
-    }
-    // ±1 standard error covers about 68 % (t-distribution with 19 dof: ≈ 67 %).
-    expect(covered / trials).toBeGreaterThan(0.55);
-    expect(covered / trials).toBeLessThan(0.8);
-  });
-
-  it('estimates the true error of correlated samples (AR(1), τ ≈ 20), across compaction', () => {
-    // 20 000 samples overflow the 4096-sample store several times, exercising pooling.
-    const phi = 0.95;
-    const n = 20000;
-    const truth = Math.sqrt((1 + phi) / (1 - phi) / n); // ≈ 6.2 × the naive σ/√n
-    const ratios: number[] = [];
-    for (let seed = 0; seed < 40; seed++) {
-      const rng = createRng(seed);
-      const w = new WeightedSamples();
-      let x = 0;
-      for (let i = 0; i < n; i++) {
-        x = phi * x + Math.sqrt(1 - phi * phi) * rng.normal();
-        w.push(x, 1);
-      }
-      ratios.push(w.estimate(10)!.stderr / truth);
-    }
-    const meanRatio = ratios.reduce((a, r) => a + r, 0) / ratios.length;
-    // Unbiased on average (a stride bug once inflated this to 1.75) …
-    expect(meanRatio).toBeGreaterThan(0.85);
-    expect(meanRatio).toBeLessThan(1.15);
-    // … and far above the naive error that ignores correlation.
-    expect(Math.min(...ratios) * truth * Math.sqrt(n)).toBeGreaterThan(2);
-  });
-
-  it('withholds error bars until there are enough samples', () => {
-    const w = new WeightedSamples();
-    for (let i = 0; i < 5; i++) w.push(i, 1);
-    expect(w.estimate()!.stderr).toBeNaN();
-    w.push(1, 0); // zero weight ignored
-    w.push(NaN, 1); // non-finite ignored
-    expect(w.length).toBe(5);
-  });
-});
-
 describe('Recorder', () => {
   function run(steps: number[], params = { N: 80, L: 0 }) {
-    const d = new EngineDriver('particle-lab', params, 2);
+    const d = new EngineDriver(getEngine('particle-lab'), params, 2);
     const rec = new Recorder({ capacity: 50, exclude: ['impulse', 'impulseSmooth', 'perimeter'] });
     const frames: Frame[] = [];
     for (const s of steps) {
@@ -146,7 +76,7 @@ describe('Recorder', () => {
 
 describe('Recorder: running totals', () => {
   it('records cumulative observables but does not average them', () => {
-    const d = new EngineDriver('particle-lab', { N: 50 }, 1);
+    const d = new EngineDriver(getEngine('particle-lab'), { N: 50 }, 1);
     const rec = new Recorder({ cumulative: ['impulse'] });
     for (let i = 0; i < 5; i++) rec.push(d.tick(10));
     expect(rec.keys()).toContain('impulse');

@@ -17,12 +17,16 @@
   },
   "dependencies": {
     "@simengr/equations": "^0.1.1",
-    "@simengr/heat-grid": "^0.1.0",
-    "@simengr/kernel": "^0.2.0",
-    "@simengr/thermal-network": "^0.1.0"
+    "@simengr/heat-grid": "^0.1.2",
+    "@simengr/kernel": "^0.3.0",
+    "@simengr/monte-carlo": "^0.1.0",
+    "@simengr/particle-lab": "^0.1.0",
+    "@simengr/piston-lab": "^0.1.0",
+    "@simengr/quanta-exchange": "^0.1.0",
+    "@simengr/thermal-network": "^0.1.2"
   },
   "devDependencies": {
-    "@simengr/verify": "^0.2.0",
+    "@simengr/verify": "^0.3.0",
     "fast-check": "^4.11.0",
     "vitest": "^5.1.2"
   }

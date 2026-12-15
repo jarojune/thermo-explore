@@ -108,11 +108,11 @@ packages/core      pure TypeScript physics and math (no DOM, no runtime dependen
   src/numerics       seeded RNG, root finding, ODEs, quadrature, statistics, special functions
   src/equations      equation definitions and the registry
   src/models         analytic models: ideal-gas processes, thermal contact, Einstein solid, Maxwell–Boltzmann
-  src/engines        time-stepped engines: the contract and the Particle Lab
+  src/engines        time-stepped engines, from the @simengr packages
   src/exercises      parametrized exercises with answers computed through the registry
   src/testing        equation contract checks (examples, round trip, dimensions)
   src/laws.test.ts   the laws of thermodynamics as property-based tests
-packages/runtime   browser execution: SimHost (worker or main thread), recorder, stores, URL state
+packages/runtime   browser execution: SimHost and the driver (from @simengr/runtime), recorder, stores, URL state
 packages/ui        React components and design tokens: Sim, live Equation, plots, calculator, exercise
 apps/site          Astro site: concept pages (MDX), equations page, glossary; Playwright tests in e2e/
 tools              build-time checks (content integrity, test report) and spike scripts

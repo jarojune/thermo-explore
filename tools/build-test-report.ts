@@ -70,16 +70,18 @@ interface PackageManifest {
   devDependencies?: Record<string, string>;
 }
 
-/** The Vitest reports shipped by the @simengr packages @thermo/core depends on. */
+/** The Vitest reports shipped by the @simengr packages @thermo/core and @thermo/runtime use. */
 function simengrReports(): { data: VitestReport; repoUrl: string; tag: string }[] {
-  const corePkg = join(ROOT, 'packages/core/package.json');
-  const core = JSON.parse(readFileSync(corePkg, 'utf8')) as PackageManifest;
-  const require = createRequire(corePkg);
-  const names = Object.keys({ ...core.dependencies, ...core.devDependencies })
-    .filter((n) => n.startsWith('@simengr/'))
-    .sort();
+  const owners = new Map<string, string>();
+  for (const dir of ['packages/core', 'packages/runtime']) {
+    const manifest = join(ROOT, dir, 'package.json');
+    const pkg = JSON.parse(readFileSync(manifest, 'utf8')) as PackageManifest;
+    for (const n of Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }))
+      if (n.startsWith('@simengr/') && !owners.has(n)) owners.set(n, manifest);
+  }
+  const names = [...owners.keys()].sort();
   return names.flatMap((name) => {
-    const manifestPath = require.resolve(`${name}/package.json`);
+    const manifestPath = createRequire(owners.get(name)!).resolve(`${name}/package.json`);
     const pkg = JSON.parse(readFileSync(manifestPath, 'utf8')) as PackageManifest;
     const repoUrl = (pkg.repository?.url ?? '').replace(/^git\+/, '').replace(/\.git$/, '');
     const dir = join(dirname(manifestPath), 'verification');
