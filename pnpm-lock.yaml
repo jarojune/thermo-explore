@@ -95,20 +95,32 @@ importers:
     dependencies:
       '@simengr/equations':
         specifier: ^0.1.1
-        version: 0.1.1(@simengr/kernel@0.2.0)
+        version: 0.1.1(@simengr/kernel@0.3.0)
       '@simengr/heat-grid':
-        specifier: ^0.1.0
-        version: 0.1.0(@simengr/kernel@0.2.0)
+        specifier: ^0.1.2
+        version: 0.1.2(@simengr/kernel@0.3.0)
       '@simengr/kernel':
-        specifier: ^0.2.0
-        version: 0.2.0
-      '@simengr/thermal-network':
+        specifier: ^0.3.0
+        version: 0.3.0
+      '@simengr/monte-carlo':
         specifier: ^0.1.0
-        version: 0.1.0(@simengr/kernel@0.2.0)
+        version: 0.1.0(@simengr/kernel@0.3.0)
+      '@simengr/particle-lab':
+        specifier: ^0.1.0
+        version: 0.1.0(@simengr/equations@0.1.1(@simengr/kernel@0.3.0))(@simengr/kernel@0.3.0)
+      '@simengr/piston-lab':
+        specifier: ^0.1.0
+        version: 0.1.0(@simengr/equations@0.1.1(@simengr/kernel@0.3.0))(@simengr/kernel@0.3.0)
+      '@simengr/quanta-exchange':
+        specifier: ^0.1.0
+        version: 0.1.0(@simengr/equations@0.1.1(@simengr/kernel@0.3.0))(@simengr/kernel@0.3.0)
+      '@simengr/thermal-network':
+        specifier: ^0.1.2
+        version: 0.1.2(@simengr/kernel@0.3.0)
     devDependencies:
       '@simengr/verify':
-        specifier: ^0.2.0
-        version: 0.2.0(@simengr/kernel@0.2.0)(vitest@5.1.2(@types/node@22.20.7)(jsdom@31.0.1)(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))
+        specifier: ^0.3.0
+        version: 0.3.0(@simengr/kernel@0.3.0)(vitest@5.1.2(@types/node@22.20.7)(jsdom@31.0.1)(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))
       fast-check:
         specifier: ^4.11.0
         version: 4.11.0
@@ -118,6 +130,12 @@ importers:
 
   packages/runtime:
     dependencies:
+      '@simengr/kernel':
+        specifier: ^0.3.0
+        version: 0.3.0
+      '@simengr/runtime':
+        specifier: ^0.1.0
+        version: 0.1.0(@simengr/kernel@0.3.0)
       '@thermo/core':
         specifier: workspace:*
         version: link:../core
@@ -1128,23 +1146,51 @@ packages:
     peerDependencies:
       '@simengr/kernel': '>=0.1.0 <1.0.0'
 
-  '@simengr/heat-grid@0.1.0':
-    resolution: {integrity: sha512-av8YihwSj25SiXAuZPbxKmxcsBX3GuHuQ5BRW+IYppDiahyu5C9UTkH7tV+gTQdn9BGT2pbvAnLVVZDi6aAKEA==}
+  '@simengr/heat-grid@0.1.2':
+    resolution: {integrity: sha512-tiuNfs5U1FrhIqiB3V6Ak43EqvC1WFu2QdNT7K8s/KJg4OZ3VXvItmhVutxW6mgOLw+G8pbv1l0jL+7TOKk64g==}
     peerDependencies:
       '@simengr/kernel': '>=0.2.0 <1.0.0'
 
-  '@simengr/kernel@0.2.0':
-    resolution: {integrity: sha512-DDRdhhp3KK9t+aN/JfwOoo3dBiPLWanajF4I9fRHbAXWiLHM8neU6/TKoNst5GicxRoGi/+AnGmGvXvBnmtr8Q==}
+  '@simengr/kernel@0.3.0':
+    resolution: {integrity: sha512-bgu/vUZQ/ronCtMyPzvRnJG/B7erEJxTcYSIQAIInpQNsF+Oxj6tbHvBMWy+c+t9Pt6NBbIRUBMDgZahsRIUPw==}
 
-  '@simengr/thermal-network@0.1.0':
-    resolution: {integrity: sha512-d8c7eO8TWSPoTF6/Q2YUtsAUqNeKuc4NWQSDeSuDzuXXng6+NUR67H8++400lYvCarhildKG0BF06/vKjXXpWg==}
+  '@simengr/monte-carlo@0.1.0':
+    resolution: {integrity: sha512-NFQnVKkldDaZYPTwCpZB6UK3bpoJvjB9jn2DyGzXrGX5H2eZxsUovEJZxU7tafv50GpMfzQGLE8ts73nnPDQIg==}
+    peerDependencies:
+      '@simengr/kernel': '>=0.3.0 <1.0.0'
+
+  '@simengr/particle-lab@0.1.0':
+    resolution: {integrity: sha512-1JwOWOvZi8nMvAJC5J0vvteQhIaNep9ZphKtF7ATyZdkTghhnsWRpftsCJ23+yGsapAwGqmqcE9vwgtT6s15Sw==}
+    peerDependencies:
+      '@simengr/equations': '>=0.1.1 <1.0.0'
+      '@simengr/kernel': '>=0.3.0 <1.0.0'
+
+  '@simengr/piston-lab@0.1.0':
+    resolution: {integrity: sha512-KM1j9fmdcNoCuIOqpcYSTQsRpEI6ozlPkp9YUzpLAWyGHZil/eIbqssGeGQaMkLxt6Z40Yh7LUa5U5sttYHP1w==}
+    peerDependencies:
+      '@simengr/equations': '>=0.1.1 <1.0.0'
+      '@simengr/kernel': '>=0.3.0 <1.0.0'
+
+  '@simengr/quanta-exchange@0.1.0':
+    resolution: {integrity: sha512-DTfgZ/eT0vbour8e8JRY7iwrPiAHDRG3Rqxj0EWHeJIilg7G5t9FE1n70UtcQ5EaQkuO/dZvGadQ76oQaSPd/g==}
+    peerDependencies:
+      '@simengr/equations': '>=0.1.1 <1.0.0'
+      '@simengr/kernel': '>=0.3.0 <1.0.0'
+
+  '@simengr/runtime@0.1.0':
+    resolution: {integrity: sha512-2+f8vgTBnIfftENNU27Sma17yWT5WIxj3Xegsv2AkHnHhRzieZduYhKDVkZdEwdEtqAass1DzcF/hz9+ja8qdA==}
     peerDependencies:
       '@simengr/kernel': '>=0.2.0 <1.0.0'
 
-  '@simengr/verify@0.2.0':
-    resolution: {integrity: sha512-ernIeJQuO4f40Kmz053bX7LJvaZKr7D/t+SyhJgGS4zNTUNl23i7a2yg9m0EP2pCwm2zNqd4G8IcQ9oOUMwzaw==}
+  '@simengr/thermal-network@0.1.2':
+    resolution: {integrity: sha512-q24NnG+T5JBjJdq2qHUioEpVg1Nr32rjarBLpryDrH6pb9Yw3unZ/GXJYAry8Fw6/ae3ucUMIuBKJYIDqLlxkQ==}
     peerDependencies:
       '@simengr/kernel': '>=0.2.0 <1.0.0'
+
+  '@simengr/verify@0.3.0':
+    resolution: {integrity: sha512-hmCRowSIaPqvp9r3F0QhvN9mnRdoBlTrfpkWPjxSAsvnpycIGBSt7ZSLARimKHHF3/+wknoN+MwXs2N5gbCtew==}
+    peerDependencies:
+      '@simengr/kernel': '>=0.3.0 <1.0.0'
       vitest: '>=5.0.0 <6.0.0'
 
   '@testing-library/dom@10.4.2':
@@ -3695,23 +3741,46 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.1.0': {}
 
-  '@simengr/equations@0.1.1(@simengr/kernel@0.2.0)':
+  '@simengr/equations@0.1.1(@simengr/kernel@0.3.0)':
     dependencies:
-      '@simengr/kernel': 0.2.0
+      '@simengr/kernel': 0.3.0
 
-  '@simengr/heat-grid@0.1.0(@simengr/kernel@0.2.0)':
+  '@simengr/heat-grid@0.1.2(@simengr/kernel@0.3.0)':
     dependencies:
-      '@simengr/kernel': 0.2.0
+      '@simengr/kernel': 0.3.0
 
-  '@simengr/kernel@0.2.0': {}
+  '@simengr/kernel@0.3.0': {}
 
-  '@simengr/thermal-network@0.1.0(@simengr/kernel@0.2.0)':
+  '@simengr/monte-carlo@0.1.0(@simengr/kernel@0.3.0)':
     dependencies:
-      '@simengr/kernel': 0.2.0
+      '@simengr/kernel': 0.3.0
 
-  '@simengr/verify@0.2.0(@simengr/kernel@0.2.0)(vitest@5.1.2(@types/node@22.20.7)(jsdom@31.0.1)(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))':
+  '@simengr/particle-lab@0.1.0(@simengr/equations@0.1.1(@simengr/kernel@0.3.0))(@simengr/kernel@0.3.0)':
     dependencies:
-      '@simengr/kernel': 0.2.0
+      '@simengr/equations': 0.1.1(@simengr/kernel@0.3.0)
+      '@simengr/kernel': 0.3.0
+
+  '@simengr/piston-lab@0.1.0(@simengr/equations@0.1.1(@simengr/kernel@0.3.0))(@simengr/kernel@0.3.0)':
+    dependencies:
+      '@simengr/equations': 0.1.1(@simengr/kernel@0.3.0)
+      '@simengr/kernel': 0.3.0
+
+  '@simengr/quanta-exchange@0.1.0(@simengr/equations@0.1.1(@simengr/kernel@0.3.0))(@simengr/kernel@0.3.0)':
+    dependencies:
+      '@simengr/equations': 0.1.1(@simengr/kernel@0.3.0)
+      '@simengr/kernel': 0.3.0
+
+  '@simengr/runtime@0.1.0(@simengr/kernel@0.3.0)':
+    dependencies:
+      '@simengr/kernel': 0.3.0
+
+  '@simengr/thermal-network@0.1.2(@simengr/kernel@0.3.0)':
+    dependencies:
+      '@simengr/kernel': 0.3.0
+
+  '@simengr/verify@0.3.0(@simengr/kernel@0.3.0)(vitest@5.1.2(@types/node@22.20.7)(jsdom@31.0.1)(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))':
+    dependencies:
+      '@simengr/kernel': 0.3.0
       vitest: 5.1.2(@types/node@22.20.7)(jsdom@31.0.1)(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
   '@testing-library/dom@10.4.2':

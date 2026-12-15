@@ -92,7 +92,7 @@ thermo-explore/
 │  │     ├─ numerics/                # rng, ode, roots, quadrature, interpolation, stats
 │  │     ├─ equations/               # equation definitions, grouped by curriculum unit
 │  │     ├─ models/                  # analytic: ideal gas, processes, cycles, Einstein solid, vdW …
-│  │     ├─ engines/                 # time-stepped: particles, thermal network, heat grid, Monte Carlo
+│  │     ├─ engines/                 # time-stepped: the six engines, from the @simengr packages
 │  │     └─ testing/                 # shared test helpers (dimension checker, KS test, generators)
 │  ├─ runtime/                       # BROWSER: sim host, worker bridge, recorder, stores, URL state
 │  └─ ui/                            # REACT: content kit + viz components + design tokens
@@ -281,7 +281,8 @@ a preset to an existing engine instead of building a new simulation.
 
 ### 4.1 Particle Lab in detail
 
-This is the backbone of the microscopic picture.
+This is the backbone of the microscopic picture. The engine (`particle-lab`) comes from the
+`@simengr/particle-lab` package since phase 3 of the engine move.
 
 - **Dimension: 2D.** It is clearer to see, cheaper to compute, and the physics
   carries over as long as formulas are written for dimension _d_. Theory
@@ -355,7 +356,8 @@ This is the backbone of the microscopic picture.
 
 ### 4.3 Unit 2 engines (Phase 2)
 
-- **Piston Lab** (`piston-lab`). The Particle Lab's physics in a cylinder of fixed width
+- **Piston Lab** (`piston-lab`, from the `@simengr/piston-lab` package since phase 3 of the
+  engine move). The Particle Lab's physics in a cylinder of fixed width
   (60σ) whose top is a piston. Setting the height `H` (20σ–100σ) makes the piston glide there
   at speed `u`; a particle reflects in the piston's frame, so the work is tallied collision by
   collision as **W**. The fixed walls are reflecting or thermal (`Tw`, heat tally **Q**). A
@@ -376,7 +378,8 @@ target, Tp, U]` (`PISTON_SNAPSHOT_HEADER = 12`), then `(x, y, √m·vx, √m·vy
   is tallied with the same weights. Entropy needs no tally: ΔS_i = C_i ln(T_i/T_i0). Snapshot:
   `[layout, thermoAt, T_A, T_B, T_C, C_A, C_B, C_C, flow_AB, flow_BC, flow_AC, T0_A, T0_B,
 T0_C]`; decode with `decodeNetworkSnapshot`.
-- **Quanta Exchange** (`quanta-exchange`). Two modes. _Solids_: Einstein solids A and B (`NA`,
+- **Quanta Exchange** (`quanta-exchange`, from the `@simengr/quanta-exchange` package since
+  phase 3 of the engine move). Two modes. _Solids_: Einstein solids A and B (`NA`,
   `NB` oscillators) sharing `q` quanta of size `eps`. Each step picks an oscillator at random;
   if it holds a quantum, one hops to a random oscillator, in the same solid or, with `contact`,
   in either. Hops and their reverses are equally likely, so every microstate is equally likely
@@ -398,7 +401,8 @@ T0_C]`; decode with `decodeNetworkSnapshot`.
 
 ### 4.4 Unit 3 engines and widgets (Phase 3)
 
-- **Monte Carlo** (`monte-carlo`). An L × L square lattice (8–128, periodic edges) of spins
+- **Monte Carlo** (`monte-carlo`, from the `@simengr/monte-carlo` package since phase 3 of
+  the engine move). An L × L square lattice (8–128, periodic edges) of spins
   s = ±1 with energy E = −J Σ⟨ij⟩ s_i s_j − h Σ s_i (`model` ising) or −h Σ s_i alone
   (`model` paramagnet), at temperature `kT` (in units of J). One step is one sweep: N
   attempts, each picking a random site and flipping it with the Metropolis probability
@@ -667,12 +671,15 @@ within the tolerance.
 
 ## 7. Runtime layer (`packages/runtime`)
 
+- **From `@simengr/runtime`** since phase 3 of the engine move: the driver, `SimHost`, the
+  worker protocol and `Estimator`. `@thermo/runtime` re-exports them, names engines by id, and
+  serves the six engines from its worker entry.
 - **SimHost** wraps an engine:
   `play / pause / step / reset(seed) / setParams / dispatch(action) / subscribe(frame)`.
   It runs the engine on the main thread or in a worker, as configured; the API
   is the same either way.
 - **Recorder.** Ring buffers of observables for time-series plots. Running
-  statistics (mean, standard error by block averaging). **Export to CSV**, so
+  statistics (mean, standard error by block averaging, from `Estimator`). **Export to CSV**, so
   learners can analyze the data themselves.
 - **Stores.** Nanostores keyed by sim id. `<Equation bind="lab">` subscribes to
   the same store as `<Sim id="lab">`. Each channel carries params, status, the

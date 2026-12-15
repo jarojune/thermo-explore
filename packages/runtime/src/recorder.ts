@@ -11,7 +11,10 @@
  */
 
 import type { Observables } from '@thermo/core';
+import { type Average, Estimator } from '@simengr/runtime';
 import type { Frame } from './driver';
+
+export type { Average };
 
 /** Fixed-capacity ring buffer of numbers. */
 export class RingBuffer {
@@ -47,108 +50,6 @@ export class RingBuffer {
   }
 }
 
-/**
- * Weighted samples with bounded memory. When full, adjacent pairs merge into one sample
- * (their weighted mean, with summed weight) and the stride doubles: from then on, `stride`
- * incoming samples are pooled before one is stored. Every stored sample therefore covers the
- * same number of raw samples, so equal-count blocks stay equal-length blocks; that is what
- * block averaging needs.
- */
-export class WeightedSamples {
-  private v: Float64Array;
-  private w: Float64Array;
-  private n = 0;
-  private stride = 1;
-  private pendCount = 0;
-  private pendW = 0;
-  private pendWV = 0;
-  private totalW = 0;
-  private totalWV = 0;
-
-  constructor(private readonly capacity = 4096) {
-    if (capacity % 2) throw new Error('capacity must be even');
-    this.v = new Float64Array(capacity);
-    this.w = new Float64Array(capacity);
-  }
-
-  /** Stored (pooled) samples. */
-  get length(): number {
-    return this.n;
-  }
-
-  push(value: number, weight: number): void {
-    if (!(weight > 0) || !Number.isFinite(value)) return;
-    this.totalW += weight;
-    this.totalWV += weight * value;
-    this.pendCount++;
-    this.pendW += weight;
-    this.pendWV += weight * value;
-    if (this.pendCount < this.stride) return;
-    if (this.n === this.capacity) this.compact();
-    this.v[this.n] = this.pendWV / this.pendW;
-    this.w[this.n] = this.pendW;
-    this.n++;
-    this.pendCount = 0;
-    this.pendW = 0;
-    this.pendWV = 0;
-  }
-
-  private compact(): void {
-    const half = this.n / 2;
-    for (let k = 0; k < half; k++) {
-      const w = this.w[2 * k]! + this.w[2 * k + 1]!;
-      this.v[k] = (this.v[2 * k]! * this.w[2 * k]! + this.v[2 * k + 1]! * this.w[2 * k + 1]!) / w;
-      this.w[k] = w;
-    }
-    this.n = half;
-    this.stride *= 2;
-  }
-
-  clear(): void {
-    this.n = 0;
-    this.stride = 1;
-    this.pendCount = this.pendW = this.pendWV = 0;
-    this.totalW = this.totalWV = 0;
-  }
-
-  /**
-   * Weighted mean of everything pushed, and its standard error from `blocks` equal blocks of
-   * the stored samples.
-   */
-  estimate(blocks = 10): Average | null {
-    if (this.totalW === 0) return null;
-    const n = this.n;
-    const mean = this.totalWV / this.totalW;
-    const B = Math.min(blocks, Math.floor(n / 2));
-    if (B < 4) return { mean, stderr: NaN, samples: n, blocks: 0, weight: this.totalW };
-    const means: number[] = [];
-    for (let b = 0; b < B; b++) {
-      const lo = Math.floor((b * n) / B);
-      const hi = Math.floor(((b + 1) * n) / B);
-      let bw = 0;
-      let bwv = 0;
-      for (let k = lo; k < hi; k++) {
-        bw += this.w[k]!;
-        bwv += this.w[k]! * this.v[k]!;
-      }
-      means.push(bwv / bw);
-    }
-    const m = means.reduce((a, x) => a + x, 0) / B;
-    const varB = means.reduce((a, x) => a + (x - m) ** 2, 0) / (B - 1);
-    return { mean, stderr: Math.sqrt(varB / B), samples: n, blocks: B, weight: this.totalW };
-  }
-}
-
-export interface Average {
-  mean: number;
-  /** Standard error of the mean (NaN until there are enough samples). */
-  stderr: number;
-  samples: number;
-  blocks: number;
-  /** Total weight (simulated seconds) behind the average. */
-  weight: number;
-}
-
 export interface RecorderOptions {
   /** Points kept for time-series plots. */
   capacity?: number;
@@ -166,7 +67,7 @@ export class Recorder {
   private readonly exclude: Set<string>;
   private readonly cumulative: Set<string>;
   private readonly series = new Map<string, RingBuffer>();
-  private readonly averages = new Map<string, WeightedSamples>();
+  private readonly averages = new Map<string, Estimator>();
   private readonly time: RingBuffer;
   private paramsVersion = -1;
   private epoch = -1;
@@ -210,7 +111,7 @@ export class Recorder {
       ring.push(v);
       if (dt > 0 && !this.cumulative.has(k)) {
         let acc = this.averages.get(k);
-        if (!acc) this.averages.set(k, (acc = new WeightedSamples()));
+        if (!acc) this.averages.set(k, (acc = new Estimator()));
         acc.push(v, dt);
       }
     }

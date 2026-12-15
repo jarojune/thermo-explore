@@ -13,6 +13,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@simengr/kernel": "^0.3.0",
+    "@simengr/runtime": "^0.1.0",
     "@thermo/core": "workspace:*",
     "nanostores": "^1.5.5"
   },

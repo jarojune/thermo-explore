@@ -1,7 +1,6 @@
-/** Test doubles for SimHost: a manual animation-frame scheduler and an in-process worker. */
+/** Test double for SimHost: a manual animation-frame scheduler. */
 
-import { createWorkerEndpoint, type FromWorker, type ToWorker } from './protocol';
-import type { Scheduler, WorkerLike } from './sim-host';
+import type { Scheduler } from './sim-host';
 
 export class ManualScheduler implements Scheduler {
   private queue = new Map<number, (t: number) => void>();
@@ -28,36 +27,5 @@ export class ManualScheduler implements Scheduler {
     const due = [...this.queue.values()];
     this.queue.clear();
     for (const cb of due) cb(this.time);
-  }
-}
-
-/**
- * Runs the real worker endpoint in-process. Messages are structured-cloned with transfer,
- * like postMessage, and delivered only when `deliver()` is called, so tests control latency.
- */
-export class InProcessWorker implements WorkerLike {
-  onmessage: ((e: { data: FromWorker }) => void) | null = null;
-  onerror: ((e: unknown) => void) | null = null;
-  terminated = false;
-  readonly sent: ToWorker[] = [];
-  private outbox: FromWorker[] = [];
-  private inbox: ToWorker[] = [];
-  private handle = createWorkerEndpoint((msg, transfer) => {
-    this.outbox.push(structuredClone(msg, { transfer }));
-  });
-
-  postMessage(msg: ToWorker): void {
-    this.sent.push(msg);
-    this.inbox.push(structuredClone(msg));
-  }
-
-  /** Let the worker process its inbox, then deliver its replies to the host. */
-  deliver(): void {
-    for (const m of this.inbox.splice(0)) this.handle(m);
-    for (const m of this.outbox.splice(0)) this.onmessage?.({ data: m });
-  }
-
-  terminate(): void {
-    this.terminated = true;
   }
 }
