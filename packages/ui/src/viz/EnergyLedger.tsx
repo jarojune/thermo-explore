@@ -25,6 +25,11 @@ export interface EnergyLedgerProps {
    * all rounding-sized; this sets the scale they are judged and drawn against.
    */
   reference?: number;
+  /**
+   * The residual the model's integrator error allows, J. The check turns red only beyond the
+   * larger of this and 1 % of the largest entry. Without it, 10⁻³ of `reference` is allowed.
+   */
+  tolerance?: number;
 }
 
 const EV = 1.602_176_634e-19;
@@ -38,6 +43,7 @@ export function EnergyLedger({
   scale,
   dULabel = 'ΔU',
   reference,
+  tolerance,
 }: EnergyLedgerProps) {
   const v = (x: number) => x / unit.joules;
   const rows = [
@@ -51,7 +57,9 @@ export function EnergyLedger({
   const mid = BW / 2;
   const residual = v(dU) - v(Q) - v(W);
   const size = Math.max(Math.abs(v(Q)), Math.abs(v(W)), Math.abs(v(dU)));
-  const closes = size === 0 || Math.abs(residual) <= Math.max(0.01 * size, 1e-3 * ref);
+  const allowed =
+    tolerance !== undefined && Number.isFinite(tolerance) ? Math.abs(v(tolerance)) : 1e-3 * ref;
+  const closes = size === 0 || Math.abs(residual) <= Math.max(0.01 * size, allowed);
   return (
     <div className="ledger" data-testid="energy-ledger">
       <div className="gauge__label">{title}</div>

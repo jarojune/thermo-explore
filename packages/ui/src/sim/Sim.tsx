@@ -37,7 +37,11 @@ export interface SimProps {
   autoplay?: boolean;
   /** Mirror parameters and seed in the URL. */
   url?: boolean;
-  /** Steps per frame at normal speed. */
+  /**
+   * Steps per 1/60 s at normal speed: steps per frame on a 60 Hz display. Faster or slower
+   * displays get proportionally fewer or more steps per frame, so a sim runs at the same pace
+   * everywhere.
+   */
   stepsPerFrame?: number;
   /** Force where the engine runs (default: a worker when available). */
   mode?: 'worker' | 'main';
@@ -53,6 +57,22 @@ const SPEEDS = [
   { label: 'Normal', factor: 1 },
   { label: 'Fast', factor: 4 },
 ];
+
+/** The frame rate `stepsPerFrame` is written for. */
+const REFERENCE_FPS = 60;
+
+/**
+ * Steps per frame are given for 60 frames a second, but the loop runs once per display refresh
+ * (120 Hz, 165 Hz…), so it scales them by 60 / fps. The fps is rounded to 5 so that jitter
+ * does not keep changing the speed. The factor stays within 0.25 to 2: a display above 240 Hz
+ * is rare, and below 30 fps the device is struggling, so the time budget limits the steps
+ * anyway and the slow-device notice should report it.
+ */
+export function frameRateFactor(fps: number | undefined): number {
+  if (!fps || !Number.isFinite(fps) || fps <= 0) return 1;
+  const rounded = Math.max(5, Math.round(fps / 5) * 5);
+  return Math.min(2, Math.max(0.25, REFERENCE_FPS / rounded));
+}
 
 function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -156,11 +176,13 @@ export function Sim({
     };
   }, [sim, id, url, seed, channel, def]);
 
-  // Keep simulated time per frame constant: engines take smaller steps for hot, light or small
-  // particles, so more steps are needed for the picture to show them moving faster.
+  // Keep simulated time per second of wall-clock time constant: engines take smaller steps for
+  // hot, light or small particles, so more steps are needed for the picture to show them moving
+  // faster, and a display that refreshes more often gets fewer steps per frame.
   const liveParams = useLive(channel.params, {});
   const scale = timeScale(def, liveParams);
-  const requested = stepsPerFrame * speed * scale;
+  const fpsFactor = frameRateFactor(status.stats?.fps);
+  const requested = stepsPerFrame * speed * scale * fpsFactor;
   useEffect(() => {
     sim?.host.setSpeed(requested);
   }, [sim, requested]);
