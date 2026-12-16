@@ -21,7 +21,15 @@ const slider = (testId: string) => screen.getByTestId(testId).querySelector('inp
 function readout(obs: Record<string, number>, params: Record<string, number>, id: string) {
   const ch = simChannel(id);
   ch.params.set(params);
-  const r: Readout = { t: 1e-9, obs, measured: {}, averages: {}, epoch: 1, paramsVersion: 0 };
+  const r: Readout = {
+    t: 1e-9,
+    obs,
+    measured: {},
+    averages: {},
+    epoch: 1,
+    paramsVersion: 0,
+    steps: 0,
+  };
   act(() => ch.readout.set(r));
 }
 

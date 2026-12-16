@@ -57,6 +57,20 @@ describe('connectSim', () => {
     sim.dispose();
   });
 
+  it('counts the steps since the state was initialised, and starts again on reset', () => {
+    const { sim } = setup();
+    sendCommand('lab', { type: 'step', n: 50 });
+    sendCommand('lab', { type: 'step', n: 70 });
+    expect(simChannel('lab').readout.get()!.steps).toBe(120);
+    sendCommand('lab', { type: 'resetAverages' });
+    expect(simChannel('lab').readout.get()!.steps).toBe(120);
+    sendCommand('lab', { type: 'reset' });
+    expect(simChannel('lab').readout.get()!.steps).toBe(0);
+    sendCommand('lab', { type: 'step', n: 30 });
+    expect(simChannel('lab').readout.get()!.steps).toBe(30);
+    sim.dispose();
+  });
+
   it('restart averages keeps the run and its series but starts the averages afresh', () => {
     const { sim } = setup();
     for (let i = 0; i < 5; i++) sendCommand('lab', { type: 'step', n: 50 });

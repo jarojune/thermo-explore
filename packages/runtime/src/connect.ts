@@ -38,6 +38,10 @@ export function connectSim(opts: ConnectOptions): ConnectedSim {
   const readoutMs = opts.readoutMs ?? 150;
   let lastReadout = -Infinity;
   let latest: Frame | null = null;
+  // Steps since the state was initialised: a new epoch (reset, or a param change the engine
+  // cannot apply in place) starts the count again.
+  let epoch = -1;
+  let steps = 0;
   const frameListeners = new Set<(f: Frame) => void>();
 
   channel.params.set(host.params);
@@ -57,12 +61,18 @@ export function connectSim(opts: ConnectOptions): ConnectedSim {
       averages,
       epoch: frame.epoch,
       paramsVersion: frame.paramsVersion,
+      steps,
     });
     channel.status.set({ running: host.running, stats: { ...host.stats }, seed: host.seed });
   };
 
   const unsubFrame = host.subscribe((frame) => {
     latest = frame;
+    if (frame.epoch !== epoch) {
+      epoch = frame.epoch;
+      steps = 0;
+    }
+    steps += frame.steps;
     recorder.push(frame);
     for (const l of frameListeners) l(frame);
     if (frame.snapshot) channel.snapshot.set(frame.snapshot);

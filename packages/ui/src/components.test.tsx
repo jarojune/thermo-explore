@@ -87,6 +87,7 @@ describe('Equation', () => {
       },
       epoch: 1,
       paramsVersion: 0,
+      steps: 0,
     };
     act(() => ch.readout.set(readout));
     render(<Equation id="ideal-gas-law-2d" bind="lab" check="P" />);

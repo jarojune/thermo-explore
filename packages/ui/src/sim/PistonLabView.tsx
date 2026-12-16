@@ -199,6 +199,21 @@ function PistonCanvas({
   );
 }
 
+/**
+ * How far the first-law residual ΔE − (Q + W) may stray, as a fraction of the gas's energy E,
+ * after `steps` physics steps, from the error figures in @simengr/piston-lab's model card
+ * (MODEL.md, "Ledgers", and the manifest's first-law ledger note):
+ *
+ * - Runs of thousands of steps stay within the manifest's bound, 2 × 10⁻³ of E.
+ * - Over longer runs the error wanders like a random walk, growing as √steps. The card's long
+ *   claims allow 10⁻² of E at 500 000 steps (the largest of 200 seeds there was 4.5 × 10⁻³).
+ *
+ * So the allowance is the bound, rising as √(steps / 500 000) × 10⁻² once that is larger.
+ */
+export function pistonLedgerTolerance(steps: number): number {
+  return Math.max(2e-3, 1e-2 * Math.sqrt(Math.max(0, steps) / 500_000));
+}
+
 const PARTITION_TEXT: Record<number, string> = {
   [PARTITION.none]: '',
   [PARTITION.adiabatic]: ' An insulating partition divides it.',
@@ -298,6 +313,7 @@ export function PistonLabView({ sim, id, options = {} }: ViewProps) {
             W={obs.W}
             dU={obs.dE}
             reference={obs.E}
+            tolerance={pistonLedgerTolerance(readout?.steps ?? 0) * Math.abs(obs.E)}
             dULabel="ΔE"
             title="Energy ledger (since the start)"
           />

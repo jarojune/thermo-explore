@@ -46,6 +46,7 @@ describe('presets', () => {
       averages: {},
       epoch: 1,
       paramsVersion: 0,
+      steps: 0,
     };
     act(() => ch.readout.set(readout));
     const still = { label: 'Still', values: { walls: 1 }, hold: { H: 'Y' } };

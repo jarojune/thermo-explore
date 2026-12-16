@@ -18,6 +18,11 @@ export interface Readout {
   averages: Record<string, Average>;
   epoch: number;
   paramsVersion: number;
+  /**
+   * Physics steps since the engine's state was last initialised (a new epoch): how long the
+   * run behind cumulative observables such as a ledger has been going.
+   */
+  steps: number;
 }
 
 export interface SimStatus {
