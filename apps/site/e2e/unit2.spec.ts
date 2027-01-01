@@ -51,6 +51,8 @@ test.describe('Unit 2: the laws', () => {
   });
 
   test('heat and work: pushing the piston does work on the gas and heats it', async ({ page }) => {
+    // The piston's four moves take about 26 s of real time, close to the default limit of 30 s.
+    test.setTimeout(60_000);
     const errors = watchErrors(page);
     await page.goto('/concepts/heat-and-work/');
     const sim = await hydrated(page, '[data-sim="push"]');
